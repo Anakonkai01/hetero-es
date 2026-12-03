@@ -1,0 +1,59 @@
+{
+  "noiseEngineVersion": "pcg64_u32_to_f16_normal_quantile_v2",
+  "name": "T1 2026-12-03 – 3gpu-2g",
+  "recipeVersion": 3,
+  "auditRate": 0.0,
+  "modelName": "Qwen/Qwen2.5-0.5B-Instruct",
+  "modelArtifactId": "ac171a03368c4a15bef89ba25e2560c7",
+  "datasetIds": [
+    "812710d9e4bd42b1a5660f27d0334b07"
+  ],
+  "coordinatorDeviceId": "c03311e9f3ad4921a02af9c0111ce596",
+  "workerIds": [
+    "cli-3dacd1745773",
+    "desktop-e9e5ff64b01e",
+    "cli-bbd779bea62f"
+  ],
+  "task": "text_v3",
+  "maxGenerations": 2,
+  "candidatesPerGeneration": 30,
+  "alpha": 0.0005,
+  "sigma": 0.001,
+  "sigmaMinimum": 0.001,
+  "sigmaSchedule": "constant",
+  "batchSize": 200,
+  "batchSeed": 11,
+  "sampler": "epoch-shuffle@1",
+  "weightSpace": {
+    "kind": "full"
+  },
+  "antithetic": false,
+  "maxNewTokens": 512,
+  "systemPrompt": null,
+  "decodeEngine": "strict_b22_v1",
+  "evalDtype": "float16",
+  "scorer": {
+    "kind": "python",
+    "name": "esgoc-countdown",
+    "version": 1,
+    "codeSha256": "53cbdd9402c9eacbf7b0bf247481df0ff16d33904c8bd48e3dd0c01ee78908b5",
+    "config": {}
+  },
+  "coefficientRule": "zscore@1",
+  "alphaSchedule": "constant",
+  "alphaMinimum": null,
+  "momentumBeta": null,
+  "momentumWindow": 4,
+  "pythonCode": [
+    {
+      "role": "scorer",
+      "name": "reward_esgoc.py",
+      "function": "esgoc_countdown",
+      "source": "\"\"\"The Countdown reward of es-at-scale (commit 574a9d13, es_at_scale/reward_function/countdown_grader.py), unchanged in\n# numbers are stored as a space-separated string (HeteroES dataset columns are scalars)\nlogic, as a HeteroES Python reward: total = 0.1 * format_reward(\"<think>\" + response) + answer_reward.\"\"\"\nimport re\n\n\ndef _format_reward(response):\n    if re.match(r\"^<think>.*?<\\/think>\\n<answer>.*?<\\/answer>$\", response, re.DOTALL):\n        return 1.0\n    reward = 0.0\n    if re.search(r\"<think>.*?<\\/think>\", response, re.DOTALL):\n        reward += 0.1\n    if re.search(r\"<answer>.*?<\\/answer>\", response, re.DOTALL):\n        reward += 0.5\n    return reward\n\n\ndef _answer_reward(response, numbers, target):\n    matches = re.findall(r\"<answer>(.*?)<\\/answer>\", response, re.DOTALL)\n    if not matches:\n        return 0.0\n    content = matches[-1].strip()\n    if not content or not re.match(r\"^[0-9+\\-*/() ]+$\", content):\n        return 0.0\n    if sorted(int(n) for n in re.findall(r\"\\d+\", content)) != sorted(numbers):\n        return 0.0\n    try:\n        result = eval(content, {\"__builtins__\": None}, {})\n        if abs(float(result) - float(target)) < 1e-5:\n            return 1.0\n    except Exception:\n        return 0.0\n    return 0.0\n\n\ndef esgoc_countdown(completions, rows):\n    return [\n        0.1 * _format_reward(\"<think>\" + text) + _answer_reward(text, [int(n) for n in str(row[\"numbers\"]).split()], row[\"target\"])\n        for text, row in zip(completions, rows)\n    ]\n",
+      "codeSha256": "53cbdd9402c9eacbf7b0bf247481df0ff16d33904c8bd48e3dd0c01ee78908b5"
+    }
+  ],
+  "candidateSeedNamespace": "esgoc-countdown-20261203",
+  "evalChunk": 64,
+  "promptFormat": "raw"
+}

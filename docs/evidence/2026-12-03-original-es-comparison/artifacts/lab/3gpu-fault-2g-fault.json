@@ -1,0 +1,23 @@
+{
+  "experimentId": "bafdddbc5db64cd892dbb2fe46d402bf",
+  "workerId": "cli-bbd779bea62f",
+  "candidateId": "bafdddbc5db64cd892dbb2fe46d402bf/g0/c0",
+  "attemptNumber": 1,
+  "leasedAt": 1796302222.031648,
+  "offRequestedAt": 1796302222.4368765,
+  "offAcknowledgedAt": 1796302222.5590274,
+  "onRequestedAt": 1796302282.562955,
+  "rejoin": {
+    "status": null,
+    "changeId": "4e9cb12ccc134b7c90b1b5b3376182e3"
+  },
+  "membershipRequests": [
+    {
+      "changeId": "e5be88f3ea2342cd90dcfa285f4888c7",
+      "workerId": "cli-bbd779bea62f",
+      "action": "LEAVE",
+      "actor": "system",
+      "requestedAt": 1796302222.443649
+    }
+  ]
+}

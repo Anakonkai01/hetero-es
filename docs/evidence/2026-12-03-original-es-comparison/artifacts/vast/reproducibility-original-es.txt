@@ -1,0 +1,14 @@
+Original ES (es-at-scale 574a9d13), Countdown, Qwen2.5-0.5B, seed 42, N=30. Per-candidate rewards compared with home-1gpu.
+home-1gpu iterations: 3 mean rewards: [0.04384, 0.0475, 0.04637]
+vast-1gpu iterations: 3 mean rewards: [0.04384, 0.0475, 0.04637]
+vast-2gpu iterations: 3 mean rewards: [0.04204, 0.04651, 0.04574]
+vast-4gpu iterations: 3 mean rewards: [0.04265, 0.04652, 0.04562]
+vast-1gpu iteration 1: same seeds 30/30, rewards differing 0/30, mean 0.04384 vs 0.04384
+vast-1gpu iteration 2: same seeds 30/30, rewards differing 0/30, mean 0.04750 vs 0.04750
+vast-1gpu iteration 3: same seeds 30/30, rewards differing 0/30, mean 0.04637 vs 0.04637
+vast-2gpu iteration 1: same seeds 30/30, rewards differing 29/30, mean 0.04384 vs 0.04204
+vast-2gpu iteration 2: same seeds 30/30, rewards differing 30/30, mean 0.04750 vs 0.04651
+vast-2gpu iteration 3: same seeds 30/30, rewards differing 28/30, mean 0.04637 vs 0.04574
+vast-4gpu iteration 1: same seeds 30/30, rewards differing 29/30, mean 0.04384 vs 0.04265
+vast-4gpu iteration 2: same seeds 30/30, rewards differing 30/30, mean 0.04750 vs 0.04652
+vast-4gpu iteration 3: same seeds 30/30, rewards differing 30/30, mean 0.04637 vs 0.04562

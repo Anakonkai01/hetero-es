@@ -1,0 +1,27 @@
+{
+  "experimentId": "a6d4f5e876e74117886fb64d37bbf93a",
+  "rows": [
+    {
+      "generation": 0,
+      "workerId": "cli-3dacd1745773",
+      "acceptedCandidates": 24,
+      "generationSeconds": 315.71544605300005,
+      "leaseBusySeconds": 311.010005235672,
+      "leaseIdleSeconds": 3.5656399726867676,
+      "candidateGPUSeconds": 310.1846266000066,
+      "candidateGPUReceiptCount": 24,
+      "network": null
+    },
+    {
+      "generation": 0,
+      "workerId": "desktop-e9e5ff64b01e",
+      "acceptedCandidates": 6,
+      "generationSeconds": 315.71544605300005,
+      "leaseBusySeconds": 272.10461831092834,
+      "leaseIdleSeconds": 42.47102689743042,
+      "candidateGPUSeconds": 233.60842270000023,
+      "candidateGPUReceiptCount": 6,
+      "network": null
+    }
+  ]
+}

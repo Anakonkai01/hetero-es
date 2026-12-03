@@ -1,0 +1,62 @@
+{
+  "home1": {
+    "file": "logs/esgoc-1gpu-it3.log",
+    "seconds": [
+      124.656329870224,
+      104.5382468700409,
+      103.13505578041077
+    ],
+    "steadyMeanSeconds": 103.83665132522583,
+    "peakMiB": 13552,
+    "rewardDifferencesVersusHome1": [
+      0,
+      0,
+      0
+    ]
+  },
+  "vast1": {
+    "file": "vast/esgoc/logs/esgoc-1gpu-it3.log",
+    "seconds": [
+      314.1070680618286,
+      253.09109115600586,
+      249.2808132171631
+    ],
+    "steadyMeanSeconds": 251.18595218658447,
+    "peakMiB": 13473,
+    "rewardDifferencesVersusHome1": [
+      0,
+      0,
+      0
+    ]
+  },
+  "vast2": {
+    "file": "vast/esgoc/logs/esgoc-2gpu-it3.log",
+    "seconds": [
+      142.6996202468872,
+      139.41707038879395,
+      135.56015491485596
+    ],
+    "steadyMeanSeconds": 137.48861265182495,
+    "peakMiB": 13581,
+    "rewardDifferencesVersusHome1": [
+      29,
+      30,
+      28
+    ]
+  },
+  "vast4": {
+    "file": "vast/esgoc/logs/esgoc-4gpu-it3.log",
+    "seconds": [
+      78.67775702476501,
+      79.4441659450531,
+      76.20446133613586
+    ],
+    "steadyMeanSeconds": 77.82431364059448,
+    "peakMiB": 13583,
+    "rewardDifferencesVersusHome1": [
+      29,
+      30,
+      30
+    ]
+  }
+}

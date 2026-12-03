@@ -1,0 +1,5 @@
+index, name, memory.total [MiB], driver_version, pcie.link.gen.current, pcie.link.width.current
+0, NVIDIA GeForce RTX 5070 Ti, 16303 MiB, 580.126.09, 2, 8
+1, NVIDIA GeForce RTX 5070 Ti, 16303 MiB, 580.126.09, 2, 8
+2, NVIDIA GeForce RTX 5070 Ti, 16303 MiB, 580.126.09, 2, 8
+3, NVIDIA GeForce RTX 5070 Ti, 16303 MiB, 580.126.09, 2, 16

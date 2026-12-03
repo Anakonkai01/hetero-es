@@ -1,0 +1,91 @@
+{
+  "experimentId": "53589af4e05f4d82af5874418f92f589",
+  "rows": [
+    {
+      "generation": 0,
+      "workerId": "cli-3dacd1745773",
+      "acceptedCandidates": 25,
+      "generationSeconds": 323.053007429,
+      "leaseBusySeconds": 317.75923442840576,
+      "leaseIdleSeconds": 3.586878776550293,
+      "candidateGPUSeconds": 316.9320076590084,
+      "candidateGPUReceiptCount": 25,
+      "network": null
+    },
+    {
+      "generation": 0,
+      "workerId": "desktop-e9e5ff64b01e",
+      "acceptedCandidates": 5,
+      "generationSeconds": 323.053007429,
+      "leaseBusySeconds": 208.36410546302795,
+      "leaseIdleSeconds": 112.9820077419281,
+      "candidateGPUSeconds": 192.90847889999986,
+      "candidateGPUReceiptCount": 5,
+      "network": null
+    },
+    {
+      "generation": 1,
+      "workerId": "cli-3dacd1745773",
+      "acceptedCandidates": 24,
+      "generationSeconds": 297.54529134800396,
+      "leaseBusySeconds": 290.9968843460083,
+      "leaseIdleSeconds": 6.533754110336304,
+      "candidateGPUSeconds": 290.1805282269852,
+      "candidateGPUReceiptCount": 24,
+      "network": {
+        "boundaryOffsetsSeconds": [
+          0.28954076766967773,
+          2.649902105331421
+        ],
+        "interfaceByteDeltas": {
+          "eno1": {
+            "rxBytes": 162364,
+            "txBytes": 252
+          },
+          "wlp0s20f3": {
+            "rxBytes": 38988357,
+            "txBytes": 30576514
+          },
+          "tailscale0": {
+            "rxBytes": 321466,
+            "txBytes": 2204286
+          },
+          "docker0": {
+            "rxBytes": 0,
+            "txBytes": 0
+          }
+        }
+      }
+    },
+    {
+      "generation": 1,
+      "workerId": "desktop-e9e5ff64b01e",
+      "acceptedCandidates": 6,
+      "generationSeconds": 297.54529134800396,
+      "leaseBusySeconds": 257.42461585998535,
+      "leaseIdleSeconds": 40.10602259635925,
+      "candidateGPUSeconds": 221.64111789999993,
+      "candidateGPUReceiptCount": 6,
+      "network": {
+        "boundaryOffsetsSeconds": [
+          5.110312461853027,
+          5.81852912902832
+        ],
+        "interfaceByteDeltas": {
+          "Ethernet": {
+            "rxBytes": 0,
+            "txBytes": 0
+          },
+          "WiFi": {
+            "rxBytes": 1538520,
+            "txBytes": 6927773
+          },
+          "vEthernet (WSL (Hyper-V firewall))": {
+            "rxBytes": 3877134,
+            "txBytes": 265805
+          }
+        }
+      }
+    }
+  ]
+}

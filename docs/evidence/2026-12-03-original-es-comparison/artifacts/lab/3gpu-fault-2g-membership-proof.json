@@ -1,0 +1,88 @@
+{
+  "attemptsForCandidateAtStop": [
+    {
+      "attempt_number": 1,
+      "worker_id": "cli-bbd779bea62f",
+      "leased_at": 1796302222.031648,
+      "ended_at": 1796302263.6452367,
+      "failure_kind": null,
+      "committed_at": 1796302263.6452367
+    }
+  ],
+  "events": [
+    {
+      "t": 1796302524.2584739,
+      "event": "membership_changed",
+      "generation": 1,
+      "workerId": "cli-bbd779bea62f",
+      "action": "LEAVE",
+      "actor": "system",
+      "changeId": "e5be88f3ea2342cd90dcfa285f4888c7"
+    },
+    {
+      "t": 1796302524.2685618,
+      "event": "membership_changed",
+      "generation": 1,
+      "workerId": "cli-bbd779bea62f",
+      "action": "JOIN",
+      "actor": "admin",
+      "changeId": "4e9cb12ccc134b7c90b1b5b3376182e3"
+    },
+    {
+      "event": "worker_restart_deferred",
+      "t": 1796302270.0511808,
+      "worker_id": "cli-bbd779bea62f",
+      "launch": 1,
+      "error": "HTTPError",
+      "httpStatus": 409
+    },
+    {
+      "event": "worker_restarted",
+      "t": 1796302300.6241899,
+      "worker_id": "cli-bbd779bea62f",
+      "launch": 1
+    },
+    {
+      "event": "worker_restarted",
+      "t": 1796302323.9985883,
+      "worker_id": "cli-bbd779bea62f",
+      "launch": 2
+    },
+    {
+      "event": "worker_restarted",
+      "t": 1796302348.7079806,
+      "worker_id": "cli-bbd779bea62f",
+      "launch": 3
+    },
+    {
+      "event": "worker_restarted",
+      "t": 1796302375.1760294,
+      "worker_id": "cli-bbd779bea62f",
+      "launch": 4
+    },
+    {
+      "event": "worker_restarted",
+      "t": 1796302403.5439832,
+      "worker_id": "cli-bbd779bea62f",
+      "launch": 5
+    },
+    {
+      "event": "worker_restarted",
+      "t": 1796302434.1969054,
+      "worker_id": "cli-bbd779bea62f",
+      "launch": 6
+    },
+    {
+      "event": "worker_restarted",
+      "t": 1796302483.4604578,
+      "worker_id": "cli-bbd779bea62f",
+      "launch": 7
+    },
+    {
+      "event": "worker_restarted",
+      "t": 1796302535.0303748,
+      "worker_id": "cli-bbd779bea62f",
+      "launch": 8
+    }
+  ]
+}

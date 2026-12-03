@@ -1,0 +1,284 @@
+INFO 12-03 16:36:33 [__init__.py:216] Automatically detected platform cuda.
+2026-12-03 16:36:36,075	WARNING authentication_token_setup.py:88 -- Token authentication is enabled for this Ray cluster. Set RAY_AUTH_MODE=disabled to opt out. For more information, see https://docs.ray.io/en/latest/ray-security/token-auth.html
+2026-12-03 16:36:36,075	INFO authentication_token_setup.py:55 -- Generated new authentication token and saved to /home/pc5070ti/.ray/auth_token
+2026-12-03 16:36:38,259	INFO worker.py:2038 -- Started a local Ray instance.
+Namespace(task='countdown', model_name='Qwen/Qwen2.5-0.5B-Instruct', checkpoint=None, sigma=0.001, alpha=-1, reward_shaping='z-scores', population_size=30, n_iterations=2, eval_freq=5, train_dataset='datasets/train/countdown', eval_dataset='/nonexistent', batch_size=200, mini_batch_size=200, max_tokens=512, n_vllm_engines=1, n_gpu_per_vllm_engine=1, logging='none', seed=42, use_gpus='0', reward_function_timeout=10, output_directory='../runs/esgoc-1gpu-it3/', save_best_models=False, experiment_name=None, wandb_project='es-finetuning')
+-- Running: es-countdown-sigma0.001-alpha0.0005-pop30-bs200-tkn512-modelQwen2.5-0.5B-Instruct-seed42-20261203-163636 --
+[36m(ESNcclLLM pid=2239244)[0m `torch_dtype` is deprecated! Use `dtype` instead!
+[36m(RayWorkerWrapper pid=2239245)[0m Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+[36m(RayWorkerWrapper pid=2239245)[0m Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:04<00:00,  4.04s/it]
+[36m(RayWorkerWrapper pid=2239245)[0m Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:04<00:00,  4.04s/it]
+[36m(RayWorkerWrapper pid=2239245)[0m 
+[36m(RayWorkerWrapper pid=2239245)[0m In file included from /home/pc5070ti/miniforge3/envs/ai/include/python3.12/Python.h:12,
+[36m(RayWorkerWrapper pid=2239245)[0m                  from /tmp/tmp125mu4t_/cuda_utils.c:5:
+[36m(RayWorkerWrapper pid=2239245)[0m /home/pc5070ti/miniforge3/envs/ai/include/python3.12/pyconfig.h:1874:9: warning: ‘_POSIX_C_SOURCE’ redefined
+[36m(RayWorkerWrapper pid=2239245)[0m  1874 | #define _POSIX_C_SOURCE 200809L
+[36m(RayWorkerWrapper pid=2239245)[0m       |         ^~~~~~~~~~~~~~~
+[36m(RayWorkerWrapper pid=2239245)[0m In file included from /usr/include/x86_64-linux-gnu/bits/libc-header-start.h:33,
+[36m(RayWorkerWrapper pid=2239245)[0m                  from /usr/include/stdlib.h:26,
+[36m(RayWorkerWrapper pid=2239245)[0m                  from /home/pc5070ti/heteroes-experiments/esgoc-20261203/venv/lib/python3.12/site-packages/triton/backends/nvidia/include/cuda.h:56,
+[36m(RayWorkerWrapper pid=2239245)[0m                  from /tmp/tmp125mu4t_/cuda_utils.c:1:
+[36m(RayWorkerWrapper pid=2239245)[0m /usr/include/features.h:319:10: note: this is the location of the previous definition
+[36m(RayWorkerWrapper pid=2239245)[0m   319 | # define _POSIX_C_SOURCE        202405L
+[36m(RayWorkerWrapper pid=2239245)[0m       |          ^~~~~~~~~~~~~~~
+[36m(pid=2239244)[0m INFO 12-03 16:36:40 [__init__.py:216] Automatically detected platform cuda.
+[36m(ESNcclLLM pid=2239244)[0m INFO 12-03 16:36:41 [arg_utils.py:504] HF_HUB_OFFLINE is True, replace model_id [Qwen/Qwen2.5-0.5B-Instruct] to model_path [/home/pc5070ti/.cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775]
+[36m(ESNcclLLM pid=2239244)[0m INFO 12-03 16:36:41 [arg_utils.py:504] HF_HUB_OFFLINE is True, replace model_id [/home/pc5070ti/.cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775] to model_path [/home/pc5070ti/.cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775]
+[36m(ESNcclLLM pid=2239244)[0m INFO 12-03 16:36:41 [utils.py:233] non-default args: {'dtype': 'bfloat16', 'distributed_executor_backend': 'ray', 'enable_prefix_caching': False, 'gpu_memory_utilization': 0.7, 'disable_log_stats': True, 'worker_extension_cls': 'es_at_scale.utils.worker_extension.WorkerExtension', 'model': '/home/pc5070ti/.cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775'}
+[36m(ESNcclLLM pid=2239244)[0m WARNING 12-03 16:36:41 [model.py:371] The global random seed is set to 0. Since VLLM_ENABLE_V1_MULTIPROCESSING is set to False, this may affect the random state of the Python process that launched vLLM.
+[36m(ESNcclLLM pid=2239244)[0m INFO 12-03 16:36:46 [model.py:547] Resolved architecture: Qwen2ForCausalLM
+[36m(ESNcclLLM pid=2239244)[0m INFO 12-03 16:36:46 [model.py:1510] Using max model len 32768
+[36m(ESNcclLLM pid=2239244)[0m INFO 12-03 16:36:46 [arg_utils.py:1215] Using ray runtime env: {}
+[36m(ESNcclLLM pid=2239244)[0m INFO 12-03 16:36:46 [scheduler.py:205] Chunked prefill is enabled with max_num_batched_tokens=8192.
+[36m(ESNcclLLM pid=2239244)[0m INFO 12-03 16:36:46 [core.py:77] Initializing a V1 LLM engine (v0.11.0) with config: model='/home/pc5070ti/.cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775', speculative_config=None, tokenizer='/home/pc5070ti/.cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=32768, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, disable_custom_all_reduce=False, quantization=None, enforce_eager=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_fallback=False, disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser=''), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None), seed=0, served_model_name=/home/pc5070ti/.cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775, enable_prefix_caching=False, chunked_prefill_enabled=True, pooler_config=None, compilation_config={"level":3,"debug_dump_path":"","cache_dir":"","backend":"","custom_ops":[],"splitting_ops":["vllm.unified_attention","vllm.unified_attention_with_output","vllm.mamba_mixer2","vllm.mamba_mixer","vllm.short_conv","vllm.linear_attention","vllm.plamo2_mamba_mixer","vllm.gdn_attention","vllm.sparse_attn_indexer"],"use_inductor":true,"compile_sizes":[],"inductor_compile_config":{"enable_auto_functionalized_v2":false},"inductor_passes":{},"cudagraph_mode":[2,1],"use_cudagraph":true,"cudagraph_num_of_warmups":1,"cudagraph_capture_sizes":[512,504,496,488,480,472,464,456,448,440,432,424,416,408,400,392,384,376,368,360,352,344,336,328,320,312,304,296,288,280,272,264,256,248,240,232,224,216,208,200,192,184,176,168,160,152,144,136,128,120,112,104,96,88,80,72,64,56,48,40,32,24,16,8,4,2,1],"cudagraph_copy_inputs":false,"full_cuda_graph":false,"use_inductor_graph_partition":false,"pass_config":{},"max_capture_size":512,"local_cache_dir":null}
+[36m(ESNcclLLM pid=2239244)[0m INFO 12-03 16:36:46 [ray_utils.py:295] Ray is already initialized. Skipping Ray initialization.
+[36m(ESNcclLLM pid=2239244)[0m INFO 12-03 16:36:46 [ray_utils.py:324] Using the existing placement group
+[36m(ESNcclLLM pid=2239244)[0m INFO 12-03 16:36:46 [ray_distributed_executor.py:171] use_ray_spmd_worker: True
+[36m(pid=2239245)[0m INFO 12-03 16:36:47 [__init__.py:216] Automatically detected platform cuda.
+[36m(ESNcclLLM pid=2239244)[0m INFO 12-03 16:36:48 [ray_env.py:63] RAY_NON_CARRY_OVER_ENV_VARS from config: set()
+[36m(ESNcclLLM pid=2239244)[0m INFO 12-03 16:36:48 [ray_env.py:65] Copying the following environment variables to workers: ['LD_LIBRARY_PATH', 'VLLM_USE_RAY_SPMD_WORKER', 'VLLM_USE_RAY_COMPILED_DAG', 'VLLM_ENABLE_V1_MULTIPROCESSING', 'VLLM_USE_V1']
+[36m(ESNcclLLM pid=2239244)[0m INFO 12-03 16:36:48 [ray_env.py:68] If certain env vars should NOT be copied, add them to /home/pc5070ti/.config/vllm/ray_non_carry_over_env_vars.json file
+[36m(RayWorkerWrapper pid=2239245)[0m INFO 12-03 16:36:50 [worker_base.py:243] Injected <class 'es_at_scale.utils.worker_extension.WorkerExtension'> into <class 'vllm.v1.worker.gpu_worker.Worker'> for extended collective_rpc calls ['_set_seed', 'broadcast_all_weights', 'init_inter_engine_group', 'load_weights_from_disk', 'perturb_self_weights', 'restore_self_weights', 'save_self_initial_weights', 'save_self_weights_to_disk', 'update_weights_from_seeds']
+[36m(RayWorkerWrapper pid=2239245)[0m [Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[36m(RayWorkerWrapper pid=2239245)[0m [Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[36m(RayWorkerWrapper pid=2239245)[0m [Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[36m(RayWorkerWrapper pid=2239245)[0m [Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[36m(RayWorkerWrapper pid=2239245)[0m [Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[36m(RayWorkerWrapper pid=2239245)[0m [Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[36m(RayWorkerWrapper pid=2239245)[0m INFO 12-03 16:36:50 [parallel_state.py:1208] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, TP rank 0, EP rank 0
+[36m(RayWorkerWrapper pid=2239245)[0m WARNING 12-03 16:36:50 [topk_topp_sampler.py:66] FlashInfer is not available. Falling back to the PyTorch-native implementation of top-p & top-k sampling. For the best performance, please install FlashInfer.
+[36m(RayWorkerWrapper pid=2239245)[0m INFO 12-03 16:36:50 [gpu_model_runner.py:2602] Starting to load model /home/pc5070ti/.cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775...
+[36m(RayWorkerWrapper pid=2239245)[0m INFO 12-03 16:36:50 [gpu_model_runner.py:2634] Loading model from scratch...
+[36m(RayWorkerWrapper pid=2239245)[0m INFO 12-03 16:36:50 [cuda.py:366] Using Flash Attention backend on V1 engine.
+[36m(RayWorkerWrapper pid=2239245)[0m INFO 12-03 16:36:54 [default_loader.py:267] Loading weights took 4.04 seconds
+[36m(RayWorkerWrapper pid=2239245)[0m INFO 12-03 16:36:54 [gpu_model_runner.py:2653] Model loading took 0.9269 GiB and 4.132031 seconds
+[36m(RayWorkerWrapper pid=2239245)[0m INFO 12-03 16:36:57 [backends.py:548] Using cache directory: /home/pc5070ti/.cache/vllm/torch_compile_cache/ccd58ff8b2/rank_0_0/backbone for vLLM's torch.compile
+[36m(RayWorkerWrapper pid=2239245)[0m INFO 12-03 16:36:57 [backends.py:559] Dynamo bytecode transform time: 2.26 s
+[36m(RayWorkerWrapper pid=2239245)[0m INFO 12-03 16:36:58 [backends.py:197] Cache the graph for dynamic shape for later use
+[36m(RayWorkerWrapper pid=2239245)[0m INFO 12-03 16:37:04 [backends.py:218] Compiling a graph for dynamic shape takes 6.95 s
+[36m(RayWorkerWrapper pid=2239245)[0m INFO 12-03 16:37:08 [monitor.py:34] torch.compile takes 9.20 s in total[36m(RayWorkerWrapper pid=2239245)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   0%|          | 0/67 [00:00<?, ?it/s]
+[36m(RayWorkerWrapper pid=2239245)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  12%|█▏        | 8/67 [00:00<00:00, 75.85it/s]
+[36m(RayWorkerWrapper pid=2239245)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  25%|██▌       | 17/67 [00:00<00:00, 80.55it/s]
+[36m(RayWorkerWrapper pid=2239245)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  40%|████      | 27/67 [00:00<00:00, 85.34it/s]
+[36m(RayWorkerWrapper pid=2239245)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  55%|█████▌    | 37/67 [00:00<00:00, 87.57it/s]
+[36m(RayWorkerWrapper pid=2239245)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  70%|███████   | 47/67 [00:00<00:00, 91.70it/s]
+[36m(RayWorkerWrapper pid=2239245)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  87%|████████▋ | 58/67 [00:00<00:00, 95.28it/s]
+[36m(RayWorkerWrapper pid=2239245)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE): 100%|██████████| 67/67 [00:00<00:00, 89.75it/s]
+[36m(RayWorkerWrapper pid=2239245)[0m Capturing CUDA graphs (decode, FULL):   0%|          | 0/35 [00:00<?, ?it/s]
+[36m(RayWorkerWrapper pid=2239245)[0m Capturing CUDA graphs (decode, FULL):   3%|▎         | 1/35 [00:31<17:37, 31.10s/it]
+[36m(RayWorkerWrapper pid=2239245)[0m Capturing CUDA graphs (decode, FULL):  34%|███▍      | 12/35 [00:31<00:43,  1.87s/it]
+[36m(RayWorkerWrapper pid=2239245)[0m Capturing CUDA graphs (decode, FULL):  69%|██████▊   | 24/35 [00:31<00:08,  1.31it/s]
+[36m(RayWorkerWrapper pid=2239245)[0m Capturing CUDA graphs (decode, FULL): 100%|██████████| 35/35 [00:31<00:00,  1.11it/s]
+
+[36m(RayWorkerWrapper pid=2239245)[0m INFO 12-03 16:37:08 [gpu_worker.py:298] Available KV cache memory: 8.42 GiB
+[36m(ESNcclLLM pid=2239244)[0m INFO 12-03 16:37:09 [kv_cache_utils.py:1087] GPU KV cache size: 735,952 tokens
+[36m(ESNcclLLM pid=2239244)[0m INFO 12-03 16:37:09 [kv_cache_utils.py:1091] Maximum concurrency for 32,768 tokens per request: 22.46x
+[36m(ESNcclLLM pid=2239244)[0m INFO 12-03 16:37:41 [core.py:210] init engine (profile, create kv cache, warmup model) took 46.79 seconds
+[36m(RayWorkerWrapper pid=2239245)[0m INFO 12-03 16:37:41 [gpu_model_runner.py:3480] Graph capturing finished in 32 secs, took 0.32 GiB
+
+
+=== Epoch 1; Iteration 1 ===
+[36m(ESNcclLLM pid=2239244)[0m INFO 12-03 16:37:41 [llm.py:306] Supported_tasks: ('generate',)
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(ESNcclLLM pid=2239244)[0m INFO 12-03 16:37:41 [ray_distributed_executor.py:552] RAY_CGRAPH_get_timeout is set to 300
+[36m(ESNcclLLM pid=2239244)[0m INFO 12-03 16:37:41 [ray_distributed_executor.py:554] VLLM_USE_RAY_COMPILED_DAG_CHANNEL_TYPE = auto
+[36m(ESNcclLLM pid=2239244)[0m INFO 12-03 16:37:41 [ray_distributed_executor.py:556] VLLM_USE_RAY_COMPILED_DAG_OVERLAP_COMM = False
+[36m(ESNcclLLM pid=2239244)[0m INFO 12-03 16:37:41 [ray_distributed_executor.py:621] Using RayPPCommunicator (which wraps vLLM _PP GroupCoordinator) for Ray Compiled Graph communication.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+Mean reward: 0.043841666666666675, std: 0.016819844843385317, min: 0.013900000000000001, max: 0.09445
+Seed 95832482; avg reward: 0.05125000000000001; normalized reward: 0.44045168060690987
+Seed 831028979; avg reward: 0.028499999999999998; normalized reward: -0.9121164724379317
+Seed 702840816; avg reward: 0.05365000000000001; normalized reward: 0.5831401890599919
+Seed 471242136; avg reward: 0.013900000000000001; normalized reward: -1.7801382321941808
+Seed 464946569; avg reward: 0.04950000000000001; normalized reward: 0.3364079765265374
+Seed 921912496; avg reward: 0.05285000000000001; normalized reward: 0.5355773529089645
+Seed 92283427; avg reward: 0.0557; normalized reward: 0.7050199566969989
+Seed 748793219; avg reward: 0.058450000000000016; normalized reward: 0.8685172059661564
+Seed 216326266; avg reward: 0.06015000000000001; normalized reward: 0.9695882327870893
+Seed 101122157; avg reward: 0.0516; normalized reward: 0.4612604214229837
+Seed 565302499; avg reward: 0.035500000000000004; normalized reward: -0.49594165611644186
+Seed 1047566523; avg reward: 0.054500000000000014; normalized reward: 0.6336757024704587
+Seed 790008092; avg reward: 0.057200000000000015; normalized reward: 0.7942002744801762
+Seed 817267531; avg reward: 0.0384; normalized reward: -0.3235263750689681
+Seed 770385360; avg reward: 0.048850000000000005; normalized reward: 0.29776317215382736
+Seed 844030120; avg reward: 0.0232; normalized reward: -1.227220261938488
+Seed 551072836; avg reward: 0.02335; normalized reward: -1.2183022301601703
+Seed 137560965; avg reward: 0.040350000000000004; normalized reward: -0.20759196195083843
+Seed 901672795; avg reward: 0.0522; normalized reward: 0.4969325485362544
+Seed 483598218; avg reward: 0.0322; normalized reward: -0.69213835523943
+Seed 537248778; avg reward: 0.09445; normalized reward: 3.0088448327623873
+Seed 398141346; avg reward: 0.045200000000000004; normalized reward: 0.08075773221476498
+Seed 196011179; avg reward: 0.02465; normalized reward: -1.141012621414751
+Seed 995106329; avg reward: 0.041449999999999994; normalized reward: -0.1421930622431764
+Seed 839201665; avg reward: 0.01785; normalized reward: -1.5452967286984833
+Seed 691344908; avg reward: 0.04950000000000001; normalized reward: 0.3364079765265374
+Seed 432089133; avg reward: 0.01625; normalized reward: -1.6404224010005382
+Seed 883433555; avg reward: 0.06275000000000003; normalized reward: 1.1241674502779293
+Seed 585650056; avg reward: 0.049600000000000005; normalized reward: 0.3423533310454156
+Seed 476112370; avg reward: 0.03225; normalized reward: -0.6891656779799907
+=== Epoch 1; Iteration 1 finished in 124.656329870224 ===
+
+
+
+=== Epoch 2; Iteration 2 ===
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+Mean reward: 0.04750333333333334, std: 0.013946217727, min: 0.016650000000000005, max: 0.07585000000000001
+Seed 542587408; avg reward: 0.05270000000000001; normalized reward: 0.3726216700596308
+Seed 700401000; avg reward: 0.044950000000000004; normalized reward: -0.18308415603956227
+Seed 430899501; avg reward: 0.04725000000000001; normalized reward: -0.01816500764883391
+Seed 47003395; avg reward: 0.03270000000000001; normalized reward: -1.0614578811640922
+Seed 619712895; avg reward: 0.05740000000000002; normalized reward: 0.7096303645972063
+Seed 21506605; avg reward: 0.053849999999999995; normalized reward: 0.45508124425499374
+Seed 296970966; avg reward: 0.040749999999999995; normalized reward: -0.48424086179654474
+Seed 901097649; avg reward: 0.05040000000000001; normalized reward: 0.20770252166890243
+Seed 498734973; avg reward: 0.05740000000000002; normalized reward: 0.7096303645972063
+Seed 630440046; avg reward: 0.054350000000000016; normalized reward: 0.49093323303558833
+Seed 1035858708; avg reward: 0.07585000000000001; normalized reward: 2.03256875060109
+Seed 241275403; avg reward: 0.06480000000000002; normalized reward: 1.240239798549984
+Seed 908918546; avg reward: 0.05805000000000002; normalized reward: 0.7562379500119771
+Seed 807230805; avg reward: 0.04635000000000001; normalized reward: -0.0826985874539013
+Seed 408014379; avg reward: 0.05820000000000001; normalized reward: 0.7669935466461544
+Seed 283137341; avg reward: 0.05865000000000002; normalized reward: 0.7992603365486891
+Seed 294003571; avg reward: 0.05655000000000002; normalized reward: 0.6486819836701979
+Seed 450947846; avg reward: 0.043250000000000004; normalized reward: -0.30498091789357873
+Seed 686424239; avg reward: 0.06570000000000002; normalized reward: 1.3047733783550515
+Seed 484291264; avg reward: 0.05025; normalized reward: 0.1969469250347242
+Seed 158072989; avg reward: 0.01905; normalized reward: -2.0402171748742837
+Seed 1025761218; avg reward: 0.0473; normalized reward: -0.014579808770774999
+Seed 417663946; avg reward: 0.0242; normalized reward: -1.670941690434175
+Seed 957672125; avg reward: 0.0392; normalized reward: -0.595382027016383
+Seed 203362680; avg reward: 0.0359; normalized reward: -0.832005152968297
+Seed 299179933; avg reward: 0.03625; normalized reward: -0.8069087608218821
+Seed 834022881; avg reward: 0.024000000000000004; normalized reward: -1.685282485946412
+Seed 299073924; avg reward: 0.057200000000000015; normalized reward: 0.6952895690849688
+Seed 960889714; avg reward: 0.016650000000000005; normalized reward: -2.21230672102113
+Seed 453118593; avg reward: 0.05595000000000001; normalized reward: 0.6056595971334855
+=== Epoch 2; Iteration 2 finished in 104.5382468700409 ===
+
+
+
+=== Epoch 3; Iteration 3 ===
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=2239245)[0m Weights changed with: sign=1.0; scale=0.001.
+Mean reward: 0.04637000000000001, std: 0.01279447537025259, min: 0.007850000000000001, max: 0.06845000000000002
+Seed 716025245; avg reward: 0.06845000000000002; normalized reward: 1.7257435028482204
+Seed 131603713; avg reward: 0.04770000000000001; normalized reward: 0.10395103527120199
+Seed 879462177; avg reward: 0.007850000000000001; normalized reward: -3.010672089208035
+Seed 277146803; avg reward: 0.04545000000000001; normalized reward: -0.07190597928534224
+Seed 714978712; avg reward: 0.06005000000000002; normalized reward: 1.0692106485037889
+Seed 435693001; avg reward: 0.05055000000000001; normalized reward: 0.326703253709491
+Seed 94975135; avg reward: 0.023500000000000007; normalized reward: -1.7874888546258503
+Seed 1040653340; avg reward: 0.04835; normalized reward: 0.1547541728097579
+Seed 574195132; avg reward: 0.048400000000000006; normalized reward: 0.15866210646657064
+Seed 174286685; avg reward: 0.060600000000000015; normalized reward: 1.1121979187287214
+Seed 1067335684; avg reward: 0.0411; normalized reward: -0.4118962074279952
+Seed 920512072; avg reward: 0.05210000000000001; normalized reward: 0.4478491970706655
+Seed 18985045; avg reward: 0.03185; normalized reward: -1.1348639339382316
+Seed 175068526; avg reward: 0.054500000000000014; normalized reward: 0.6354300125976463
+Seed 108487004; avg reward: 0.03485; normalized reward: -0.9003879145295064
+Seed 362883879; avg reward: 0.05005000000000001; normalized reward: 0.2876239171413701
+Seed 432058249; avg reward: 0.0305; normalized reward: -1.2403781426721583
+Seed 727699334; avg reward: 0.05655000000000001; normalized reward: 0.7956552925269418
+Seed 787527490; avg reward: 0.0319; normalized reward: -1.1309560002814198
+Seed 661998525; avg reward: 0.036750000000000005; normalized reward: -0.7518864355706465
+Seed 474481431; avg reward: 0.04790000000000001; normalized reward: 0.11958276989845025
+Seed 1025354898; avg reward: 0.04805000000000001; normalized reward: 0.1313065708688863
+Seed 401830021; avg reward: 0.0473; normalized reward: 0.07268756601670437
+Seed 441738224; avg reward: 0.05560000000000001; normalized reward: 0.721404553047512
+Seed 430984284; avg reward: 0.04930000000000002; normalized reward: 0.2290049122891892
+Seed 1008932713; avg reward: 0.06030000000000002; normalized reward: 1.0887503167878494
+Seed 1060098436; avg reward: 0.055550000000000016; normalized reward: 0.7174966193907004
+Seed 995088831; avg reward: 0.059000000000000025; normalized reward: 0.9871440417107353
+Seed 629598348; avg reward: 0.031200000000000002; normalized reward: -1.1856670714767887
+Seed 768339307; avg reward: 0.05585000000000001; normalized reward: 0.7409442213315726
+=== Epoch 3; Iteration 3 finished in 103.13505578041077 ===
+
+Final model weights saved to ../runs/esgoc-1gpu-it3//es-countdown-sigma0.001-alpha0.0005-pop30-bs200-tkn512-modelQwen2.5-0.5B-Instruct-seed42-20261203-163636/checkpoint-es_fine_tuned_iteration_2.
+[INFO] Cleanup complete.
+-- Training completed! --
+[36m(RayWorkerWrapper pid=2239245)[0m Model weights saved to ../runs/esgoc-1gpu-it3//es-countdown-sigma0.001-alpha0.0005-pop30-bs200-tkn512-modelQwen2.5-0.5B-Instruct-seed42-20261203-163636/checkpoint-es_fine_tuned_iteration_2/pytorch_model.pth.

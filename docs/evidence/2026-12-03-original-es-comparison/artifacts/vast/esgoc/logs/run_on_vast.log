@@ -1,0 +1,40 @@
+== start 2026-12-03 10:44:58 UTC
+index, name, memory.total [MiB], driver_version, pcie.link.gen.current, pcie.link.width.current
+0, NVIDIA GeForce RTX 5070 Ti, 16303 MiB, 580.126.09, 2, 8
+1, NVIDIA GeForce RTX 5070 Ti, 16303 MiB, 580.126.09, 2, 8
+2, NVIDIA GeForce RTX 5070 Ti, 16303 MiB, 580.126.09, 2, 8
+3, NVIDIA GeForce RTX 5070 Ti, 16303 MiB, 580.126.09, 2, 16
+12
+               total        used        free      shared  buff/cache   available
+Mem:              62           2           5           0          55          59
+overlay         909G  406G  504G  45% /
+574a9d1 Merge pull request #50 from VsonicV/es-at-scale/fix-#49
+install took 104 s
+vllm 0.11.0 torch 2.8.0+cu128 12.8 tf 4.57.6 ray 2.60.1
+NVIDIA GeForce RTX 5070 Ti (12, 0)
+Fetching 10 files:   0%|          | 0/10 [00:00<?, ?it/s]Fetching 10 files:  80%|████████  | 8/10 [00:00<00:00, 10.98it/s]Fetching 10 files: 100%|██████████| 10/10 [00:17<00:00,  1.71s/it]
+/workspace/.hf_home/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775
+== esgoc-1gpu-it3 on GPUs 0  10:47:17
+exit=0 wall=1012.8 s peakMiB=13473
+[36m(RayWorkerWrapper pid=1839)[0m INFO 12-03 10:50:28 [gpu_model_runner.py:3480] Graph capturing finished in 102 secs, took 0.34 GiB
+=== Epoch 1; Iteration 1 finished in 314.1070680618286 ===
+=== Epoch 2; Iteration 2 finished in 253.09109115600586 ===
+=== Epoch 3; Iteration 3 finished in 249.2808132171631 ===
+== esgoc-2gpu-it3 on GPUs 0,1  11:04:10
+exit=0 wall=468.6 s peakMiB=13581
+[36m(RayWorkerWrapper pid=4865)[0m INFO 12-03 11:04:55 [gpu_model_runner.py:3480] Graph capturing finished in 5 secs, took 0.34 GiB
+[36m(RayWorkerWrapper pid=4857)[0m INFO 12-03 11:04:55 [gpu_model_runner.py:3480] Graph capturing finished in 5 secs, took 0.34 GiB
+=== Epoch 1; Iteration 1 finished in 142.6996202468872 ===
+=== Epoch 2; Iteration 2 finished in 139.41707038879395 ===
+=== Epoch 3; Iteration 3 finished in 135.56015491485596 ===
+== esgoc-4gpu-it3 on GPUs 0,1,2,3  11:11:59
+exit=0 wall=286.7 s peakMiB=13583
+[36m(RayWorkerWrapper pid=6579)[0m INFO 12-03 11:12:45 [gpu_model_runner.py:3480] Graph capturing finished in 5 secs, took 0.34 GiB
+[36m(RayWorkerWrapper pid=6572)[0m INFO 12-03 11:12:45 [gpu_model_runner.py:3480] Graph capturing finished in 5 secs, took 0.34 GiB
+[36m(RayWorkerWrapper pid=6576)[0m INFO 12-03 11:12:45 [gpu_model_runner.py:3480] Graph capturing finished in 5 secs, took 0.34 GiB
+[36m(RayWorkerWrapper pid=6575)[0m INFO 12-03 11:12:45 [gpu_model_runner.py:3480] Graph capturing finished in 5 secs, took 0.34 GiB
+=== Epoch 1; Iteration 1 finished in 78.67775702476501 ===
+=== Epoch 2; Iteration 2 finished in 79.4441659450531 ===
+=== Epoch 3; Iteration 3 finished in 76.20446133613586 ===
+-rw-rw-r-- 1 root root 78051 Dec  3 11:16 /root/esgoc-results.tgz
+== done 2026-12-03 11:16:46 UTC — copy esgoc-results.tgz home, then DESTROY the instance

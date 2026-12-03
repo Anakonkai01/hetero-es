@@ -1,0 +1,402 @@
+{
+  "experimentId": "53589af4e05f4d82af5874418f92f589",
+  "status": "COMPLETED",
+  "failureReason": null,
+  "workers": [
+    "cli-3dacd1745773",
+    "desktop-e9e5ff64b01e"
+  ],
+  "candidateCounts": [
+    [
+      0,
+      "cli-3dacd1745773",
+      25
+    ],
+    [
+      0,
+      "desktop-e9e5ff64b01e",
+      5
+    ],
+    [
+      1,
+      "cli-3dacd1745773",
+      24
+    ],
+    [
+      1,
+      "desktop-e9e5ff64b01e",
+      6
+    ]
+  ],
+  "appliedUpdates": [
+    [
+      0,
+      "7b8534e12410cb49d043a7dc4fa0e69f00e7989415460a7d65caf3fb1f86f3e5"
+    ],
+    [
+      1,
+      "66b7de87d92a76dba40a6092a614ac7aad5ec8e924fc0b15653671eae033057d"
+    ]
+  ],
+  "shaMismatches": {},
+  "generationEvents": [
+    {
+      "t": 1796300418.148655,
+      "event": "generation_open",
+      "generation": 0,
+      "parent_sha256": "c9118c8a4903c0a84700deeaf7b1929c354dfcf6d6805c08d9afb22cfd5d22c7",
+      "candidates": 30
+    },
+    {
+      "t": 1796300739.4947681,
+      "event": "generation_done",
+      "generation": 0,
+      "parent_sha256": "c9118c8a4903c0a84700deeaf7b1929c354dfcf6d6805c08d9afb22cfd5d22c7",
+      "child_sha256": "7b8534e12410cb49d043a7dc4fa0e69f00e7989415460a7d65caf3fb1f86f3e5",
+      "record_hash": "30040420218d8b3cc27bec74eaaeb0c87c594dcb3362a9b75475700fa4d52974",
+      "rewards": [
+        0.05835,
+        0.052250000000000005,
+        0.03615,
+        0.02915,
+        0.0271,
+        0.02035,
+        0.05425,
+        0.04115,
+        0.03795,
+        0.05545,
+        0.024700000000000003,
+        0.025550000000000003,
+        0.0218,
+        0.046150000000000004,
+        0.045700000000000005,
+        0.036950000000000004,
+        0.032549999999999996,
+        0.03125,
+        0.0438,
+        0.031950000000000006,
+        0.026699999999999998,
+        0.02705,
+        0.0349,
+        0.04025,
+        0.01205,
+        0.016700000000000003,
+        0.0174,
+        0.03855,
+        0.050600000000000006,
+        0.043
+      ],
+      "mean_reward": 0.035325,
+      "max_reward": 0.05835,
+      "coefficients": [
+        1.9104716777801514,
+        1.4043314456939697,
+        0.06845337897539139,
+        -0.5123631954193115,
+        -0.6824594736099243,
+        -1.2425326108932495,
+        1.5702791213989258,
+        0.4833223521709442,
+        0.21780622005462646,
+        1.6698476076126099,
+        -0.881596565246582,
+        -0.8110688328742981,
+        -1.1222206354141235,
+        0.8981913328170776,
+        0.8608531355857849,
+        0.13483241200447083,
+        -0.23025228083133698,
+        -0.33811822533607483,
+        0.7032029032707214,
+        -0.2800365686416626,
+        -0.7156490087509155,
+        -0.6866081357002258,
+        -0.03526386246085167,
+        0.40864595770835876,
+        -1.9312150478363037,
+        -1.5453869104385376,
+        -1.4873052835464478,
+        0.2675904929637909,
+        1.2674247026443481,
+        0.6368238925933838
+      ],
+      "noop": false,
+      "changed": 472349467,
+      "applied_l2": 2.0308538757759997,
+      "requested_l2": 2.0291122515712283,
+      "wait_seconds": 320.28194368900586,
+      "record_seconds": 0.005131376994540915,
+      "update_seconds": 2.763900033001846,
+      "publish_seconds": 0.002032329997746274,
+      "total_seconds": 323.053007429,
+      "audits": {
+        "enabled": false,
+        "selected": 0,
+        "completed": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "pending": 0,
+        "timed_out": 0,
+        "skipped": 0,
+        "incomplete": 0,
+        "drain_reason": null
+      },
+      "usage": {
+        "generatedTokens": 1944578,
+        "auditGeneratedTokens": 0,
+        "workerWallSeconds": 509.84048655900824,
+        "workerGpuSeconds": 509.84048655900824,
+        "coordinatorUpdateGpuSeconds": 2.1339585650057415,
+        "gpuSeconds": 511.974445124014,
+        "reportedCandidates": 30,
+        "reportedAudits": 0,
+        "recordedUpdates": 1,
+        "partial": false,
+        "scope": "successful worker executions and coordinator updates",
+        "delivery": {
+          "pending": 0,
+          "errors": 0,
+          "dropped": 0,
+          "partial": false
+        }
+      }
+    },
+    {
+      "t": 1796300745.857205,
+      "event": "generation_open",
+      "generation": 1,
+      "parent_sha256": "7b8534e12410cb49d043a7dc4fa0e69f00e7989415460a7d65caf3fb1f86f3e5",
+      "candidates": 30
+    },
+    {
+      "t": 1796301043.3878434,
+      "event": "generation_done",
+      "generation": 1,
+      "parent_sha256": "7b8534e12410cb49d043a7dc4fa0e69f00e7989415460a7d65caf3fb1f86f3e5",
+      "child_sha256": "66b7de87d92a76dba40a6092a614ac7aad5ec8e924fc0b15653671eae033057d",
+      "record_hash": "8d6e0e464814880084f0c21852d529955a948b9f145eef9df0d65e788ea98c18",
+      "rewards": [
+        0.0364,
+        0.0268,
+        0.0397,
+        0.044349999999999994,
+        0.02935,
+        0.024850000000000004,
+        0.025150000000000002,
+        0.049550000000000004,
+        0.019450000000000002,
+        0.04975,
+        0.0407,
+        0.044649999999999995,
+        0.0131,
+        0.013349999999999999,
+        0.05145,
+        0.04505,
+        0.0216,
+        0.05355000000000001,
+        0.04005,
+        0.05945,
+        0.024550000000000002,
+        0.049300000000000004,
+        0.0275,
+        0.025550000000000003,
+        0.047850000000000004,
+        0.05585,
+        0.03895,
+        0.0238,
+        0.04,
+        0.0504
+      ],
+      "mean_reward": 0.037068333333333335,
+      "max_reward": 0.05945,
+      "coefficients": [
+        -0.051726385951042175,
+        -0.7947288155555725,
+        0.20368070900440216,
+        0.5635725259780884,
+        -0.5973687767982483,
+        -0.9456511735916138,
+        -0.9224323630332947,
+        0.9660321474075317,
+        -1.363590121269226,
+        0.9815113544464111,
+        0.2810767889022827,
+        0.5867913365364075,
+        -1.8550552129745483,
+        -1.8357062339782715,
+        1.1130846738815308,
+        0.6177497506141663,
+        -1.1971884965896606,
+        1.2756165266036987,
+        0.2307693362236023,
+        1.7322534322738647,
+        -0.9688700437545776,
+        0.9466831684112549,
+        -0.7405515909194946,
+        -0.8914739489555359,
+        0.8344588279724121,
+        1.4536274671554565,
+        0.14563363790512085,
+        -1.0269170999526978,
+        0.22689953446388245,
+        1.0318188667297363
+      ],
+      "noop": false,
+      "changed": 472341132,
+      "applied_l2": 2.030705260663086,
+      "requested_l2": 2.02895849744205,
+      "wait_seconds": 294.5851362020039,
+      "record_seconds": 0.00905928699648939,
+      "update_seconds": 2.9487858020002022,
+      "publish_seconds": 0.002310057003342081,
+      "total_seconds": 297.54529134800396,
+      "audits": {
+        "enabled": false,
+        "selected": 0,
+        "completed": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "pending": 0,
+        "timed_out": 0,
+        "skipped": 0,
+        "incomplete": 0,
+        "drain_reason": null
+      },
+      "usage": {
+        "generatedTokens": 1860309,
+        "auditGeneratedTokens": 0,
+        "workerWallSeconds": 511.8216461269851,
+        "workerGpuSeconds": 511.8216461269851,
+        "coordinatorUpdateGpuSeconds": 2.064867883003899,
+        "gpuSeconds": 513.886514009989,
+        "reportedCandidates": 30,
+        "reportedAudits": 0,
+        "recordedUpdates": 1,
+        "partial": false,
+        "scope": "successful worker executions and coordinator updates",
+        "delivery": {
+          "pending": 0,
+          "errors": 0,
+          "dropped": 0,
+          "partial": false
+        }
+      }
+    }
+  ],
+  "runtimeEvents": [
+    {
+      "t": 1796300365.8446982,
+      "event": "managed_start",
+      "schedulerPolicy": "greedy-tail",
+      "recipe": {
+        "formatVersion": 3,
+        "model": {
+          "id": "Qwen/Qwen2.5-0.5B-Instruct",
+          "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+          "tokenizerRevision": "7ae557604adf67be50417f59c2c2f167def9a775",
+          "dtype": "torch.float16",
+          "files": {
+            "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+            "generation_config.json": "e558847a8b4402616f1273797b015104dc266fe4b520056fca88823ba8f8ebe6",
+            "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+            "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+            "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+            "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+            "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+          }
+        },
+        "weightSpace": {
+          "kind": "full"
+        },
+        "schemaHash": "0b21250e331398a266785dc473da3a8b8f5e8f98fa15e9044637d742eb7845ec",
+        "noise": {
+          "engine": "pcg64_u32_to_f16_normal_quantile_v2",
+          "chunkElements": 262144,
+          "fingerprint": "e80f079ca06fd3e2fcae7b41583aedd8b407e65c196677d5da54c1dc6de02bb4"
+        },
+        "perturbation": {
+          "sigma": {
+            "kind": "constant",
+            "initial": 0.001,
+            "minimum": 0.001,
+            "generations": 2
+          },
+          "antithetic": false
+        },
+        "evaluation": {
+          "evalDtype": "float16",
+          "decoder": "strict_b22_v1",
+          "generationConfigSha256": "b55cff86f578c8340c5d24f380d97989b021618b79a30df0a802c0362b7a0346",
+          "maxNewTokens": 512,
+          "systemPrompt": null,
+          "chunk": 64,
+          "promptFormat": "raw"
+        },
+        "data": {
+          "kind": "dataset",
+          "contentHash": "c4647b95e9d6c9046aa8ba5a4c11fa65e40664176ce8305a5f2158e26e08827c",
+          "splitHashes": {
+            "test": "49e938bfdc6e674f41a586bcb335d094c2ac54e2b26fa170d7623f7a55371869",
+            "train": "83958524072151641d048bca1c33c366dc6dd5f2baccabda036448ad73351829",
+            "validation": "f48a5295a4564f03e0d6e5de973773bb79ac46c0b832a3611d84966130f99e91"
+          },
+          "batch": {
+            "size": 200,
+            "seed": 11,
+            "sampler": "epoch-shuffle@1"
+          }
+        }
+      },
+      "recipe_hash": "743d908681736bb852a945ae8470be78a19658397244abd5150f243ae5e1c4a1",
+      "code": {
+        "git_commit": null,
+        "git_dirty": null
+      },
+      "environment": {
+        "hostname": "5070ti",
+        "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+        "python": "3.12.15",
+        "torch": "2.13.0+cu132",
+        "torch_cuda": "13.2",
+        "numpy": "2.5.3",
+        "transformers": "5.17.0",
+        "device": "cuda",
+        "gpu_name": "NVIDIA GeForce RTX 5070 Ti",
+        "gpu_capability": [
+          12,
+          0
+        ],
+        "gpu_total_memory_bytes": 16608133120,
+        "nvidia_driver": "595.99.02",
+        "noiseEngineGpu": true,
+        "noiseEngineGpuReason": null
+      }
+    },
+    {
+      "t": 1796300365.8534763,
+      "event": "preparing",
+      "generation": 0
+    },
+    {
+      "t": 1796300380.8808086,
+      "event": "validation_completed",
+      "generation": -1,
+      "meanReward": 0.0245,
+      "weightsSha256": "c9118c8a4903c0a84700deeaf7b1929c354dfcf6d6805c08d9afb22cfd5d22c7"
+    },
+    {
+      "t": 1796300745.798486,
+      "event": "validation_completed",
+      "generation": 0,
+      "meanReward": 0.050300000000000004,
+      "weightsSha256": "7b8534e12410cb49d043a7dc4fa0e69f00e7989415460a7d65caf3fb1f86f3e5"
+    },
+    {
+      "t": 1796301049.6487877,
+      "event": "validation_completed",
+      "generation": 1,
+      "meanReward": 0.050600000000000006,
+      "weightsSha256": "66b7de87d92a76dba40a6092a614ac7aad5ec8e924fc0b15653671eae033057d"
+    }
+  ]
+}

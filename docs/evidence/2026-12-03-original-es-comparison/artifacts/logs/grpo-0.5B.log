@@ -1,0 +1,19 @@
+/home/pc5070ti/heteroes-experiments/esgoc-20261203/venv/lib/python3.12/site-packages/trl/import_utils.py:91: UserWarning: TRL currently only supports vLLM version `0.10.2`. You have version 0.11.0 installed. We recommend to install this version to avoid compatibility issues.
+  warnings.warn(
+INFO 12-03 16:49:59 [__init__.py:216] Automatically detected platform cuda.
+/home/pc5070ti/heteroes-experiments/esgoc-20261203/venv/lib/python3.12/site-packages/trl/import_utils.py:91: UserWarning: TRL currently only supports vLLM version `0.10.2`. You have version 0.11.0 installed. We recommend to install this version to avoid compatibility issues.
+  warnings.warn(
+Map:   0%|          | 0/200 [00:00<?, ? examples/s]Map: 100%|██████████| 200/200 [00:00<00:00, 11402.06 examples/s]
+The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'bos_token_id': None, 'pad_token_id': 151643}.
+  0%|          | 0/4 [00:00<?, ?it/s]{
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "steps": 4,
+  "gradientCheckpointing": false,
+  "group": 8,
+  "maxNewTokens": 512,
+  "status": "OOM",
+  "error": "CUDA out of memory. Tried to allocate 2.32 GiB. GPU 0 has a total capacity of 15.47 GiB of which 1.97 GiB is free. Including non-PyTorch memory, this process has 13.41 GiB memory in use. Of the allocated memory 12.80 GiB is allocated by PyTorch, and 344.33 MiB is reserved by PyTorch but unallocated.",
+  "secondsPerStep": [],
+  "peakAllocatedGiB": 13.958658695220947
+}
+  0%|          | 0/4 [00:04<?, ?it/s]

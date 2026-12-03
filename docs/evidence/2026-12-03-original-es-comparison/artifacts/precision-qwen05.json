@@ -1,0 +1,48 @@
+{
+  "checkpoint": "/home/pc5070ti/projects/heteroes/.scratch/review-2026-11/pinned-qwen-smoke/7ae557604adf67be50417f59c2c2f167def9a775/model.safetensors",
+  "checkpointDtypes": [
+    "torch.bfloat16"
+  ],
+  "device": "cuda",
+  "setting": {
+    "population": 30,
+    "sigma": 0.001,
+    "alpha": 0.0005,
+    "restoreCycles": 30
+  },
+  "counts": {
+    "numel": 494032768,
+    "bf16_to_fp16_inexact": 123027,
+    "bf16_to_fp16_subnormal_or_zero_from_nonzero": 1472401,
+    "bf16_to_fp16_inf": 0,
+    "bf16_update_changed": 339457779,
+    "fp16_update_changed": 472348799,
+    "drift_nonzero_after_1_cycle": 41684852,
+    "drift_nonzero_after_30_cycles": 249844447
+  },
+  "fractions": {
+    "bf16_to_fp16_inexact": 0.00024902599173340665,
+    "bf16_to_fp16_subnormal_or_zero_from_nonzero": 0.0029803711319812696,
+    "bf16_to_fp16_inf": 0.0,
+    "bf16_update_changed": 0.687115918189459,
+    "fp16_update_changed": 0.9561082373386213,
+    "drift_nonzero_after_1_cycle": 0.0843766946244343,
+    "drift_nonzero_after_30_cycles": 0.5057244441729015
+  },
+  "rms": {
+    "requested": 9.128409597685956e-05,
+    "bf16_applied": 9.458345613649546e-05,
+    "fp16_applied": 9.136242609325272e-05,
+    "bf16_err": 2.9447244505094283e-05,
+    "fp16_err": 4.013331214779234e-06,
+    "drift1": 1.4919545991473367e-05,
+    "drift30": 6.93845991909281e-05
+  },
+  "ratios": {
+    "bf16_applied_over_requested_L2": 1.0361438662926812,
+    "fp16_applied_over_requested_L2": 1.000858091604621,
+    "bf16_error_over_requested_L2": 0.3225889919812443,
+    "fp16_error_over_requested_L2": 0.04396528411473352,
+    "bf16_drift_after_30_cycles_over_one_update_L2": 0.7600951562089966
+  }
+}

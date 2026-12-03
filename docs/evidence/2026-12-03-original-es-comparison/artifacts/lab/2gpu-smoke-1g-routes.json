@@ -1,0 +1,14 @@
+[
+  {
+    "workerId": "cli-3dacd1745773",
+    "coordinatorRoute": "Tailscale",
+    "bulkRoute": "Tailscale",
+    "replayOnly": false
+  },
+  {
+    "workerId": "desktop-e9e5ff64b01e",
+    "coordinatorRoute": "public HTTPS tunnel",
+    "bulkRoute": null,
+    "replayOnly": true
+  }
+]

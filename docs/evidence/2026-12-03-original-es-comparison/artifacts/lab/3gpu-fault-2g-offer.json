@@ -1,0 +1,21 @@
+{
+  "experimentId": "bafdddbc5db64cd892dbb2fe46d402bf",
+  "status": "DRAFT",
+  "configHash": "3299d913a800cf8121bb3fc934fac2af832c8cd532e47ae293cb3aca601fa741",
+  "workerIds": [
+    "cli-3dacd1745773",
+    "desktop-e9e5ff64b01e",
+    "cli-bbd779bea62f"
+  ],
+  "coordinatorDeviceId": "c03311e9f3ad4921a02af9c0111ce596",
+  "datasetIdentity": {
+    "contentHash": "c4647b95e9d6c9046aa8ba5a4c11fa65e40664176ce8305a5f2158e26e08827c",
+    "splitHashes": {
+      "train": "83958524072151641d048bca1c33c366dc6dd5f2baccabda036448ad73351829",
+      "validation": "f48a5295a4564f03e0d6e5de973773bb79ac46c0b832a3611d84966130f99e91",
+      "test": "49e938bfdc6e674f41a586bcb335d094c2ac54e2b26fa170d7623f7a55371869"
+    }
+  },
+  "modelArtifactId": "ac171a03368c4a15bef89ba25e2560c7",
+  "modelVersion": "7ae557604adf67be50417f59c2c2f167def9a775"
+}

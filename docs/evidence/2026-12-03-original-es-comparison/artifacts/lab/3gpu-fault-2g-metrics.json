@@ -1,0 +1,185 @@
+{
+  "experimentId": "bafdddbc5db64cd892dbb2fe46d402bf",
+  "rows": [
+    {
+      "generation": 0,
+      "workerId": "cli-3dacd1745773",
+      "acceptedCandidates": 23,
+      "generationSeconds": 296.9800243829959,
+      "leaseBusySeconds": 292.5771367549896,
+      "leaseIdleSeconds": 3.334975004196167,
+      "candidateGPUSeconds": 291.88358826997137,
+      "candidateGPUReceiptCount": 23,
+      "network": {
+        "boundaryOffsetsSeconds": [
+          3.0657622814178467,
+          4.9049694538116455
+        ],
+        "interfaceByteDeltas": {
+          "eno1": {
+            "rxBytes": 221282,
+            "txBytes": 504
+          },
+          "wlp0s20f3": {
+            "rxBytes": 34699047,
+            "txBytes": 26538467
+          },
+          "tailscale0": {
+            "rxBytes": 538762,
+            "txBytes": 2115879
+          },
+          "docker0": {
+            "rxBytes": 0,
+            "txBytes": 0
+          }
+        }
+      }
+    },
+    {
+      "generation": 0,
+      "workerId": "desktop-e9e5ff64b01e",
+      "acceptedCandidates": 6,
+      "generationSeconds": 296.9800243829959,
+      "leaseBusySeconds": 259.6767933368683,
+      "leaseIdleSeconds": 36.235318422317505,
+      "candidateGPUSeconds": 228.31711689999975,
+      "candidateGPUReceiptCount": 6,
+      "network": {
+        "boundaryOffsetsSeconds": [
+          3.4513144493103027,
+          1.4168167114257812
+        ],
+        "interfaceByteDeltas": {
+          "Ethernet": {
+            "rxBytes": 0,
+            "txBytes": 0
+          },
+          "WiFi": {
+            "rxBytes": 1127381,
+            "txBytes": 6639000
+          },
+          "vEthernet (WSL (Hyper-V firewall))": {
+            "rxBytes": 3753368,
+            "txBytes": 240928
+          }
+        }
+      }
+    },
+    {
+      "generation": 0,
+      "workerId": "cli-bbd779bea62f",
+      "acceptedCandidates": 1,
+      "generationSeconds": 296.9800243829959,
+      "leaseBusySeconds": 41.61358880996704,
+      "leaseIdleSeconds": 254.29852294921875,
+      "candidateGPUSeconds": 41.50814698000613,
+      "candidateGPUReceiptCount": 1,
+      "network": {
+        "boundaryOffsetsSeconds": [
+          0.0547480583190918,
+          -2.2455265522003174
+        ],
+        "interfaceByteDeltas": {
+          "eth0": {
+            "rxBytes": 852197,
+            "txBytes": 1465566
+          },
+          "tailscale0": {
+            "rxBytes": 47384,
+            "txBytes": 220530
+          }
+        }
+      }
+    },
+    {
+      "generation": 1,
+      "workerId": "cli-3dacd1745773",
+      "acceptedCandidates": 19,
+      "generationSeconds": 250.2434376099991,
+      "leaseBusySeconds": 229.88571858406067,
+      "leaseIdleSeconds": 20.380926609039307,
+      "candidateGPUSeconds": 229.14701090103335,
+      "candidateGPUReceiptCount": 19,
+      "network": {
+        "boundaryOffsetsSeconds": [
+          -1.4940946102142334,
+          0.10883617401123047
+        ],
+        "interfaceByteDeltas": {
+          "eno1": {
+            "rxBytes": 150966,
+            "txBytes": 465
+          },
+          "wlp0s20f3": {
+            "rxBytes": 34284658,
+            "txBytes": 27312825
+          },
+          "tailscale0": {
+            "rxBytes": 1369306,
+            "txBytes": 1880532
+          },
+          "docker0": {
+            "rxBytes": 0,
+            "txBytes": 0
+          }
+        }
+      }
+    },
+    {
+      "generation": 1,
+      "workerId": "desktop-e9e5ff64b01e",
+      "acceptedCandidates": 5,
+      "generationSeconds": 250.2434376099991,
+      "leaseBusySeconds": 208.68335628509521,
+      "leaseIdleSeconds": 41.58328890800476,
+      "candidateGPUSeconds": 180.1570816000003,
+      "candidateGPUReceiptCount": 5,
+      "network": {
+        "boundaryOffsetsSeconds": [
+          -4.982247352600098,
+          6.754806041717529
+        ],
+        "interfaceByteDeltas": {
+          "Ethernet": {
+            "rxBytes": 0,
+            "txBytes": 0
+          },
+          "WiFi": {
+            "rxBytes": 1195293,
+            "txBytes": 5144528
+          },
+          "vEthernet (WSL (Hyper-V firewall))": {
+            "rxBytes": 2720523,
+            "txBytes": 179481
+          }
+        }
+      }
+    },
+    {
+      "generation": 1,
+      "workerId": "cli-bbd779bea62f",
+      "acceptedCandidates": 6,
+      "generationSeconds": 250.2434376099991,
+      "leaseBusySeconds": 218.62379932403564,
+      "leaseIdleSeconds": 31.64284586906433,
+      "candidateGPUSeconds": 217.73649141502392,
+      "candidateGPUReceiptCount": 6,
+      "network": {
+        "boundaryOffsetsSeconds": [
+          -8.644590616226196,
+          2.549973726272583
+        ],
+        "interfaceByteDeltas": {
+          "eth0": {
+            "rxBytes": 1049546,
+            "txBytes": 2140350
+          },
+          "tailscale0": {
+            "rxBytes": 197036,
+            "txBytes": 1105414
+          }
+        }
+      }
+    }
+  ]
+}

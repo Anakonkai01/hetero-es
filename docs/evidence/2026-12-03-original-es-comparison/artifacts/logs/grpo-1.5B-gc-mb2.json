@@ -1,0 +1,13 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "steps": 3,
+  "gradientCheckpointing": true,
+  "microBatch": 2,
+  "group": 8,
+  "maxNewTokens": 512,
+  "weightDtype": "torch.float32",
+  "status": "OOM",
+  "error": "CUDA out of memory. Tried to allocate 446.00 MiB. GPU 0 has a total capacity of 15.47 GiB of which 254.88 MiB is free. Including non-PyTorch memory, this process has 15.13 GiB memory in use. Of the allocated memory 14.20 GiB is allocated by PyTorch, and 662.85 MiB is reserved by PyTorch but unalloca",
+  "secondsPerStep": [],
+  "peakAllocatedGiB": 14.227027416229248
+}

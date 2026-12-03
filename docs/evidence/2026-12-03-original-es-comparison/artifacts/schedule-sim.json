@@ -1,0 +1,23 @@
+{
+  "simulation": true,
+  "slowFactor3060": 2.5,
+  "medianCandidateSeconds5070": 15.438290187996245,
+  "clusters": {
+    "1x 5070 Ti": {
+      "staticRoundsSeconds": 464.1,
+      "pullSeconds": 464.1
+    },
+    "2x 5070 Ti": {
+      "staticRoundsSeconds": 235.5,
+      "pullSeconds": 234.6
+    },
+    "2x 5070 Ti + 1x 3060": {
+      "staticRoundsSeconds": 385.4,
+      "pullSeconds": 201.3
+    },
+    "2x 5070 Ti + 2x 3060": {
+      "staticRoundsSeconds": 284.1,
+      "pullSeconds": 192.1
+    }
+  }
+}

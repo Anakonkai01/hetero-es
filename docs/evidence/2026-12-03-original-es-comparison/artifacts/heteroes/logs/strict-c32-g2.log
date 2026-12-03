@@ -1,0 +1,4 @@
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 7893.96it/s]
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 6967.20it/s]
+generation 0: mean reward 0.0353, max 0.0583, child 7b8534e12410
+generation 1: mean reward 0.0371, max 0.0595, child 66b7de87d92a

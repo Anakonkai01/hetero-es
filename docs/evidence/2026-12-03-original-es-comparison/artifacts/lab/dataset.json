@@ -1,0 +1,19 @@
+{
+  "datasetId": "812710d9e4bd42b1a5660f27d0334b07",
+  "name": "Countdown ES gốc 2026-12-03, giữ nguyên batch",
+  "counts": {
+    "train": 200,
+    "validation": 100,
+    "test": 1900
+  },
+  "identity": {
+    "contentHash": "c4647b95e9d6c9046aa8ba5a4c11fa65e40664176ce8305a5f2158e26e08827c",
+    "splitHashes": {
+      "train": "83958524072151641d048bca1c33c366dc6dd5f2baccabda036448ad73351829",
+      "validation": "f48a5295a4564f03e0d6e5de973773bb79ac46c0b832a3611d84966130f99e91",
+      "test": "49e938bfdc6e674f41a586bcb335d094c2ac54e2b26fa170d7623f7a55371869"
+    }
+  },
+  "objectSha256": "c90954b0a0b557b0ec6cf5891c343c93f52253caaec34e789f52e7d303c431d0",
+  "recipeVersion": 3
+}

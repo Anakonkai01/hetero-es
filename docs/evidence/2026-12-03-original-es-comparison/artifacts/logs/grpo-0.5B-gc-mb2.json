@@ -1,0 +1,17 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "steps": 3,
+  "gradientCheckpointing": true,
+  "microBatch": 2,
+  "group": 8,
+  "maxNewTokens": 512,
+  "weightDtype": "torch.float32",
+  "status": "ok",
+  "secondsPerStep": [
+    5.0081071853637695,
+    4.860101222991943,
+    4.8657824993133545
+  ],
+  "peakAllocatedGiB": 9.502260208129883,
+  "peakReservedGiB": 11.11328125
+}
