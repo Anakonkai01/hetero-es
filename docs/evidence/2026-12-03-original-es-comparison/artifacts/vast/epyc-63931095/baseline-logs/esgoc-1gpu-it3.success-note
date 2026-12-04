@@ -1,0 +1,1 @@
+04/12 01:52 VN Claude: 1-GPU run was complete (exit=0, 3 iterations 185.2/178.3/175.7 s); the script stopped only because its count matched the vLLM line "Graph capturing finished in". success touched by hand; count fixed in run_on_vast.sh

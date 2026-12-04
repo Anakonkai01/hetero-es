@@ -1,0 +1,4 @@
+Ada preflight passes: NVIDIA GeForce RTX 4070 Ti SUPER,  16376 MiB total, driver 580.178.04, CUDA 13.0.
+/root/heteroes-e5-63925768/ada-preflight/isolated-runtime/install-worker.sh: OK
+Pinned model, CUDA and NVRTC verified 2.13.0+cu132 (13, 2)
+Ada generation 0 child SHA-256 7b8534e12410cb49d043a7dc4fa0e69f00e7989415460a7d65caf3fb1f86f3e5

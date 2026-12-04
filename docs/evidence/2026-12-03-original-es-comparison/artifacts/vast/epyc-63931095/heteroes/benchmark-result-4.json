@@ -1,0 +1,45 @@
+{
+  "physicalGpuIndices": [
+    "0",
+    "1",
+    "2",
+    "3"
+  ],
+  "coordinatorGpuIndex": "0",
+  "workers": {
+    "gpu-0": "0",
+    "gpu-1": "1",
+    "gpu-2": "2",
+    "gpu-3": "3"
+  },
+  "candidateCounts": [
+    {
+      "generation": 0,
+      "workerId": "gpu-0",
+      "candidates": 8
+    },
+    {
+      "generation": 0,
+      "workerId": "gpu-1",
+      "candidates": 8
+    },
+    {
+      "generation": 0,
+      "workerId": "gpu-2",
+      "candidates": 7
+    },
+    {
+      "generation": 0,
+      "workerId": "gpu-3",
+      "candidates": 7
+    }
+  ],
+  "generations": [
+    {
+      "generation": 0,
+      "seconds": 233.2912498540245,
+      "childSha256": "7b8534e12410cb49d043a7dc4fa0e69f00e7989415460a7d65caf3fb1f86f3e5"
+    }
+  ],
+  "endToEndSeconds": 251.246512751095
+}

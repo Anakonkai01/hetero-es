@@ -1,0 +1,78 @@
+{
+  "strict_b22_v1": {
+    "identicalAnswerTokens": 6000,
+    "answers": 6000,
+    "identicalCandidateRewards": 30,
+    "candidates": 30,
+    "childSha256Match": true,
+    "5070Ti": {
+      "seconds": 392.355377701002,
+      "peakMiB": 4488,
+      "childSha256": "7b8534e12410cb49d043a7dc4fa0e69f00e7989415460a7d65caf3fb1f86f3e5",
+      "cpuReferenceCalls": 0
+    },
+    "3060": {
+      "seconds": 1078.8479939949902,
+      "peakMiB": 5638,
+      "childSha256": "7b8534e12410cb49d043a7dc4fa0e69f00e7989415460a7d65caf3fb1f86f3e5",
+      "cpuReferenceCalls": 0
+    }
+  },
+  "hf_fp32_cpu_guard_v1": {
+    "identicalAnswerTokens": 6000,
+    "answers": 6000,
+    "identicalCandidateRewards": 30,
+    "candidates": 30,
+    "childSha256Match": true,
+    "5070Ti": {
+      "seconds": 5506.143357469,
+      "peakMiB": 6219,
+      "childSha256": "eed4d4dd9f73ce9292daeb74cdb6ca586697c7fc3877119f850296f55bb2b12f",
+      "cpuReferenceCalls": 6571
+    },
+    "3060": {
+      "seconds": 10089.467868932014,
+      "peakMiB": 7416,
+      "childSha256": "eed4d4dd9f73ce9292daeb74cdb6ca586697c7fc3877119f850296f55bb2b12f",
+      "cpuReferenceCalls": 6575
+    }
+  },
+  "hf_compact": {
+    "identicalAnswerTokens": 5997,
+    "answers": 6000,
+    "identicalCandidateRewards": 30,
+    "candidates": 30,
+    "childSha256Match": true,
+    "5070Ti": {
+      "seconds": 1104.8645489120026,
+      "peakMiB": 5870,
+      "childSha256": "eed4d4dd9f73ce9292daeb74cdb6ca586697c7fc3877119f850296f55bb2b12f",
+      "cpuReferenceCalls": 0
+    },
+    "3060": {
+      "seconds": 3378.5747192240087,
+      "peakMiB": 6943,
+      "childSha256": "eed4d4dd9f73ce9292daeb74cdb6ca586697c7fc3877119f850296f55bb2b12f",
+      "cpuReferenceCalls": 0
+    }
+  },
+  "hf_generate": {
+    "identicalAnswerTokens": 5997,
+    "answers": 6000,
+    "identicalCandidateRewards": 30,
+    "candidates": 30,
+    "childSha256Match": true,
+    "5070Ti": {
+      "seconds": 1425.5434734250011,
+      "peakMiB": 6310,
+      "childSha256": "eed4d4dd9f73ce9292daeb74cdb6ca586697c7fc3877119f850296f55bb2b12f",
+      "cpuReferenceCalls": 0
+    },
+    "3060": {
+      "seconds": 4513.807061247993,
+      "peakMiB": 7367,
+      "childSha256": "eed4d4dd9f73ce9292daeb74cdb6ca586697c7fc3877119f850296f55bb2b12f",
+      "cpuReferenceCalls": 0
+    }
+  }
+}

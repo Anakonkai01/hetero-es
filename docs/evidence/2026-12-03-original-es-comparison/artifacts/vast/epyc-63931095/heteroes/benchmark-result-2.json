@@ -1,0 +1,31 @@
+{
+  "physicalGpuIndices": [
+    "0",
+    "1"
+  ],
+  "coordinatorGpuIndex": "0",
+  "workers": {
+    "gpu-0": "0",
+    "gpu-1": "1"
+  },
+  "candidateCounts": [
+    {
+      "generation": 0,
+      "workerId": "gpu-0",
+      "candidates": 15
+    },
+    {
+      "generation": 0,
+      "workerId": "gpu-1",
+      "candidates": 15
+    }
+  ],
+  "generations": [
+    {
+      "generation": 0,
+      "seconds": 396.28340964764357,
+      "childSha256": "7b8534e12410cb49d043a7dc4fa0e69f00e7989415460a7d65caf3fb1f86f3e5"
+    }
+  ],
+  "endToEndSeconds": 414.4608626877889
+}

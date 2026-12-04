@@ -88,6 +88,28 @@ Compared by candidate seed, all 30 seeds match the home one-GPU run in each of t
 
 Sources on the workstation are `vast/esgoc/logs/{host-info.txt,gpus.csv,run_on_vast.log,esgoc-*}` and `vast/reproducibility-original-es.txt`. The reward counts were checked independently against the raw logs.
 
+## Same-host comparison on a second rented host (EPYC, 2026-12-04)
+
+Host 63931095: AMD EPYC 7R32 (48 cores, 96 threads), four RTX 5070 Ti (16,303 MiB each), driver `580.95.05` (CUDA 13.0). HeteroES ran with `run_suite.sh --minor-compatible` (CUDA 13.2 NVRTC on a 13.0 driver; preflight passed), spec `strict_b22_v1`, eval chunk 64, one generation per GPU count. Original ES ran three iterations per GPU count with the same launcher as on the first host. Two launcher bugs were fixed on the host during the run and are recorded in the copied scripts: the 1-GPU success marker was touched by hand because the iteration counter also matched vLLM's "Graph capturing finished in" line ([note](artifacts/vast/epyc-63931095/baseline-logs/esgoc-1gpu-it3.success-note)), and the 150 s gate line was removed from `run_suite.sh`. The host was destroyed afterwards ([receipt](artifacts/vast/epyc-63931095/destroy-receipt.json)).
+
+| GPUs | Original ES iterations (s) | Original ES mean of iter. 2–3 (s), ratio | HeteroES generation 0 (s), ratio | HeteroES candidates per GPU | HeteroES weight SHA-256 after gen. 0 |
+| ---: | --- | ---: | ---: | --- | --- |
+| 1 | 185.22, 178.35, 175.75 | 177.05, 1.00× | 798.14, 1.00× | 30 | `7b8534e1…` |
+| 2 | 101.44, 99.01, 96.85 | 97.93, 1.81× | 396.28, 2.01× | 15 / 15 | `7b8534e1…` |
+| 4 | 57.78, 57.86, 57.10 | 57.48, 3.08× | 233.29, 3.42× | 8 / 8 / 7 / 7 | `7b8534e1…` |
+
+`7b8534e1…` is the same generation-0 hash as the home one-GPU run and every lab run. Original ES also split 8/8/7/7 on four GPUs, so 30/8 = 3.75× is the ceiling for both. Both systems ran slower on this host than at home (original ES 177 vs 104 s, HeteroES 798 vs 386 s); the cause was not isolated, so only within-host ratios and within-host comparisons between the two systems are used. [comparison.json](artifacts/vast/epyc-63931095/comparison.json).
+
+Original ES rewards, compared by seed: for each GPU count (1, 2, 4) the per-candidate rewards on this host equal those of the first rented host in all three iterations (0/30 differing). Against one GPU, two GPUs differ in 29/30, 30/30, 28/30 and four GPUs in 29/30, 30/30, 30/30, as on the first host. The dependence on GPU count is therefore deterministic for a fixed GPU count, not run-to-run noise.
+
+## Four-GPU lab run with a rented Ada GPU (run 605d7234, 2026-12-04)
+
+Workers: RTX 5070 Ti (Linux, coordinator host), RTX 3060 (native Windows Worker app, Cloudflare Tunnel), RTX 3060 (WSL2, Tailscale), RTX 4070 Ti Super rented (vast 63925768, Linux, Cloudflare Tunnel). Two generations, 213 and 190 s; candidates per worker 16/3/5/6 then 15/4/5/6; weight hashes after generations 0 and 1 equal the home one-GPU reference (`7b8534e1…`, `66b7de87…`). The Ada host alone gave the generation-0 hash in 853 s ([parity log](artifacts/vast/ada-63925768/parity.log)). The rental was destroyed ([receipt](artifacts/vast/ada-63925768/destroy-receipt.json)) and worker contributions were restored afterwards. [result](artifacts/lab/4gpu-ada-2g-result.json), [routes](artifacts/lab/4gpu-ada-2g-routes.json), [metrics](artifacts/lab/4gpu-ada-2g-metrics.json).
+
+## Decoder ladder on one Countdown generation (E6)
+
+Generation 0 of the same configuration with each HeteroES decoder, RTX 5070 Ti and RTX 3060 (WSL2): `strict_b22_v1` 392 s, 6,000/6,000 identical answers; `hf_compact` 1,105 s and `hf_generate` 1,426 s, 5,997/6,000 (the same three answers differ in both); `hf_fp32_cpu_guard_v1` 5,506 s, 6,000/6,000 with 6,571 and 6,575 CPU recomputations. All 30 rewards match across the two GPUs for every decoder; the three `hf_*` decoders share weight hash `eed4d4dd…`, distinct from the strict decoder's. [summary.json](artifacts/heteroes/e6-decoders/summary.json).
+
 ## Precision, scheduling simulation and GRPO memory
 
 - `precision-qwen05.json` covers 494,032,768 parameters. Relative rounding error for the requested update (L2) was 32.26% for BF16 and 4.40% for FP16 with FP32 accumulation as modeled in the probe. The BF16 add/subtract probe left 8.44% of elements changed after one cycle and 50.57% after 30 cycles. The 30-cycle drift was 76.01% of the L2 norm of one requested update.

@@ -1,0 +1,112 @@
+{
+  "heteroes": {
+    "1": {
+      "generation0Seconds": 798.1445342656225,
+      "childSha256": "7b8534e12410cb49d043a7dc4fa0e69f00e7989415460a7d65caf3fb1f86f3e5",
+      "candidateCounts": {
+        "0": 30
+      },
+      "endToEndSeconds": 815.5084733208641,
+      "speedup": 1.0
+    },
+    "2": {
+      "generation0Seconds": 396.28340964764357,
+      "childSha256": "7b8534e12410cb49d043a7dc4fa0e69f00e7989415460a7d65caf3fb1f86f3e5",
+      "candidateCounts": {
+        "0": 15,
+        "1": 15
+      },
+      "endToEndSeconds": 414.4608626877889,
+      "speedup": 2.0140750655579924
+    },
+    "4": {
+      "generation0Seconds": 233.2912498540245,
+      "childSha256": "7b8534e12410cb49d043a7dc4fa0e69f00e7989415460a7d65caf3fb1f86f3e5",
+      "candidateCounts": {
+        "0": 8,
+        "1": 8,
+        "2": 7,
+        "3": 7
+      },
+      "endToEndSeconds": 251.246512751095,
+      "speedup": 3.4212364791437277
+    }
+  },
+  "originalES": {
+    "1": {
+      "iterationSeconds": [
+        185.21610689163208,
+        178.34916019439697,
+        175.74742698669434
+      ],
+      "meanIteration2And3Seconds": 177.04829359054565,
+      "meanIterationSeconds": 179.77089802424112,
+      "candidateCountsPerEngine": [
+        30
+      ],
+      "engineGpuMap": {
+        "0": "0"
+      },
+      "candidateCountsPerGpu": {
+        "0": 30
+      },
+      "firstIterationSpeedup": 1.0,
+      "meanSpeedup": 1.0,
+      "steadySpeedup": 1.0
+    },
+    "2": {
+      "iterationSeconds": [
+        101.44365739822388,
+        99.00893115997314,
+        96.8501935005188
+      ],
+      "meanIteration2And3Seconds": 97.92956233024597,
+      "meanIterationSeconds": 99.10092735290527,
+      "candidateCountsPerEngine": [
+        15,
+        15
+      ],
+      "engineGpuMap": {
+        "0": "0",
+        "1": "1"
+      },
+      "candidateCountsPerGpu": {
+        "0": 15,
+        "1": 15
+      },
+      "firstIterationSpeedup": 1.825802732688884,
+      "meanSpeedup": 1.814018322795956,
+      "steadySpeedup": 1.8079146825295627
+    },
+    "4": {
+      "iterationSeconds": [
+        57.777498722076416,
+        57.86425065994263,
+        57.09936785697937
+      ],
+      "meanIteration2And3Seconds": 57.481809258461,
+      "meanIterationSeconds": 57.58037241299947,
+      "candidateCountsPerEngine": [
+        8,
+        8,
+        7,
+        7
+      ],
+      "engineGpuMap": {
+        "0": "0",
+        "2": "2",
+        "3": "3",
+        "1": "1"
+      },
+      "candidateCountsPerGpu": {
+        "0": 8,
+        "2": 7,
+        "3": 7,
+        "1": 8
+      },
+      "firstIterationSpeedup": 3.2056788713295785,
+      "meanSpeedup": 3.1220864070628283,
+      "steadySpeedup": 3.080075172903246
+    }
+  }
+}

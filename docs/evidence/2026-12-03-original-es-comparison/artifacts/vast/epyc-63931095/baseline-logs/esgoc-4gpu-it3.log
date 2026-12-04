@@ -1,0 +1,671 @@
+INFO 12-03 18:56:16 [__init__.py:216] Automatically detected platform cuda.
+Namespace(task='countdown', model_name='/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct', checkpoint=None, sigma=0.001, alpha=-1, reward_shaping='z-scores', population_size=30, n_iterations=2, eval_freq=5, train_dataset='datasets/train/countdown', eval_dataset='/nonexistent', batch_size=200, mini_batch_size=200, max_tokens=512, n_vllm_engines=4, n_gpu_per_vllm_engine=1, logging='none', seed=42, use_gpus='0,1,2,3', reward_function_timeout=10, output_directory='../runs/esgoc-4gpu-it3/', save_best_models=False, experiment_name=None, wandb_project='es-finetuning')
+-- Running: es-countdown-sigma0.001-alpha0.0005-pop30-bs200-tkn512-modelQwen2.5-0.5B-Instruct-seed42-20261203-185620 --
+2026-12-03 18:56:20,103	WARNING authentication_token_setup.py:88 -- Token authentication is enabled for this Ray cluster. Set RAY_AUTH_MODE=disabled to opt out. For more information, see https://docs.ray.io/en/latest/ray-security/token-auth.html
+2026-12-03 18:56:22,393	WARNING utils.py:473 -- Detecting docker specified CPUs. In previous versions of Ray, CPU detection in containers was incorrect. Please ensure that Ray has enough CPUs allocated. As a temporary workaround to revert to the prior behavior, set `RAY_USE_MULTIPROCESSING_CPU_COUNT=1` as an env var before starting Ray. Set the env var: `RAY_DISABLE_DOCKER_CPU_WARNING=1` to mute this warning.
+2026-12-03 18:56:22,394	WARNING utils.py:485 -- Ray currently does not support initializing Ray with fractional cpus. Your num_cpus will be truncated from 92.16 to 92.
+2026-12-03 18:56:24,674	INFO worker.py:2038 -- Started a local Ray instance.
+[36m(pid=43685)[0m INFO 12-03 18:56:33 [__init__.py:216] Automatically detected platform cuda.
+[36m(pid=43687)[0m INFO 12-03 18:56:33 [__init__.py:216] Automatically detected platform cuda.
+[36m(pid=43686)[0m INFO 12-03 18:56:33 [__init__.py:216] Automatically detected platform cuda.
+[36m(pid=43684)[0m INFO 12-03 18:56:33 [__init__.py:216] Automatically detected platform cuda.
+[36m(ESNcclLLM pid=43685)[0m INFO 12-03 18:56:37 [arg_utils.py:504] HF_HUB_OFFLINE is True, replace model_id [/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct] to model_path [/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct]
+[36m(ESNcclLLM pid=43685)[0m INFO 12-03 18:56:37 [arg_utils.py:504] HF_HUB_OFFLINE is True, replace model_id [/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct] to model_path [/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct]
+[36m(ESNcclLLM pid=43685)[0m INFO 12-03 18:56:37 [utils.py:233] non-default args: {'dtype': 'bfloat16', 'distributed_executor_backend': 'ray', 'enable_prefix_caching': False, 'gpu_memory_utilization': 0.7, 'disable_log_stats': True, 'worker_extension_cls': 'es_at_scale.utils.worker_extension.WorkerExtension', 'model': '/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct'}
+[36m(ESNcclLLM pid=43685)[0m WARNING 12-03 18:56:37 [model.py:371] The global random seed is set to 0. Since VLLM_ENABLE_V1_MULTIPROCESSING is set to False, this may affect the random state of the Python process that launched vLLM.
+[36m(ESNcclLLM pid=43685)[0m INFO 12-03 18:56:37 [model.py:547] Resolved architecture: Qwen2ForCausalLM
+[36m(ESNcclLLM pid=43685)[0m INFO 12-03 18:56:37 [model.py:1510] Using max model len 32768
+[36m(ESNcclLLM pid=43685)[0m `torch_dtype` is deprecated! Use `dtype` instead!
+[36m(ESNcclLLM pid=43685)[0m INFO 12-03 18:56:38 [arg_utils.py:1215] Using ray runtime env: {}
+[36m(ESNcclLLM pid=43685)[0m INFO 12-03 18:56:38 [scheduler.py:205] Chunked prefill is enabled with max_num_batched_tokens=8192.
+[36m(ESNcclLLM pid=43684)[0m `torch_dtype` is deprecated! Use `dtype` instead!
+[36m(ESNcclLLM pid=43684)[0m INFO 12-03 18:56:38 [arg_utils.py:504] HF_HUB_OFFLINE is True, replace model_id [/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct] to model_path [/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct]
+[36m(ESNcclLLM pid=43684)[0m INFO 12-03 18:56:38 [arg_utils.py:504] HF_HUB_OFFLINE is True, replace model_id [/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct] to model_path [/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct]
+[36m(ESNcclLLM pid=43684)[0m INFO 12-03 18:56:38 [utils.py:233] non-default args: {'dtype': 'bfloat16', 'distributed_executor_backend': 'ray', 'enable_prefix_caching': False, 'gpu_memory_utilization': 0.7, 'disable_log_stats': True, 'worker_extension_cls': 'es_at_scale.utils.worker_extension.WorkerExtension', 'model': '/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct'}
+[36m(ESNcclLLM pid=43684)[0m WARNING 12-03 18:56:38 [model.py:371] The global random seed is set to 0. Since VLLM_ENABLE_V1_MULTIPROCESSING is set to False, this may affect the random state of the Python process that launched vLLM.
+[36m(ESNcclLLM pid=43684)[0m INFO 12-03 18:56:38 [model.py:547] Resolved architecture: Qwen2ForCausalLM
+[36m(ESNcclLLM pid=43684)[0m INFO 12-03 18:56:38 [model.py:1510] Using max model len 32768
+[36m(ESNcclLLM pid=43687)[0m INFO 12-03 18:56:38 [arg_utils.py:504] HF_HUB_OFFLINE is True, replace model_id [/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct] to model_path [/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct]
+[36m(ESNcclLLM pid=43687)[0m INFO 12-03 18:56:38 [arg_utils.py:504] HF_HUB_OFFLINE is True, replace model_id [/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct] to model_path [/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct]
+[36m(ESNcclLLM pid=43687)[0m INFO 12-03 18:56:38 [utils.py:233] non-default args: {'dtype': 'bfloat16', 'distributed_executor_backend': 'ray', 'enable_prefix_caching': False, 'gpu_memory_utilization': 0.7, 'disable_log_stats': True, 'worker_extension_cls': 'es_at_scale.utils.worker_extension.WorkerExtension', 'model': '/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct'}
+[36m(ESNcclLLM pid=43687)[0m WARNING 12-03 18:56:38 [model.py:371] The global random seed is set to 0. Since VLLM_ENABLE_V1_MULTIPROCESSING is set to False, this may affect the random state of the Python process that launched vLLM.
+[36m(ESNcclLLM pid=43687)[0m INFO 12-03 18:56:38 [model.py:547] Resolved architecture: Qwen2ForCausalLM
+[36m(ESNcclLLM pid=43687)[0m INFO 12-03 18:56:38 [model.py:1510] Using max model len 32768
+[36m(ESNcclLLM pid=43687)[0m `torch_dtype` is deprecated! Use `dtype` instead!
+[36m(ESNcclLLM pid=43686)[0m `torch_dtype` is deprecated! Use `dtype` instead!
+[36m(ESNcclLLM pid=43686)[0m INFO 12-03 18:56:38 [arg_utils.py:504] HF_HUB_OFFLINE is True, replace model_id [/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct] to model_path [/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct]
+[36m(ESNcclLLM pid=43686)[0m INFO 12-03 18:56:38 [arg_utils.py:504] HF_HUB_OFFLINE is True, replace model_id [/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct] to model_path [/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct]
+[36m(ESNcclLLM pid=43686)[0m INFO 12-03 18:56:38 [utils.py:233] non-default args: {'dtype': 'bfloat16', 'distributed_executor_backend': 'ray', 'enable_prefix_caching': False, 'gpu_memory_utilization': 0.7, 'disable_log_stats': True, 'worker_extension_cls': 'es_at_scale.utils.worker_extension.WorkerExtension', 'model': '/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct'}
+[36m(ESNcclLLM pid=43686)[0m WARNING 12-03 18:56:38 [model.py:371] The global random seed is set to 0. Since VLLM_ENABLE_V1_MULTIPROCESSING is set to False, this may affect the random state of the Python process that launched vLLM.
+[36m(ESNcclLLM pid=43686)[0m INFO 12-03 18:56:38 [model.py:547] Resolved architecture: Qwen2ForCausalLM
+[36m(ESNcclLLM pid=43686)[0m INFO 12-03 18:56:38 [model.py:1510] Using max model len 32768
+[36m(ESNcclLLM pid=43687)[0m INFO 12-03 18:56:38 [arg_utils.py:1215] Using ray runtime env: {}
+[36m(ESNcclLLM pid=43687)[0m INFO 12-03 18:56:38 [scheduler.py:205] Chunked prefill is enabled with max_num_batched_tokens=8192.
+[36m(ESNcclLLM pid=43686)[0m INFO 12-03 18:56:38 [arg_utils.py:1215] Using ray runtime env: {}
+[36m(ESNcclLLM pid=43686)[0m INFO 12-03 18:56:38 [scheduler.py:205] Chunked prefill is enabled with max_num_batched_tokens=8192.
+[36m(ESNcclLLM pid=43684)[0m INFO 12-03 18:56:38 [arg_utils.py:1215] Using ray runtime env: {}
+[36m(ESNcclLLM pid=43684)[0m INFO 12-03 18:56:38 [scheduler.py:205] Chunked prefill is enabled with max_num_batched_tokens=8192.
+[36m(ESNcclLLM pid=43685)[0m INFO 12-03 18:56:38 [core.py:77] Initializing a V1 LLM engine (v0.11.0) with config: model='/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct', speculative_config=None, tokenizer='/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=32768, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, disable_custom_all_reduce=False, quantization=None, enforce_eager=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_fallback=False, disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser=''), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None), seed=0, served_model_name=/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct, enable_prefix_caching=False, chunked_prefill_enabled=True, pooler_config=None, compilation_config={"level":3,"debug_dump_path":"","cache_dir":"","backend":"","custom_ops":[],"splitting_ops":["vllm.unified_attention","vllm.unified_attention_with_output","vllm.mamba_mixer2","vllm.mamba_mixer","vllm.short_conv","vllm.linear_attention","vllm.plamo2_mamba_mixer","vllm.gdn_attention","vllm.sparse_attn_indexer"],"use_inductor":true,"compile_sizes":[],"inductor_compile_config":{"enable_auto_functionalized_v2":false},"inductor_passes":{},"cudagraph_mode":[2,1],"use_cudagraph":true,"cudagraph_num_of_warmups":1,"cudagraph_capture_sizes":[512,504,496,488,480,472,464,456,448,440,432,424,416,408,400,392,384,376,368,360,352,344,336,328,320,312,304,296,288,280,272,264,256,248,240,232,224,216,208,200,192,184,176,168,160,152,144,136,128,120,112,104,96,88,80,72,64,56,48,40,32,24,16,8,4,2,1],"cudagraph_copy_inputs":false,"full_cuda_graph":false,"use_inductor_graph_partition":false,"pass_config":{},"max_capture_size":512,"local_cache_dir":null}
+[36m(ESNcclLLM pid=43685)[0m INFO 12-03 18:56:38 [ray_utils.py:295] Ray is already initialized. Skipping Ray initialization.
+[36m(ESNcclLLM pid=43685)[0m INFO 12-03 18:56:38 [ray_utils.py:324] Using the existing placement group
+[36m(ESNcclLLM pid=43685)[0m INFO 12-03 18:56:38 [ray_distributed_executor.py:171] use_ray_spmd_worker: True
+[36m(ESNcclLLM pid=43687)[0m INFO 12-03 18:56:39 [core.py:77] Initializing a V1 LLM engine (v0.11.0) with config: model='/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct', speculative_config=None, tokenizer='/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=32768, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, disable_custom_all_reduce=False, quantization=None, enforce_eager=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_fallback=False, disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser=''), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None), seed=0, served_model_name=/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct, enable_prefix_caching=False, chunked_prefill_enabled=True, pooler_config=None, compilation_config={"level":3,"debug_dump_path":"","cache_dir":"","backend":"","custom_ops":[],"splitting_ops":["vllm.unified_attention","vllm.unified_attention_with_output","vllm.mamba_mixer2","vllm.mamba_mixer","vllm.short_conv","vllm.linear_attention","vllm.plamo2_mamba_mixer","vllm.gdn_attention","vllm.sparse_attn_indexer"],"use_inductor":true,"compile_sizes":[],"inductor_compile_config":{"enable_auto_functionalized_v2":false},"inductor_passes":{},"cudagraph_mode":[2,1],"use_cudagraph":true,"cudagraph_num_of_warmups":1,"cudagraph_capture_sizes":[512,504,496,488,480,472,464,456,448,440,432,424,416,408,400,392,384,376,368,360,352,344,336,328,320,312,304,296,288,280,272,264,256,248,240,232,224,216,208,200,192,184,176,168,160,152,144,136,128,120,112,104,96,88,80,72,64,56,48,40,32,24,16,8,4,2,1],"cudagraph_copy_inputs":false,"full_cuda_graph":false,"use_inductor_graph_partition":false,"pass_config":{},"max_capture_size":512,"local_cache_dir":null}
+[36m(ESNcclLLM pid=43687)[0m INFO 12-03 18:56:39 [ray_utils.py:295] Ray is already initialized. Skipping Ray initialization.
+[36m(ESNcclLLM pid=43687)[0m INFO 12-03 18:56:39 [ray_utils.py:324] Using the existing placement group
+[36m(ESNcclLLM pid=43687)[0m INFO 12-03 18:56:39 [ray_distributed_executor.py:171] use_ray_spmd_worker: True
+[36m(ESNcclLLM pid=43686)[0m INFO 12-03 18:56:39 [core.py:77] Initializing a V1 LLM engine (v0.11.0) with config: model='/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct', speculative_config=None, tokenizer='/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=32768, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, disable_custom_all_reduce=False, quantization=None, enforce_eager=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_fallback=False, disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser=''), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None), seed=0, served_model_name=/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct, enable_prefix_caching=False, chunked_prefill_enabled=True, pooler_config=None, compilation_config={"level":3,"debug_dump_path":"","cache_dir":"","backend":"","custom_ops":[],"splitting_ops":["vllm.unified_attention","vllm.unified_attention_with_output","vllm.mamba_mixer2","vllm.mamba_mixer","vllm.short_conv","vllm.linear_attention","vllm.plamo2_mamba_mixer","vllm.gdn_attention","vllm.sparse_attn_indexer"],"use_inductor":true,"compile_sizes":[],"inductor_compile_config":{"enable_auto_functionalized_v2":false},"inductor_passes":{},"cudagraph_mode":[2,1],"use_cudagraph":true,"cudagraph_num_of_warmups":1,"cudagraph_capture_sizes":[512,504,496,488,480,472,464,456,448,440,432,424,416,408,400,392,384,376,368,360,352,344,336,328,320,312,304,296,288,280,272,264,256,248,240,232,224,216,208,200,192,184,176,168,160,152,144,136,128,120,112,104,96,88,80,72,64,56,48,40,32,24,16,8,4,2,1],"cudagraph_copy_inputs":false,"full_cuda_graph":false,"use_inductor_graph_partition":false,"pass_config":{},"max_capture_size":512,"local_cache_dir":null}
+[36m(ESNcclLLM pid=43686)[0m INFO 12-03 18:56:39 [ray_utils.py:295] Ray is already initialized. Skipping Ray initialization.
+[36m(ESNcclLLM pid=43686)[0m INFO 12-03 18:56:39 [ray_utils.py:324] Using the existing placement group
+[36m(ESNcclLLM pid=43686)[0m INFO 12-03 18:56:39 [ray_distributed_executor.py:171] use_ray_spmd_worker: True
+[36m(ESNcclLLM pid=43684)[0m INFO 12-03 18:56:39 [core.py:77] Initializing a V1 LLM engine (v0.11.0) with config: model='/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct', speculative_config=None, tokenizer='/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=32768, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, disable_custom_all_reduce=False, quantization=None, enforce_eager=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_fallback=False, disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser=''), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None), seed=0, served_model_name=/root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct, enable_prefix_caching=False, chunked_prefill_enabled=True, pooler_config=None, compilation_config={"level":3,"debug_dump_path":"","cache_dir":"","backend":"","custom_ops":[],"splitting_ops":["vllm.unified_attention","vllm.unified_attention_with_output","vllm.mamba_mixer2","vllm.mamba_mixer","vllm.short_conv","vllm.linear_attention","vllm.plamo2_mamba_mixer","vllm.gdn_attention","vllm.sparse_attn_indexer"],"use_inductor":true,"compile_sizes":[],"inductor_compile_config":{"enable_auto_functionalized_v2":false},"inductor_passes":{},"cudagraph_mode":[2,1],"use_cudagraph":true,"cudagraph_num_of_warmups":1,"cudagraph_capture_sizes":[512,504,496,488,480,472,464,456,448,440,432,424,416,408,400,392,384,376,368,360,352,344,336,328,320,312,304,296,288,280,272,264,256,248,240,232,224,216,208,200,192,184,176,168,160,152,144,136,128,120,112,104,96,88,80,72,64,56,48,40,32,24,16,8,4,2,1],"cudagraph_copy_inputs":false,"full_cuda_graph":false,"use_inductor_graph_partition":false,"pass_config":{},"max_capture_size":512,"local_cache_dir":null}
+[36m(ESNcclLLM pid=43684)[0m INFO 12-03 18:56:39 [ray_utils.py:295] Ray is already initialized. Skipping Ray initialization.
+[36m(ESNcclLLM pid=43684)[0m INFO 12-03 18:56:39 [ray_utils.py:324] Using the existing placement group
+[36m(ESNcclLLM pid=43684)[0m INFO 12-03 18:56:39 [ray_distributed_executor.py:171] use_ray_spmd_worker: True
+[36m(pid=43688)[0m INFO 12-03 18:56:44 [__init__.py:216] Automatically detected platform cuda.
+[36m(pid=43683)[0m INFO 12-03 18:56:44 [__init__.py:216] Automatically detected platform cuda.
+[36m(pid=43681)[0m INFO 12-03 18:56:44 [__init__.py:216] Automatically detected platform cuda.
+[36m(pid=43689)[0m INFO 12-03 18:56:44 [__init__.py:216] Automatically detected platform cuda.
+[36m(ESNcclLLM pid=43685)[0m INFO 12-03 18:56:46 [ray_env.py:63] RAY_NON_CARRY_OVER_ENV_VARS from config: set()
+[36m(ESNcclLLM pid=43685)[0m INFO 12-03 18:56:46 [ray_env.py:65] Copying the following environment variables to workers: ['LD_LIBRARY_PATH', 'VLLM_USE_RAY_SPMD_WORKER', 'VLLM_USE_RAY_COMPILED_DAG', 'CUDA_HOME', 'VLLM_ENABLE_V1_MULTIPROCESSING', 'VLLM_USE_V1']
+[36m(ESNcclLLM pid=43685)[0m INFO 12-03 18:56:46 [ray_env.py:68] If certain env vars should NOT be copied, add them to /root/.config/vllm/ray_non_carry_over_env_vars.json file
+[36m(ESNcclLLM pid=43686)[0m INFO 12-03 18:56:47 [ray_env.py:63] RAY_NON_CARRY_OVER_ENV_VARS from config: set()
+[36m(ESNcclLLM pid=43686)[0m INFO 12-03 18:56:47 [ray_env.py:65] Copying the following environment variables to workers: ['LD_LIBRARY_PATH', 'VLLM_USE_RAY_SPMD_WORKER', 'VLLM_USE_RAY_COMPILED_DAG', 'CUDA_HOME', 'VLLM_ENABLE_V1_MULTIPROCESSING', 'VLLM_USE_V1']
+[36m(ESNcclLLM pid=43686)[0m INFO 12-03 18:56:47 [ray_env.py:68] If certain env vars should NOT be copied, add them to /root/.config/vllm/ray_non_carry_over_env_vars.json file
+[36m(ESNcclLLM pid=43687)[0m INFO 12-03 18:56:47 [ray_env.py:63] RAY_NON_CARRY_OVER_ENV_VARS from config: set()
+[36m(ESNcclLLM pid=43687)[0m INFO 12-03 18:56:47 [ray_env.py:65] Copying the following environment variables to workers: ['LD_LIBRARY_PATH', 'VLLM_USE_RAY_SPMD_WORKER', 'VLLM_USE_RAY_COMPILED_DAG', 'CUDA_HOME', 'VLLM_ENABLE_V1_MULTIPROCESSING', 'VLLM_USE_V1']
+[36m(ESNcclLLM pid=43687)[0m INFO 12-03 18:56:47 [ray_env.py:68] If certain env vars should NOT be copied, add them to /root/.config/vllm/ray_non_carry_over_env_vars.json file
+[36m(ESNcclLLM pid=43684)[0m INFO 12-03 18:56:47 [ray_env.py:63] RAY_NON_CARRY_OVER_ENV_VARS from config: set()
+[36m(ESNcclLLM pid=43684)[0m INFO 12-03 18:56:47 [ray_env.py:65] Copying the following environment variables to workers: ['LD_LIBRARY_PATH', 'VLLM_USE_RAY_SPMD_WORKER', 'VLLM_USE_RAY_COMPILED_DAG', 'CUDA_HOME', 'VLLM_ENABLE_V1_MULTIPROCESSING', 'VLLM_USE_V1']
+[36m(ESNcclLLM pid=43684)[0m INFO 12-03 18:56:47 [ray_env.py:68] If certain env vars should NOT be copied, add them to /root/.config/vllm/ray_non_carry_over_env_vars.json file
+[36m(RayWorkerWrapper pid=43688)[0m INFO 12-03 18:56:52 [worker_base.py:243] Injected <class 'es_at_scale.utils.worker_extension.WorkerExtension'> into <class 'vllm.v1.worker.gpu_worker.Worker'> for extended collective_rpc calls ['_set_seed', 'broadcast_all_weights', 'init_inter_engine_group', 'load_weights_from_disk', 'perturb_self_weights', 'restore_self_weights', 'save_self_initial_weights', 'save_self_weights_to_disk', 'update_weights_from_seeds']
+[36m(RayWorkerWrapper pid=43688)[0m [Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[36m(RayWorkerWrapper pid=43688)[0m [Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[36m(RayWorkerWrapper pid=43688)[0m [Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[36m(RayWorkerWrapper pid=43688)[0m [Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[36m(RayWorkerWrapper pid=43688)[0m [Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[36m(RayWorkerWrapper pid=43688)[0m [Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[36m(RayWorkerWrapper pid=43688)[0m INFO 12-03 18:56:52 [parallel_state.py:1208] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, TP rank 0, EP rank 0
+[36m(RayWorkerWrapper pid=43688)[0m WARNING 12-03 18:56:53 [topk_topp_sampler.py:66] FlashInfer is not available. Falling back to the PyTorch-native implementation of top-p & top-k sampling. For the best performance, please install FlashInfer.
+[36m(RayWorkerWrapper pid=43688)[0m INFO 12-03 18:56:53 [gpu_model_runner.py:2602] Starting to load model /root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct...
+[36m(RayWorkerWrapper pid=43683)[0m INFO 12-03 18:56:53 [worker_base.py:243] Injected <class 'es_at_scale.utils.worker_extension.WorkerExtension'> into <class 'vllm.v1.worker.gpu_worker.Worker'> for extended collective_rpc calls ['_set_seed', 'broadcast_all_weights', 'init_inter_engine_group', 'load_weights_from_disk', 'perturb_self_weights', 'restore_self_weights', 'save_self_initial_weights', 'save_self_weights_to_disk', 'update_weights_from_seeds']
+[36m(RayWorkerWrapper pid=43683)[0m [Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[36m(RayWorkerWrapper pid=43683)[0m [Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[36m(RayWorkerWrapper pid=43683)[0m [Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[36m(RayWorkerWrapper pid=43683)[0m [Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[36m(RayWorkerWrapper pid=43683)[0m [Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[36m(RayWorkerWrapper pid=43683)[0m [Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[36m(RayWorkerWrapper pid=43683)[0m INFO 12-03 18:56:53 [parallel_state.py:1208] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, TP rank 0, EP rank 0
+[36m(RayWorkerWrapper pid=43689)[0m INFO 12-03 18:56:53 [worker_base.py:243] Injected <class 'es_at_scale.utils.worker_extension.WorkerExtension'> into <class 'vllm.v1.worker.gpu_worker.Worker'> for extended collective_rpc calls ['_set_seed', 'broadcast_all_weights', 'init_inter_engine_group', 'load_weights_from_disk', 'perturb_self_weights', 'restore_self_weights', 'save_self_initial_weights', 'save_self_weights_to_disk', 'update_weights_from_seeds']
+[36m(RayWorkerWrapper pid=43688)[0m INFO 12-03 18:56:53 [gpu_model_runner.py:2634] Loading model from scratch...
+[36m(RayWorkerWrapper pid=43681)[0m INFO 12-03 18:56:53 [worker_base.py:243] Injected <class 'es_at_scale.utils.worker_extension.WorkerExtension'> into <class 'vllm.v1.worker.gpu_worker.Worker'> for extended collective_rpc calls ['_set_seed', 'broadcast_all_weights', 'init_inter_engine_group', 'load_weights_from_disk', 'perturb_self_weights', 'restore_self_weights', 'save_self_initial_weights', 'save_self_weights_to_disk', 'update_weights_from_seeds']
+[36m(RayWorkerWrapper pid=43689)[0m [Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[36m(RayWorkerWrapper pid=43689)[0m [Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[36m(RayWorkerWrapper pid=43689)[0m [Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[36m(RayWorkerWrapper pid=43689)[0m [Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[36m(RayWorkerWrapper pid=43689)[0m [Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[36m(RayWorkerWrapper pid=43689)[0m [Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[36m(RayWorkerWrapper pid=43689)[0m INFO 12-03 18:56:53 [parallel_state.py:1208] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, TP rank 0, EP rank 0
+[36m(RayWorkerWrapper pid=43688)[0m INFO 12-03 18:56:54 [cuda.py:366] Using Flash Attention backend on V1 engine.
+[36m(RayWorkerWrapper pid=43681)[0m [Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[36m(RayWorkerWrapper pid=43681)[0m [Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[36m(RayWorkerWrapper pid=43681)[0m [Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[36m(RayWorkerWrapper pid=43681)[0m [Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[36m(RayWorkerWrapper pid=43681)[0m [Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[36m(RayWorkerWrapper pid=43681)[0m [Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[36m(RayWorkerWrapper pid=43681)[0m INFO 12-03 18:56:54 [parallel_state.py:1208] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, TP rank 0, EP rank 0
+[36m(RayWorkerWrapper pid=43688)[0m Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+[36m(RayWorkerWrapper pid=43683)[0m WARNING 12-03 18:56:54 [topk_topp_sampler.py:66] FlashInfer is not available. Falling back to the PyTorch-native implementation of top-p & top-k sampling. For the best performance, please install FlashInfer.
+[36m(RayWorkerWrapper pid=43683)[0m INFO 12-03 18:56:54 [gpu_model_runner.py:2602] Starting to load model /root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct...
+[36m(RayWorkerWrapper pid=43689)[0m WARNING 12-03 18:56:54 [topk_topp_sampler.py:66] FlashInfer is not available. Falling back to the PyTorch-native implementation of top-p & top-k sampling. For the best performance, please install FlashInfer.
+[36m(RayWorkerWrapper pid=43688)[0m Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  3.25it/s]
+[36m(RayWorkerWrapper pid=43688)[0m Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  3.24it/s]
+[36m(RayWorkerWrapper pid=43688)[0m 
+[36m(RayWorkerWrapper pid=43688)[0m INFO 12-03 18:56:54 [default_loader.py:267] Loading weights took 0.39 seconds
+[36m(RayWorkerWrapper pid=43689)[0m INFO 12-03 18:56:54 [gpu_model_runner.py:2602] Starting to load model /root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct...
+[36m(RayWorkerWrapper pid=43681)[0m WARNING 12-03 18:56:54 [topk_topp_sampler.py:66] FlashInfer is not available. Falling back to the PyTorch-native implementation of top-p & top-k sampling. For the best performance, please install FlashInfer.
+[36m(RayWorkerWrapper pid=43683)[0m INFO 12-03 18:56:54 [gpu_model_runner.py:2634] Loading model from scratch...
+[36m(RayWorkerWrapper pid=43681)[0m INFO 12-03 18:56:54 [gpu_model_runner.py:2602] Starting to load model /root/esgoc-5070ti-63931095/baseline/models/Qwen2.5-0.5B-Instruct...
+[36m(RayWorkerWrapper pid=43683)[0m INFO 12-03 18:56:55 [cuda.py:366] Using Flash Attention backend on V1 engine.
+[36m(RayWorkerWrapper pid=43689)[0m INFO 12-03 18:56:55 [gpu_model_runner.py:2634] Loading model from scratch...
+[36m(RayWorkerWrapper pid=43683)[0m Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+[36m(RayWorkerWrapper pid=43689)[0m INFO 12-03 18:56:55 [cuda.py:366] Using Flash Attention backend on V1 engine.
+[36m(RayWorkerWrapper pid=43689)[0m Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+[36m(RayWorkerWrapper pid=43681)[0m INFO 12-03 18:56:55 [gpu_model_runner.py:2634] Loading model from scratch...
+[36m(RayWorkerWrapper pid=43683)[0m Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  3.02it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  3.02it/s]
+[36m(RayWorkerWrapper pid=43683)[0m 
+[36m(RayWorkerWrapper pid=43683)[0m INFO 12-03 18:56:55 [default_loader.py:267] Loading weights took 0.40 seconds
+[36m(RayWorkerWrapper pid=43681)[0m INFO 12-03 18:56:55 [cuda.py:366] Using Flash Attention backend on V1 engine.
+[36m(RayWorkerWrapper pid=43681)[0m Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  3.35it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  3.34it/s]
+[36m(RayWorkerWrapper pid=43689)[0m 
+[36m(RayWorkerWrapper pid=43688)[0m INFO 12-03 18:56:55 [gpu_model_runner.py:2653] Model loading took 0.9269 GiB and 0.721269 seconds
+[36m(RayWorkerWrapper pid=43689)[0m INFO 12-03 18:56:55 [default_loader.py:267] Loading weights took 0.38 seconds
+[36m(RayWorkerWrapper pid=43681)[0m Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  3.22it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  3.22it/s]
+[36m(RayWorkerWrapper pid=43681)[0m 
+[36m(RayWorkerWrapper pid=43681)[0m INFO 12-03 18:56:56 [default_loader.py:267] Loading weights took 0.39 seconds
+[36m(RayWorkerWrapper pid=43683)[0m INFO 12-03 18:56:56 [gpu_model_runner.py:2653] Model loading took 0.9269 GiB and 0.668035 seconds
+[36m(RayWorkerWrapper pid=43689)[0m INFO 12-03 18:56:56 [gpu_model_runner.py:2653] Model loading took 0.9269 GiB and 0.650442 seconds
+[36m(RayWorkerWrapper pid=43681)[0m INFO 12-03 18:56:57 [gpu_model_runner.py:2653] Model loading took 0.9269 GiB and 0.660515 seconds
+[36m(RayWorkerWrapper pid=43688)[0m INFO 12-03 18:57:02 [backends.py:548] Using cache directory: /root/.cache/vllm/torch_compile_cache/7a147d8817/rank_0_0/backbone for vLLM's torch.compile
+[36m(RayWorkerWrapper pid=43688)[0m INFO 12-03 18:57:02 [backends.py:559] Dynamo bytecode transform time: 6.50 s
+[36m(RayWorkerWrapper pid=43683)[0m INFO 12-03 18:57:03 [backends.py:548] Using cache directory: /root/.cache/vllm/torch_compile_cache/7a147d8817/rank_0_0/backbone for vLLM's torch.compile
+[36m(RayWorkerWrapper pid=43683)[0m INFO 12-03 18:57:03 [backends.py:559] Dynamo bytecode transform time: 6.44 s
+[36m(RayWorkerWrapper pid=43689)[0m INFO 12-03 18:57:04 [backends.py:548] Using cache directory: /root/.cache/vllm/torch_compile_cache/7a147d8817/rank_0_0/backbone for vLLM's torch.compile
+[36m(RayWorkerWrapper pid=43689)[0m INFO 12-03 18:57:04 [backends.py:559] Dynamo bytecode transform time: 6.65 s
+[36m(RayWorkerWrapper pid=43681)[0m INFO 12-03 18:57:04 [backends.py:548] Using cache directory: /root/.cache/vllm/torch_compile_cache/7a147d8817/rank_0_0/backbone for vLLM's torch.compile
+[36m(RayWorkerWrapper pid=43681)[0m INFO 12-03 18:57:04 [backends.py:559] Dynamo bytecode transform time: 6.45 s
+[36m(RayWorkerWrapper pid=43688)[0m INFO 12-03 18:57:05 [backends.py:164] Directly load the compiled graph(s) for dynamic shape from the cache, took 1.927 s
+[36m(RayWorkerWrapper pid=43683)[0m INFO 12-03 18:57:06 [backends.py:164] Directly load the compiled graph(s) for dynamic shape from the cache, took 1.936 s
+[36m(RayWorkerWrapper pid=43688)[0m INFO 12-03 18:57:06 [monitor.py:34] torch.compile takes 6.50 s in total
+[36m(RayWorkerWrapper pid=43689)[0m INFO 12-03 18:57:06 [backends.py:164] Directly load the compiled graph(s) for dynamic shape from the cache, took 1.944 s
+[36m(RayWorkerWrapper pid=43681)[0m INFO 12-03 18:57:06 [backends.py:164] Directly load the compiled graph(s) for dynamic shape from the cache, took 1.931 s
+[36m(RayWorkerWrapper pid=43683)[0m INFO 12-03 18:57:07 [monitor.py:34] torch.compile takes 6.44 s in total
+[36m(RayWorkerWrapper pid=43689)[0m INFO 12-03 18:57:07 [monitor.py:34] torch.compile takes 6.65 s in total
+[36m(RayWorkerWrapper pid=43681)[0m INFO 12-03 18:57:07 [monitor.py:34] torch.compile takes 6.45 s in total
+[36m(RayWorkerWrapper pid=43688)[0m INFO 12-03 18:57:08 [gpu_worker.py:298] Available KV cache memory: 8.42 GiB
+[36m(ESNcclLLM pid=43685)[0m INFO 12-03 18:57:08 [kv_cache_utils.py:1087] GPU KV cache size: 735,856 tokens
+[36m(ESNcclLLM pid=43685)[0m INFO 12-03 18:57:08 [kv_cache_utils.py:1091] Maximum concurrency for 32,768 tokens per request: 22.46x
+[36m(RayWorkerWrapper pid=43683)[0m INFO 12-03 18:57:09 [gpu_worker.py:298] Available KV cache memory: 8.42 GiB
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   0%|          | 0/67 [00:00<?, ?it/s]
+[36m(RayWorkerWrapper pid=43689)[0m INFO 12-03 18:57:09 [gpu_worker.py:298] Available KV cache memory: 8.42 GiB
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   4%|▍         | 3/67 [00:00<00:02, 25.76it/s]
+[36m(RayWorkerWrapper pid=43681)[0m INFO 12-03 18:57:09 [gpu_worker.py:298] Available KV cache memory: 8.42 GiB
+[36m(ESNcclLLM pid=43687)[0m INFO 12-03 18:57:09 [kv_cache_utils.py:1087] GPU KV cache size: 735,856 tokens
+[36m(ESNcclLLM pid=43687)[0m INFO 12-03 18:57:09 [kv_cache_utils.py:1091] Maximum concurrency for 32,768 tokens per request: 22.46x
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   9%|▉         | 6/67 [00:00<00:02, 23.95it/s]
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  13%|█▎        | 9/67 [00:00<00:02, 25.94it/s]
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  19%|█▉        | 13/67 [00:00<00:01, 27.82it/s]
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  24%|██▍       | 16/67 [00:00<00:01, 28.34it/s]
+[36m(ESNcclLLM pid=43686)[0m INFO 12-03 18:57:10 [kv_cache_utils.py:1087] GPU KV cache size: 735,856 tokens
+[36m(ESNcclLLM pid=43686)[0m INFO 12-03 18:57:10 [kv_cache_utils.py:1091] Maximum concurrency for 32,768 tokens per request: 22.46x
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  30%|██▉       | 20/67 [00:00<00:01, 29.10it/s]
+[36m(ESNcclLLM pid=43684)[0m INFO 12-03 18:57:10 [kv_cache_utils.py:1087] GPU KV cache size: 735,856 tokens
+[36m(ESNcclLLM pid=43684)[0m INFO 12-03 18:57:10 [kv_cache_utils.py:1091] Maximum concurrency for 32,768 tokens per request: 22.46x
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  34%|███▍      | 23/67 [00:00<00:01, 29.14it/s]
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  39%|███▉      | 26/67 [00:00<00:01, 29.14it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   0%|          | 0/67 [00:00<?, ?it/s]
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  43%|████▎     | 29/67 [00:01<00:01, 28.65it/s]
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  48%|████▊     | 32/67 [00:01<00:01, 28.70it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   6%|▌         | 4/67 [00:00<00:02, 31.23it/s]
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  52%|█████▏    | 35/67 [00:01<00:01, 28.54it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  12%|█▏        | 8/67 [00:00<00:02, 27.17it/s]
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  57%|█████▋    | 38/67 [00:01<00:01, 28.34it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  18%|█▊        | 12/67 [00:00<00:01, 28.56it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   0%|          | 0/67 [00:00<?, ?it/s]
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  61%|██████    | 41/67 [00:01<00:00, 27.97it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  22%|██▏       | 15/67 [00:00<00:01, 28.84it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   0%|          | 0/67 [00:00<?, ?it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   6%|▌         | 4/67 [00:00<00:02, 30.61it/s]
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  66%|██████▌   | 44/67 [00:01<00:00, 27.90it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  28%|██▊       | 19/67 [00:00<00:01, 29.36it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   6%|▌         | 4/67 [00:00<00:02, 31.31it/s]
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  70%|███████   | 47/67 [00:01<00:00, 27.72it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  33%|███▎      | 22/67 [00:00<00:01, 29.53it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  12%|█▏        | 8/67 [00:00<00:02, 26.78it/s]
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  75%|███████▍  | 50/67 [00:01<00:00, 27.59it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  37%|███▋      | 25/67 [00:00<00:01, 29.57it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  12%|█▏        | 8/67 [00:00<00:02, 27.22it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  18%|█▊        | 12/67 [00:00<00:01, 28.30it/s]
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  79%|███████▉  | 53/67 [00:01<00:00, 27.13it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  42%|████▏     | 28/67 [00:00<00:01, 29.12it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  18%|█▊        | 12/67 [00:00<00:01, 28.48it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  22%|██▏       | 15/67 [00:00<00:01, 28.58it/s]
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  84%|████████▎ | 56/67 [00:02<00:00, 26.79it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  46%|████▋     | 31/67 [00:01<00:01, 28.94it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  22%|██▏       | 15/67 [00:00<00:01, 28.91it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  27%|██▋       | 18/67 [00:00<00:01, 28.85it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  31%|███▏      | 21/67 [00:00<00:01, 29.17it/s]
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  88%|████████▊ | 59/67 [00:02<00:00, 26.74it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  51%|█████     | 34/67 [00:01<00:01, 28.66it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  28%|██▊       | 19/67 [00:00<00:01, 29.36it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  36%|███▌      | 24/67 [00:00<00:01, 29.09it/s]
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  93%|█████████▎| 62/67 [00:02<00:00, 26.46it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  55%|█████▌    | 37/67 [00:01<00:01, 28.54it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  33%|███▎      | 22/67 [00:00<00:01, 29.41it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  40%|████      | 27/67 [00:00<00:01, 28.86it/s]
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  97%|█████████▋| 65/67 [00:02<00:00, 26.37it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  60%|█████▉    | 40/67 [00:01<00:00, 28.46it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  39%|███▉      | 26/67 [00:00<00:01, 29.49it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  45%|████▍     | 30/67 [00:01<00:01, 28.68it/s]
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE): 100%|██████████| 67/67 [00:02<00:00, 26.78it/s]
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (decode, FULL):   0%|          | 0/35 [00:00<?, ?it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  64%|██████▍   | 43/67 [00:01<00:00, 28.11it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  43%|████▎     | 29/67 [00:00<00:01, 29.17it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  49%|████▉     | 33/67 [00:01<00:01, 28.47it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  69%|██████▊   | 46/67 [00:01<00:00, 27.95it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  48%|████▊     | 32/67 [00:01<00:01, 29.12it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  54%|█████▎    | 36/67 [00:01<00:01, 28.41it/s]
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (decode, FULL):   3%|▎         | 1/35 [00:00<00:05,  6.02it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  73%|███████▎  | 49/67 [00:01<00:00, 27.79it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  52%|█████▏    | 35/67 [00:01<00:01, 28.83it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  58%|█████▊    | 39/67 [00:01<00:00, 28.23it/s]
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (decode, FULL):  11%|█▏        | 4/35 [00:00<00:02, 14.83it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  78%|███████▊  | 52/67 [00:01<00:00, 27.25it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  57%|█████▋    | 38/67 [00:01<00:01, 28.36it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  63%|██████▎   | 42/67 [00:01<00:00, 27.92it/s]
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (decode, FULL):  20%|██        | 7/35 [00:00<00:01, 18.62it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  82%|████████▏ | 55/67 [00:01<00:00, 27.03it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  61%|██████    | 41/67 [00:01<00:00, 28.22it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  67%|██████▋   | 45/67 [00:01<00:00, 27.77it/s]
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (decode, FULL):  29%|██▊       | 10/35 [00:00<00:01, 20.58it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  87%|████████▋ | 58/67 [00:02<00:00, 26.89it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  66%|██████▌   | 44/67 [00:01<00:00, 28.21it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  72%|███████▏  | 48/67 [00:01<00:00, 27.55it/s]
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (decode, FULL):  37%|███▋      | 13/35 [00:00<00:01, 21.60it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  91%|█████████ | 61/67 [00:02<00:00, 26.90it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  70%|███████   | 47/67 [00:01<00:00, 28.06it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  76%|███████▌  | 51/67 [00:01<00:00, 27.38it/s]
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (decode, FULL):  46%|████▌     | 16/35 [00:00<00:00, 22.36it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  96%|█████████▌| 64/67 [00:02<00:00, 26.52it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  75%|███████▍  | 50/67 [00:01<00:00, 27.76it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  81%|████████  | 54/67 [00:01<00:00, 27.11it/s]
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (decode, FULL):  54%|█████▍    | 19/35 [00:00<00:00, 22.92it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE): 100%|██████████| 67/67 [00:02<00:00, 22.67it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE): 100%|██████████| 67/67 [00:02<00:00, 27.22it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (decode, FULL):   0%|          | 0/35 [00:00<?, ?it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  79%|███████▉  | 53/67 [00:01<00:00, 27.58it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  85%|████████▌ | 57/67 [00:02<00:00, 26.82it/s]
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (decode, FULL):  63%|██████▎   | 22/35 [00:01<00:00, 23.27it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  84%|████████▎ | 56/67 [00:01<00:00, 27.36it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  90%|████████▉ | 60/67 [00:02<00:00, 26.70it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (decode, FULL):   3%|▎         | 1/35 [00:00<00:05,  6.01it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  88%|████████▊ | 59/67 [00:02<00:00, 27.23it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  94%|█████████▍| 63/67 [00:02<00:00, 26.48it/s]
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (decode, FULL):  71%|███████▏  | 25/35 [00:01<00:00, 23.30it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (decode, FULL):  11%|█▏        | 4/35 [00:00<00:02, 15.10it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  93%|█████████▎| 62/67 [00:02<00:00, 27.02it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  99%|█████████▊| 66/67 [00:02<00:00, 26.35it/s]
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (decode, FULL):  80%|████████  | 28/35 [00:01<00:00, 23.47it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (decode, FULL):  20%|██        | 7/35 [00:00<00:01, 18.80it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  97%|█████████▋| 65/67 [00:02<00:00, 26.82it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE): 100%|██████████| 67/67 [00:02<00:00, 27.00it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (decode, FULL):   0%|          | 0/35 [00:00<?, ?it/s]
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (decode, FULL):  89%|████████▊ | 31/35 [00:01<00:00, 23.58it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (decode, FULL):  29%|██▊       | 10/35 [00:00<00:01, 20.77it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE): 100%|██████████| 67/67 [00:02<00:00, 27.36it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (decode, FULL):   0%|          | 0/35 [00:00<?, ?it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (decode, FULL):   3%|▎         | 1/35 [00:00<00:05,  6.04it/s]
+[36m(RayWorkerWrapper pid=43688)[0m Capturing CUDA graphs (decode, FULL):  97%|█████████▋| 34/35 [00:01<00:00, 23.36it/s]Capturing CUDA graphs (decode, FULL): 100%|██████████| 35/35 [00:01<00:00, 21.83it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (decode, FULL):  37%|███▋      | 13/35 [00:00<00:01, 21.72it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (decode, FULL):   3%|▎         | 1/35 [00:00<00:05,  6.09it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (decode, FULL):  11%|█▏        | 4/35 [00:00<00:02, 15.05it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (decode, FULL):  46%|████▌     | 16/35 [00:00<00:00, 22.45it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (decode, FULL):  11%|█▏        | 4/35 [00:00<00:02, 15.23it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (decode, FULL):  20%|██        | 7/35 [00:00<00:01, 18.66it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (decode, FULL):  54%|█████▍    | 19/35 [00:00<00:00, 22.97it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (decode, FULL):  20%|██        | 7/35 [00:00<00:01, 18.94it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (decode, FULL):  63%|██████▎   | 22/35 [00:01<00:00, 23.11it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (decode, FULL):  29%|██▊       | 10/35 [00:00<00:01, 20.56it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (decode, FULL):  71%|███████▏  | 25/35 [00:01<00:00, 23.11it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (decode, FULL):  29%|██▊       | 10/35 [00:00<00:01, 20.73it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (decode, FULL):  37%|███▋      | 13/35 [00:00<00:01, 21.42it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (decode, FULL):  37%|███▋      | 13/35 [00:00<00:01, 21.61it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (decode, FULL):  46%|████▌     | 16/35 [00:00<00:00, 22.12it/s]
+[36m(ESNcclLLM pid=43685)[0m INFO 12-03 18:57:14 [core.py:210] init engine (profile, create kv cache, warmup model) took 18.64 seconds
+[36m(RayWorkerWrapper pid=43688)[0m INFO 12-03 18:57:14 [gpu_model_runner.py:3480] Graph capturing finished in 6 secs, took 0.34 GiB
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (decode, FULL):  80%|████████  | 28/35 [00:01<00:00, 23.33it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (decode, FULL):  46%|████▌     | 16/35 [00:00<00:00, 22.45it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (decode, FULL):  54%|█████▍    | 19/35 [00:00<00:00, 22.68it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (decode, FULL):  89%|████████▊ | 31/35 [00:01<00:00, 23.39it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (decode, FULL):  54%|█████▍    | 19/35 [00:00<00:00, 22.95it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (decode, FULL):  63%|██████▎   | 22/35 [00:01<00:00, 22.58it/s]
+[36m(RayWorkerWrapper pid=43683)[0m Capturing CUDA graphs (decode, FULL):  97%|█████████▋| 34/35 [00:01<00:00, 23.25it/s]Capturing CUDA graphs (decode, FULL): 100%|██████████| 35/35 [00:01<00:00, 21.81it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (decode, FULL):  63%|██████▎   | 22/35 [00:01<00:00, 23.33it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (decode, FULL):  71%|███████▏  | 25/35 [00:01<00:00, 22.14it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (decode, FULL):  71%|███████▏  | 25/35 [00:01<00:00, 23.43it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (decode, FULL):  80%|████████  | 28/35 [00:01<00:00, 23.53it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (decode, FULL):  80%|████████  | 28/35 [00:01<00:00, 22.52it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (decode, FULL):  89%|████████▊ | 31/35 [00:01<00:00, 23.47it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (decode, FULL):  89%|████████▊ | 31/35 [00:01<00:00, 22.80it/s]
+[36m(RayWorkerWrapper pid=43689)[0m Capturing CUDA graphs (decode, FULL):  97%|█████████▋| 34/35 [00:01<00:00, 22.78it/s]Capturing CUDA graphs (decode, FULL): 100%|██████████| 35/35 [00:01<00:00, 21.39it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (decode, FULL):  97%|█████████▋| 34/35 [00:01<00:00, 23.32it/s]
+[36m(RayWorkerWrapper pid=43681)[0m Capturing CUDA graphs (decode, FULL): 100%|██████████| 35/35 [00:01<00:00, 21.89it/s]
+[36m(ESNcclLLM pid=43685)[0m INFO 12-03 18:57:15 [llm.py:306] Supported_tasks: ('generate',)
+[36m(RayWorkerWrapper pid=43683)[0m INFO 12-03 18:57:15 [gpu_model_runner.py:3480] Graph capturing finished in 5 secs, took 0.34 GiB
+[36m(ESNcclLLM pid=43687)[0m INFO 12-03 18:57:15 [core.py:210] init engine (profile, create kv cache, warmup model) took 18.59 seconds
+[36m(ESNcclLLM pid=43686)[0m INFO 12-03 18:57:15 [core.py:210] init engine (profile, create kv cache, warmup model) took 18.86 seconds
+[36m(ESNcclLLM pid=43684)[0m INFO 12-03 18:57:15 [core.py:210] init engine (profile, create kv cache, warmup model) took 18.62 seconds
+[36m(RayWorkerWrapper pid=43681)[0m INFO 12-03 18:57:15 [gpu_model_runner.py:3480] Graph capturing finished in 5 secs, took 0.34 GiB
+[36m(RayWorkerWrapper pid=43689)[0m INFO 12-03 18:57:15 [gpu_model_runner.py:3480] Graph capturing finished in 6 secs, took 0.34 GiB
+[36m(ESNcclLLM pid=43687)[0m INFO 12-03 18:57:16 [llm.py:306] Supported_tasks: ('generate',)
+[36m(RayWorkerWrapper pid=43683)[0m INFO 12-03 18:57:16 [__init__.py:1384] Found nccl from library libnccl.so.2
+[36m(RayWorkerWrapper pid=43683)[0m INFO 12-03 18:57:16 [pynccl.py:103] vLLM is using nccl==2.27.3
+[36m(ESNcclLLM pid=43686)[0m INFO 12-03 18:57:16 [llm.py:306] Supported_tasks: ('generate',)
+[36m(RayWorkerWrapper pid=43689)[0m INFO 12-03 18:57:16 [__init__.py:1384] Found nccl from library libnccl.so.2
+[36m(RayWorkerWrapper pid=43689)[0m INFO 12-03 18:57:16 [pynccl.py:103] vLLM is using nccl==2.27.3
+[36m(ESNcclLLM pid=43684)[0m INFO 12-03 18:57:16 [llm.py:306] Supported_tasks: ('generate',)
+[36m(RayWorkerWrapper pid=43688)[0m INFO 12-03 18:57:16 [__init__.py:1384] Found nccl from library libnccl.so.2
+[36m(RayWorkerWrapper pid=43688)[0m INFO 12-03 18:57:16 [pynccl.py:103] vLLM is using nccl==2.27.3
+[36m(RayWorkerWrapper pid=43688)[0m 9f18c8ce72d1:43688:43688 [0] NCCL INFO cudaDriverVersion 13000
+[36m(RayWorkerWrapper pid=43688)[0m 9f18c8ce72d1:43688:43688 [0] NCCL INFO NCCL version 2.27.3+cuda12.9
+[36m(RayWorkerWrapper pid=43683)[0m 9f18c8ce72d1:43683:43683 [0] NCCL INFO cudaDriverVersion 13000
+[36m(RayWorkerWrapper pid=43683)[0m 9f18c8ce72d1:43683:43683 [0] NCCL INFO NCCL version 2.27.3+cuda12.9
+[36m(RayWorkerWrapper pid=43681)[0m INFO 12-03 18:57:16 [__init__.py:1384] Found nccl from library libnccl.so.2
+[36m(RayWorkerWrapper pid=43681)[0m INFO 12-03 18:57:16 [pynccl.py:103] vLLM is using nccl==2.27.3
+[36m(RayWorkerWrapper pid=43681)[0m 9f18c8ce72d1:43681:43681 [0] NCCL INFO cudaDriverVersion 13000
+[36m(RayWorkerWrapper pid=43681)[0m 9f18c8ce72d1:43681:43681 [0] NCCL INFO NCCL version 2.27.3+cuda12.9
+[36m(RayWorkerWrapper pid=43689)[0m 9f18c8ce72d1:43689:43689 [0] NCCL INFO cudaDriverVersion 13000
+[36m(RayWorkerWrapper pid=43689)[0m 9f18c8ce72d1:43689:43689 [0] NCCL INFO NCCL version 2.27.3+cuda12.9
+[36m(RayWorkerWrapper pid=43688)[0m 9f18c8ce72d1:43688:43688 [0] NCCL INFO NET/Plugin: Could not find: libnccl-net.so. 
+[36m(RayWorkerWrapper pid=43688)[0m 9f18c8ce72d1:43688:43688 [0] NCCL INFO NET/IB : No device found.
+[36m(RayWorkerWrapper pid=43688)[0m 9f18c8ce72d1:43688:43688 [0] NCCL INFO NET/IB : Using [RO]; OOB eth0:172.17.0.2<0>
+[36m(RayWorkerWrapper pid=43688)[0m 9f18c8ce72d1:43688:43688 [0] NCCL INFO NET/Socket : Using [0]eth0:172.17.0.2<0>
+[36m(RayWorkerWrapper pid=43688)[0m 9f18c8ce72d1:43688:43688 [0] NCCL INFO Initialized NET plugin Socket
+[36m(RayWorkerWrapper pid=43688)[0m 9f18c8ce72d1:43688:43688 [0] NCCL INFO Assigned NET plugin Socket to comm
+[36m(RayWorkerWrapper pid=43688)[0m 9f18c8ce72d1:43688:43688 [0] NCCL INFO Using network Socket
+[36m(RayWorkerWrapper pid=43688)[0m 9f18c8ce72d1:43688:43688 [0] NCCL INFO ncclCommInitRank comm 0x3b8cda40 rank 0 nranks 4 cudaDev 0 nvmlDev 0 busId 1000 commId 0xd89f3411d83979e3 - Init START
+[36m(RayWorkerWrapper pid=43688)[0m 9f18c8ce72d1:43688:43688 [0] NCCL INFO RAS client listening socket at ::1<28028>
+[36m(RayWorkerWrapper pid=43688)[0m 9f18c8ce72d1:43688:43688 [0] NCCL INFO NVLS multicast support is not available on dev 0 (NVLS_NCHANNELS 0)
+[36m(RayWorkerWrapper pid=43688)[0m 9f18c8ce72d1:43688:43688 [0] NCCL INFO comm 0x3b8cda40 rank 0 nRanks 4 nNodes 1 localRanks 4 localRank 0 MNNVL 0
+[36m(RayWorkerWrapper pid=43688)[0m 9f18c8ce72d1:43688:43688 [0] NCCL INFO Channel 00/02 : 0 1 2 3
+[36m(RayWorkerWrapper pid=43688)[0m 9f18c8ce72d1:43688:43688 [0] NCCL INFO Channel 01/02 : 0 1 2 3
+[36m(RayWorkerWrapper pid=43688)[0m 9f18c8ce72d1:43688:43688 [0] NCCL INFO Trees [0] 1/-1/-1->0->-1 [1] 1/-1/-1->0->-1
+[36m(RayWorkerWrapper pid=43688)[0m 9f18c8ce72d1:43688:43688 [0] NCCL INFO P2P Chunksize set to 131072
+[36m(RayWorkerWrapper pid=43688)[0m 9f18c8ce72d1:43688:43688 [0] NCCL INFO PROFILER/Plugin: Could not find: libnccl-profiler.so. 
+[36m(RayWorkerWrapper pid=43688)[0m 9f18c8ce72d1:43688:43688 [0] NCCL INFO Check P2P Type isAllDirectP2p 0 directMode 0
+[36m(RayWorkerWrapper pid=43688)[0m 9f18c8ce72d1:43688:49532 [0] NCCL INFO [Proxy Service] Device 0 CPU core 50
+[36m(RayWorkerWrapper pid=43688)[0m 9f18c8ce72d1:43688:49536 [0] NCCL INFO [Proxy Service UDS] Device 0 CPU core 67
+[36m(RayWorkerWrapper pid=43688)[0m 9f18c8ce72d1:43688:43688 [0] NCCL INFO threadThresholds 8/8/64 | 32/8/64 | 512 | 512
+[36m(RayWorkerWrapper pid=43688)[0m 9f18c8ce72d1:43688:43688 [0] NCCL INFO 2 coll channels, 2 collnet channels, 0 nvls channels, 2 p2p channels, 2 p2p channels per peer
+[36m(RayWorkerWrapper pid=43688)[0m 9f18c8ce72d1:43688:43688 [0] NCCL INFO CC Off, workFifoBytes 1048576
+[36m(RayWorkerWrapper pid=43688)[0m 9f18c8ce72d1:43688:43688 [0] NCCL INFO TUNER/Plugin: Could not find: libnccl-tuner.so. Using internal tuner plugin.
+[36m(RayWorkerWrapper pid=43688)[0m 9f18c8ce72d1:43688:43688 [0] NCCL INFO ncclCommInitRank comm 0x3b8cda40 rank 0 nranks 4 cudaDev 0 nvmlDev 0 busId 1000 commId 0xd89f3411d83979e3 - Init COMPLETE
+[36m(RayWorkerWrapper pid=43688)[0m 9f18c8ce72d1:43688:43688 [0] NCCL INFO Init timings - ncclCommInitRank: rank 0 nranks 4 total 0.44 (kernels 0.40, alloc 0.01, bootstrap 0.00, allgathers 0.00, topo 0.02, graphs 0.00, connections 0.01, rest 0.00)
+[36m(RayWorkerWrapper pid=43683)[0m 9f18c8ce72d1:43683:43683 [0] NCCL INFO NET/Plugin: Could not find: libnccl-net.so. 
+[36m(RayWorkerWrapper pid=43683)[0m 9f18c8ce72d1:43683:43683 [0] NCCL INFO NET/IB : No device found.
+[36m(RayWorkerWrapper pid=43683)[0m 9f18c8ce72d1:43683:43683 [0] NCCL INFO NET/IB : Using [RO]; OOB eth0:172.17.0.2<0>
+[36m(RayWorkerWrapper pid=43683)[0m 9f18c8ce72d1:43683:43683 [0] NCCL INFO NET/Socket : Using [0]eth0:172.17.0.2<0>
+[36m(RayWorkerWrapper pid=43683)[0m 9f18c8ce72d1:43683:43683 [0] NCCL INFO Initialized NET plugin Socket
+[36m(RayWorkerWrapper pid=43683)[0m 9f18c8ce72d1:43683:43683 [0] NCCL INFO Assigned NET plugin Socket to comm
+[36m(RayWorkerWrapper pid=43683)[0m 9f18c8ce72d1:43683:43683 [0] NCCL INFO Using network Socket
+[36m(RayWorkerWrapper pid=43683)[0m 9f18c8ce72d1:43683:43683 [0] NCCL INFO ncclCommInitRank comm 0x4fb11ab0 rank 2 nranks 4 cudaDev 0 nvmlDev 2 busId 82000 commId 0xd89f3411d83979e3 - Init START
+[36m(RayWorkerWrapper pid=43683)[0m 9f18c8ce72d1:43683:43683 [0] NCCL INFO RAS client listening socket at ::1<28028>
+[36m(RayWorkerWrapper pid=43683)[0m 9f18c8ce72d1:43683:43683 [0] NCCL INFO NVLS multicast support is not available on dev 0 (NVLS_NCHANNELS 0)
+[36m(RayWorkerWrapper pid=43683)[0m 9f18c8ce72d1:43683:43683 [0] NCCL INFO comm 0x4fb11ab0 rank 2 nRanks 4 nNodes 1 localRanks 4 localRank 2 MNNVL 0
+[36m(RayWorkerWrapper pid=43683)[0m 9f18c8ce72d1:43683:43683 [0] NCCL INFO Trees [0] 3/-1/-1->2->1 [1] 3/-1/-1->2->1
+[36m(RayWorkerWrapper pid=43683)[0m 9f18c8ce72d1:43683:43683 [0] NCCL INFO P2P Chunksize set to 131072
+[36m(RayWorkerWrapper pid=43683)[0m 9f18c8ce72d1:43683:43683 [0] NCCL INFO PROFILER/Plugin: Could not find: libnccl-profiler.so. 
+[36m(RayWorkerWrapper pid=43683)[0m 9f18c8ce72d1:43683:49531 [0] NCCL INFO [Proxy Service] Device 0 CPU core 89
+[36m(RayWorkerWrapper pid=43683)[0m 9f18c8ce72d1:43683:49535 [0] NCCL INFO [Proxy Service UDS] Device 0 CPU core 59
+[36m(RayWorkerWrapper pid=43683)[0m 9f18c8ce72d1:43683:43683 [0] NCCL INFO threadThresholds 8/8/64 | 32/8/64 | 512 | 512
+[36m(RayWorkerWrapper pid=43683)[0m 9f18c8ce72d1:43683:43683 [0] NCCL INFO 2 coll channels, 2 collnet channels, 0 nvls channels, 2 p2p channels, 2 p2p channels per peer
+[36m(RayWorkerWrapper pid=43683)[0m 9f18c8ce72d1:43683:43683 [0] NCCL INFO TUNER/Plugin: Could not find: libnccl-tuner.so. Using internal tuner plugin.
+[36m(RayWorkerWrapper pid=43683)[0m 9f18c8ce72d1:43683:43683 [0] NCCL INFO ncclCommInitRank comm 0x4fb11ab0 rank 2 nranks 4 cudaDev 0 nvmlDev 2 busId 82000 commId 0xd89f3411d83979e3 - Init COMPLETE
+[36m(RayWorkerWrapper pid=43683)[0m 9f18c8ce72d1:43683:43683 [0] NCCL INFO Init timings - ncclCommInitRank: rank 2 nranks 4 total 0.44 (kernels 0.40, alloc 0.01, bootstrap 0.00, allgathers 0.00, topo 0.02, graphs 0.00, connections 0.01, rest 0.00)
+[36m(RayWorkerWrapper pid=43681)[0m 9f18c8ce72d1:43681:43681 [0] NCCL INFO NET/Plugin: Could not find: libnccl-net.so. 
+[36m(RayWorkerWrapper pid=43681)[0m 9f18c8ce72d1:43681:43681 [0] NCCL INFO NET/IB : No device found.
+[36m(RayWorkerWrapper pid=43681)[0m 9f18c8ce72d1:43681:43681 [0] NCCL INFO NET/IB : Using [RO]; OOB eth0:172.17.0.2<0>
+[36m(RayWorkerWrapper pid=43681)[0m 9f18c8ce72d1:43681:43681 [0] NCCL INFO NET/Socket : Using [0]eth0:172.17.0.2<0>
+[36m(RayWorkerWrapper pid=43681)[0m 9f18c8ce72d1:43681:43681 [0] NCCL INFO Initialized NET plugin Socket
+[36m(RayWorkerWrapper pid=43681)[0m 9f18c8ce72d1:43681:43681 [0] NCCL INFO Assigned NET plugin Socket to comm
+[36m(RayWorkerWrapper pid=43681)[0m 9f18c8ce72d1:43681:43681 [0] NCCL INFO Using network Socket
+[36m(RayWorkerWrapper pid=43681)[0m 9f18c8ce72d1:43681:43681 [0] NCCL INFO ncclCommInitRank comm 0x546482c0 rank 3 nranks 4 cudaDev 0 nvmlDev 3 busId c1000 commId 0xd89f3411d83979e3 - Init START
+[36m(RayWorkerWrapper pid=43681)[0m 9f18c8ce72d1:43681:43681 [0] NCCL INFO RAS client listening socket at ::1<28028>
+[36m(RayWorkerWrapper pid=43681)[0m 9f18c8ce72d1:43681:43681 [0] NCCL INFO NVLS multicast support is not available on dev 0 (NVLS_NCHANNELS 0)
+[36m(RayWorkerWrapper pid=43681)[0m 9f18c8ce72d1:43681:43681 [0] NCCL INFO comm 0x546482c0 rank 3 nRanks 4 nNodes 1 localRanks 4 localRank 3 MNNVL 0
+[36m(RayWorkerWrapper pid=43681)[0m 9f18c8ce72d1:43681:43681 [0] NCCL INFO Trees [0] -1/-1/-1->3->2 [1] -1/-1/-1->3->2
+[36m(RayWorkerWrapper pid=43681)[0m 9f18c8ce72d1:43681:43681 [0] NCCL INFO P2P Chunksize set to 131072
+[36m(RayWorkerWrapper pid=43681)[0m 9f18c8ce72d1:43681:43681 [0] NCCL INFO PROFILER/Plugin: Could not find: libnccl-profiler.so. 
+[36m(RayWorkerWrapper pid=43681)[0m 9f18c8ce72d1:43681:49529 [0] NCCL INFO [Proxy Service] Device 0 CPU core 88
+[36m(RayWorkerWrapper pid=43681)[0m 9f18c8ce72d1:43681:49534 [0] NCCL INFO [Proxy Service UDS] Device 0 CPU core 63
+[36m(RayWorkerWrapper pid=43681)[0m 9f18c8ce72d1:43681:43681 [0] NCCL INFO threadThresholds 8/8/64 | 32/8/64 | 512 | 512
+[36m(RayWorkerWrapper pid=43681)[0m 9f18c8ce72d1:43681:43681 [0] NCCL INFO 2 coll channels, 2 collnet channels, 0 nvls channels, 2 p2p channels, 2 p2p channels per peer
+[36m(RayWorkerWrapper pid=43681)[0m 9f18c8ce72d1:43681:43681 [0] NCCL INFO TUNER/Plugin: Could not find: libnccl-tuner.so. Using internal tuner plugin.
+[36m(RayWorkerWrapper pid=43681)[0m 9f18c8ce72d1:43681:43681 [0] NCCL INFO ncclCommInitRank comm 0x546482c0 rank 3 nranks 4 cudaDev 0 nvmlDev 3 busId c1000 commId 0xd89f3411d83979e3 - Init COMPLETE
+[36m(RayWorkerWrapper pid=43681)[0m 9f18c8ce72d1:43681:43681 [0] NCCL INFO Init timings - ncclCommInitRank: rank 3 nranks 4 total 0.44 (kernels 0.40, alloc 0.01, bootstrap 0.01, allgathers 0.00, topo 0.02, graphs 0.00, connections 0.01, rest 0.00)
+[36m(RayWorkerWrapper pid=43689)[0m 9f18c8ce72d1:43689:43689 [0] NCCL INFO NET/Plugin: Could not find: libnccl-net.so. 
+[36m(RayWorkerWrapper pid=43689)[0m 9f18c8ce72d1:43689:43689 [0] NCCL INFO NET/IB : No device found.
+[36m(RayWorkerWrapper pid=43689)[0m 9f18c8ce72d1:43689:43689 [0] NCCL INFO NET/IB : Using [RO]; OOB eth0:172.17.0.2<0>
+[36m(RayWorkerWrapper pid=43689)[0m 9f18c8ce72d1:43689:43689 [0] NCCL INFO NET/Socket : Using [0]eth0:172.17.0.2<0>
+[36m(RayWorkerWrapper pid=43689)[0m 9f18c8ce72d1:43689:43689 [0] NCCL INFO Initialized NET plugin Socket
+[36m(RayWorkerWrapper pid=43689)[0m 9f18c8ce72d1:43689:43689 [0] NCCL INFO Assigned NET plugin Socket to comm
+[36m(RayWorkerWrapper pid=43689)[0m 9f18c8ce72d1:43689:43689 [0] NCCL INFO Using network Socket
+[36m(RayWorkerWrapper pid=43689)[0m 9f18c8ce72d1:43689:43689 [0] NCCL INFO ncclCommInitRank comm 0x38a89b90 rank 1 nranks 4 cudaDev 0 nvmlDev 1 busId 81000 commId 0xd89f3411d83979e3 - Init START
+[36m(RayWorkerWrapper pid=43689)[0m 9f18c8ce72d1:43689:43689 [0] NCCL INFO RAS client listening socket at ::1<28028>
+[36m(RayWorkerWrapper pid=43689)[0m 9f18c8ce72d1:43689:43689 [0] NCCL INFO NVLS multicast support is not available on dev 0 (NVLS_NCHANNELS 0)
+[36m(RayWorkerWrapper pid=43689)[0m 9f18c8ce72d1:43689:43689 [0] NCCL INFO comm 0x38a89b90 rank 1 nRanks 4 nNodes 1 localRanks 4 localRank 1 MNNVL 0
+[36m(RayWorkerWrapper pid=43689)[0m 9f18c8ce72d1:43689:43689 [0] NCCL INFO Trees [0] 2/-1/-1->1->0 [1] 2/-1/-1->1->0
+[36m(RayWorkerWrapper pid=43689)[0m 9f18c8ce72d1:43689:43689 [0] NCCL INFO P2P Chunksize set to 131072
+[36m(RayWorkerWrapper pid=43689)[0m 9f18c8ce72d1:43689:43689 [0] NCCL INFO PROFILER/Plugin: Could not find: libnccl-profiler.so. 
+[36m(RayWorkerWrapper pid=43689)[0m 9f18c8ce72d1:43689:49530 [0] NCCL INFO [Proxy Service] Device 0 CPU core 63
+[36m(RayWorkerWrapper pid=43689)[0m 9f18c8ce72d1:43689:49533 [0] NCCL INFO [Proxy Service UDS] Device 0 CPU core 59
+[36m(RayWorkerWrapper pid=43689)[0m 9f18c8ce72d1:43689:43689 [0] NCCL INFO threadThresholds 8/8/64 | 32/8/64 | 512 | 512
+[36m(RayWorkerWrapper pid=43689)[0m 9f18c8ce72d1:43689:43689 [0] NCCL INFO 2 coll channels, 2 collnet channels, 0 nvls channels, 2 p2p channels, 2 p2p channels per peer
+[36m(RayWorkerWrapper pid=43689)[0m 9f18c8ce72d1:43689:43689 [0] NCCL INFO TUNER/Plugin: Could not find: libnccl-tuner.so. Using internal tuner plugin.
+[36m(RayWorkerWrapper pid=43689)[0m 9f18c8ce72d1:43689:43689 [0] NCCL INFO ncclCommInitRank comm 0x38a89b90 rank 1 nranks 4 cudaDev 0 nvmlDev 1 busId 81000 commId 0xd89f3411d83979e3 - Init COMPLETE
+[36m(RayWorkerWrapper pid=43689)[0m 9f18c8ce72d1:43689:43689 [0] NCCL INFO Init timings - ncclCommInitRank: rank 1 nranks 4 total 0.44 (kernels 0.40, alloc 0.01, bootstrap 0.00, allgathers 0.00, topo 0.02, graphs 0.00, connections 0.01, rest 0.00)
+
+
+=== Epoch 1; Iteration 1 ===
+[36m(RayWorkerWrapper pid=43688)[0m 9f18c8ce72d1:43688:49538 [0] NCCL INFO Channel 00 : 0[0] -> 1[1] via SHM/direct/direct
+[36m(RayWorkerWrapper pid=43688)[0m 9f18c8ce72d1:43688:49538 [0] NCCL INFO Channel 01 : 0[0] -> 1[1] via SHM/direct/direct
+[36m(RayWorkerWrapper pid=43688)[0m 9f18c8ce72d1:43688:49538 [0] NCCL INFO Connected all rings, use ring PXN 0 GDR 1
+[36m(RayWorkerWrapper pid=43688)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43683)[0m 9f18c8ce72d1:43683:49540 [0] NCCL INFO Channel 00 : 2[2] -> 3[3] via SHM/direct/direct
+[36m(RayWorkerWrapper pid=43683)[0m 9f18c8ce72d1:43683:49540 [0] NCCL INFO Channel 01 : 2[2] -> 3[3] via SHM/direct/direct
+[36m(RayWorkerWrapper pid=43683)[0m 9f18c8ce72d1:43683:49540 [0] NCCL INFO Connected all rings, use ring PXN 0 GDR 1
+[36m(RayWorkerWrapper pid=43683)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43681)[0m 9f18c8ce72d1:43681:49539 [0] NCCL INFO Channel 00 : 3[3] -> 0[0] via SHM/direct/direct
+[36m(RayWorkerWrapper pid=43681)[0m 9f18c8ce72d1:43681:49539 [0] NCCL INFO Channel 01 : 3[3] -> 0[0] via SHM/direct/direct
+[36m(RayWorkerWrapper pid=43681)[0m 9f18c8ce72d1:43681:49539 [0] NCCL INFO Connected all rings, use ring PXN 0 GDR 1
+[36m(RayWorkerWrapper pid=43681)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43689)[0m 9f18c8ce72d1:43689:49537 [0] NCCL INFO Channel 00 : 1[1] -> 2[2] via SHM/direct/direct
+[36m(RayWorkerWrapper pid=43689)[0m 9f18c8ce72d1:43689:49537 [0] NCCL INFO Channel 01 : 1[1] -> 2[2] via SHM/direct/direct
+[36m(RayWorkerWrapper pid=43689)[0m 9f18c8ce72d1:43689:49537 [0] NCCL INFO Connected all rings, use ring PXN 0 GDR 1
+[36m(RayWorkerWrapper pid=43689)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(ESNcclLLM pid=43685)[0m INFO 12-03 18:57:17 [ray_distributed_executor.py:552] RAY_CGRAPH_get_timeout is set to 300
+[36m(ESNcclLLM pid=43685)[0m INFO 12-03 18:57:17 [ray_distributed_executor.py:554] VLLM_USE_RAY_COMPILED_DAG_CHANNEL_TYPE = auto
+[36m(ESNcclLLM pid=43685)[0m INFO 12-03 18:57:17 [ray_distributed_executor.py:556] VLLM_USE_RAY_COMPILED_DAG_OVERLAP_COMM = False
+[36m(ESNcclLLM pid=43685)[0m INFO 12-03 18:57:17 [ray_distributed_executor.py:621] Using RayPPCommunicator (which wraps vLLM _PP GroupCoordinator) for Ray Compiled Graph communication.
+[36m(ESNcclLLM pid=43686)[0m INFO 12-03 18:57:17 [ray_distributed_executor.py:552] RAY_CGRAPH_get_timeout is set to 300
+[36m(ESNcclLLM pid=43686)[0m INFO 12-03 18:57:17 [ray_distributed_executor.py:554] VLLM_USE_RAY_COMPILED_DAG_CHANNEL_TYPE = auto
+[36m(ESNcclLLM pid=43686)[0m INFO 12-03 18:57:17 [ray_distributed_executor.py:556] VLLM_USE_RAY_COMPILED_DAG_OVERLAP_COMM = False
+[36m(ESNcclLLM pid=43686)[0m INFO 12-03 18:57:17 [ray_distributed_executor.py:621] Using RayPPCommunicator (which wraps vLLM _PP GroupCoordinator) for Ray Compiled Graph communication.
+[36m(ESNcclLLM pid=43684)[0m INFO 12-03 18:57:17 [ray_distributed_executor.py:552] RAY_CGRAPH_get_timeout is set to 300
+[36m(ESNcclLLM pid=43684)[0m INFO 12-03 18:57:17 [ray_distributed_executor.py:554] VLLM_USE_RAY_COMPILED_DAG_CHANNEL_TYPE = auto
+[36m(ESNcclLLM pid=43684)[0m INFO 12-03 18:57:17 [ray_distributed_executor.py:556] VLLM_USE_RAY_COMPILED_DAG_OVERLAP_COMM = False
+[36m(ESNcclLLM pid=43684)[0m INFO 12-03 18:57:17 [ray_distributed_executor.py:621] Using RayPPCommunicator (which wraps vLLM _PP GroupCoordinator) for Ray Compiled Graph communication.
+[36m(ESNcclLLM pid=43687)[0m INFO 12-03 18:57:17 [ray_distributed_executor.py:552] RAY_CGRAPH_get_timeout is set to 300
+[36m(ESNcclLLM pid=43687)[0m INFO 12-03 18:57:17 [ray_distributed_executor.py:554] VLLM_USE_RAY_COMPILED_DAG_CHANNEL_TYPE = auto
+[36m(ESNcclLLM pid=43687)[0m INFO 12-03 18:57:17 [ray_distributed_executor.py:556] VLLM_USE_RAY_COMPILED_DAG_OVERLAP_COMM = False
+[36m(ESNcclLLM pid=43687)[0m INFO 12-03 18:57:17 [ray_distributed_executor.py:621] Using RayPPCommunicator (which wraps vLLM _PP GroupCoordinator) for Ray Compiled Graph communication.
+[36m(RayWorkerWrapper pid=43688)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43683)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43681)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43689)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43688)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43683)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43681)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43689)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43688)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43683)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43681)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43689)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43688)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43683)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43681)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43689)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43688)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43683)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43681)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43689)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43688)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43683)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43681)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43689)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43688)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43689)[0m Weights changed with: sign=1.0; scale=0.001.
+Mean reward: 0.04265, std: 0.016037232720557914, min: 0.014300000000000002, max: 0.0866
+Seed 95832482; avg reward: 0.05125000000000001; normalized reward: 0.5362517827940455
+Seed 831028979; avg reward: 0.0304; normalized reward: -0.7638470161891918
+Seed 702840816; avg reward: 0.05345000000000002; normalized reward: 0.6734324714157783
+Seed 471242136; avg reward: 0.014300000000000002; normalized reward: -1.7677602374664152
+Seed 464946569; avg reward: 0.05585000000000001; normalized reward: 0.8230841317303951
+Seed 921912496; avg reward: 0.05290000000000001; normalized reward: 0.6391372992603447
+Seed 92283427; avg reward: 0.054700000000000006; normalized reward: 0.7513760444963073
+Seed 748793219; avg reward: 0.05830000000000002; normalized reward: 0.9758535349682339
+Seed 216326266; avg reward: 0.055450000000000006; normalized reward: 0.7981421883446252
+Seed 101122157; avg reward: 0.04855; normalized reward: 0.3678936649401007
+Seed 565302499; avg reward: 0.03415; normalized reward: -0.5300162969476024
+Seed 1047566523; avg reward: 0.05490000000000001; normalized reward: 0.7638470161891925
+Seed 790008092; avg reward: 0.05690000000000001; normalized reward: 0.8885567331180402
+Seed 817267531; avg reward: 0.03685000000000001; normalized reward: -0.36165817909365766
+Seed 770385360; avg reward: 0.04395; normalized reward: 0.08106131600375112
+Seed 844030120; avg reward: 0.024349999999999997; normalized reward: -1.141093909898956
+Seed 551072836; avg reward: 0.024050000000000002; normalized reward: -1.1598003674382829
+Seed 137560965; avg reward: 0.0317; normalized reward: -0.6827857001854409
+Seed 901672795; avg reward: 0.05305000000000001; normalized reward: 0.6484905280300081
+Seed 483598218; avg reward: 0.0317; normalized reward: -0.6827857001854409
+Seed 537248778; avg reward: 0.0866; normalized reward: 2.7404960295114265
+Seed 398141346; avg reward: 0.04745000000000001; normalized reward: 0.2993033206292351
+Seed 196011179; avg reward: 0.022850000000000002; normalized reward: -1.2346261975955914
+Seed 995106329; avg reward: 0.0393; normalized reward: -0.20888877585581972
+Seed 839201665; avg reward: 0.01855; normalized reward: -1.502752088992614
+Seed 691344908; avg reward: 0.051300000000000005; normalized reward: 0.5393695257172664
+Seed 432089133; avg reward: 0.0167; normalized reward: -1.6181085771517982
+Seed 883433555; avg reward: 0.058350000000000006; normalized reward: 0.9789712778914543
+Seed 585650056; avg reward: 0.0455; normalized reward: 0.17771134662360777
+Seed 476112370; avg reward: 0.026150000000000003; normalized reward: -1.0288551646629929
+=== Epoch 1; Iteration 1 finished in 57.777498722076416 ===
+
+
+
+=== Epoch 2; Iteration 2 ===
+[36m(RayWorkerWrapper pid=43688)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43683)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43681)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43689)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43688)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43683)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43681)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43689)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43688)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43683)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43681)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43689)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43688)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43683)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43681)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43689)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43688)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43683)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43681)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43689)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43688)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43683)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43681)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43689)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43688)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43683)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43681)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43689)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43688)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43689)[0m Weights changed with: sign=1.0; scale=0.001.
+Mean reward: 0.04652333333333334, std: 0.014050294975155824, min: 0.015, max: 0.07915000000000001
+Seed 542587408; avg reward: 0.04975; normalized reward: 0.22965100560963997
+Seed 700401000; avg reward: 0.054500000000000014; normalized reward: 0.5677219591155678
+Seed 430899501; avg reward: 0.04190000000000001; normalized reward: -0.3290557280791023
+Seed 47003395; avg reward: 0.03375; normalized reward: -0.9091143114629564
+Seed 619712895; avg reward: 0.05715000000000001; normalized reward: 0.7563299647557166
+Seed 21506605; avg reward: 0.05185000000000001; normalized reward: 0.3791139534754186
+Seed 296970966; avg reward: 0.043100000000000006; normalized reward: -0.24364832929865762
+Seed 901097649; avg reward: 0.05000000000000001; normalized reward: 0.2474442136888998
+Seed 498734973; avg reward: 0.05535000000000002; normalized reward: 0.6282188665850498
+Seed 630440046; avg reward: 0.05155000000000001; normalized reward: 0.35776210378030776
+Seed 1035858708; avg reward: 0.053399999999999996; normalized reward: 0.48943184356682556
+Seed 241275403; avg reward: 0.051050000000000005; normalized reward: 0.3221756876217886
+Seed 908918546; avg reward: 0.05915000000000001; normalized reward: 0.8986756293897907
+Seed 807230805; avg reward: 0.041850000000000005; normalized reward: -0.3326143696949543
+Seed 408014379; avg reward: 0.05820000000000002; normalized reward: 0.8310614386886064
+Seed 283137341; avg reward: 0.05285000000000001; normalized reward: 0.4502867857924559
+Seed 294003571; avg reward: 0.057950000000000015; normalized reward: 0.8132682306093465
+Seed 450947846; avg reward: 0.07915000000000001; normalized reward: 2.3221322757305365
+Seed 686424239; avg reward: 0.05425000000000001; normalized reward: 0.549928751036308
+Seed 484291264; avg reward: 0.04535; normalized reward: -0.08350945658532412
+Seed 158072989; avg reward: 0.015; normalized reward: -2.2436049174074055
+Seed 1025761218; avg reward: 0.049900000000000014; normalized reward: 0.24032693045719636
+Seed 417663946; avg reward: 0.024900000000000002; normalized reward: -1.5389938774687364
+Seed 957672125; avg reward: 0.044700000000000004; normalized reward: -0.1297717975913982
+Seed 203362680; avg reward: 0.020100000000000003; normalized reward: -1.880623472590515
+Seed 299179933; avg reward: 0.031400000000000004; normalized reward: -1.076370467407994
+Seed 834022881; avg reward: 0.03; normalized reward: -1.1760124326518464
+Seed 299073924; avg reward: 0.06395000000000002; normalized reward: 1.2403052245115704
+Seed 960889714; avg reward: 0.020300000000000002; normalized reward: -1.8663889061271077
+Seed 453118593; avg reward: 0.05335000000000001; normalized reward: 0.48587320195097455
+=== Epoch 2; Iteration 2 finished in 57.86425065994263 ===
+
+
+
+=== Epoch 3; Iteration 3 ===
+[36m(RayWorkerWrapper pid=43688)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43683)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43681)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43689)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43688)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43683)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43681)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43689)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43688)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43683)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43681)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43689)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43688)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43683)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43681)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43689)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43688)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43683)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43681)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43689)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43688)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43683)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43681)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43689)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43688)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43683)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43681)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43689)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43688)[0m Weights changed with: sign=1.0; scale=0.001.
+[36m(RayWorkerWrapper pid=43689)[0m Weights changed with: sign=1.0; scale=0.001.
+Mean reward: 0.045615, std: 0.012704370311038644, min: 0.006800000000000001, max: 0.07195000000000001
+Seed 716025245; avg reward: 0.07195000000000001; normalized reward: 2.072907088362108
+Seed 131603713; avg reward: 0.04375; normalized reward: -0.14679976152630878
+Seed 879462177; avg reward: 0.006800000000000001; normalized reward: -3.0552454389510233
+Seed 277146803; avg reward: 0.051050000000000005; normalized reward: 0.4278052031611186
+Seed 714978712; avg reward: 0.050850000000000006; normalized reward: 0.4120626013888604
+Seed 435693001; avg reward: 0.05035000000000001; normalized reward: 0.37270609695821527
+Seed 94975135; avg reward: 0.022500000000000006; normalized reward: -1.819451199828749
+Seed 1040653340; avg reward: 0.0424; normalized reward: -0.25306232348905183
+Seed 574195132; avg reward: 0.042350000000000006; normalized reward: -0.256997973932116
+Seed 174286685; avg reward: 0.05535000000000001; normalized reward: 0.7662711412646718
+Seed 1067335684; avg reward: 0.046799999999999994; normalized reward: 0.09327491550062958
+Seed 920512072; avg reward: 0.052550000000000006; normalized reward: 0.5458747164530557
+Seed 18985045; avg reward: 0.03635; normalized reward: -0.7292760270998645
+Seed 175068526; avg reward: 0.05270000000000001; normalized reward: 0.5576816677822498
+Seed 108487004; avg reward: 0.03935; normalized reward: -0.49313700051599024
+Seed 362883879; avg reward: 0.0524; normalized reward: 0.5340677651238617
+Seed 432058249; avg reward: 0.0323; normalized reward: -1.0480637129880943
+Seed 727699334; avg reward: 0.056700000000000014; normalized reward: 0.8725337032274154
+Seed 787527490; avg reward: 0.026099999999999998; normalized reward: -1.5360843679281009
+Seed 661998525; avg reward: 0.03705; normalized reward: -0.6741769208969606
+Seed 474481431; avg reward: 0.0454; normalized reward: -0.01692329690517763
+Seed 1025354898; avg reward: 0.04630000000000001; normalized reward: 0.05391841106998496
+Seed 401830021; avg reward: 0.04940000000000001; normalized reward: 0.2979287385399885
+Seed 441738224; avg reward: 0.05270000000000001; normalized reward: 0.5576816677822498
+Seed 430984284; avg reward: 0.05145000000000002; normalized reward: 0.45929040670563603
+Seed 1008932713; avg reward: 0.06125000000000002; normalized reward: 1.2306778935462914
+Seed 1060098436; avg reward: 0.047400000000000005; normalized reward: 0.1405027208174052
+Seed 995088831; avg reward: 0.059450000000000024; normalized reward: 1.0889944775959672
+Seed 629598348; avg reward: 0.029900000000000003; normalized reward: -1.2369749342551934
+Seed 768339307; avg reward: 0.055550000000000016; normalized reward: 0.7820137430369305
+=== Epoch 3; Iteration 3 finished in 57.09936785697937 ===
+
+Final model weights saved to ../runs/esgoc-4gpu-it3//es-countdown-sigma0.001-alpha0.0005-pop30-bs200-tkn512-modelQwen2.5-0.5B-Instruct-seed42-20261203-185620/checkpoint-es_fine_tuned_iteration_2.
+[INFO] Cleanup complete.
+-- Training completed! --
+[36m(RayWorkerWrapper pid=43688)[0m Model weights saved to ../runs/esgoc-4gpu-it3//es-countdown-sigma0.001-alpha0.0005-pop30-bs200-tkn512-modelQwen2.5-0.5B-Instruct-seed42-20261203-185620/checkpoint-es_fine_tuned_iteration_2/pytorch_model.pth.
+[36m(RayWorkerWrapper pid=43683)[0m 9f18c8ce72d1:43683:49531 [0] NCCL INFO [Service thread] Connection closed by localRank 1
+[36m(RayWorkerWrapper pid=43681)[0m 9f18c8ce72d1:43681:49529 [0] NCCL INFO [Service thread] Connection closed by localRank 0
+[36m(RayWorkerWrapper pid=43681)[0m 9f18c8ce72d1:43681:49529 [0] NCCL INFO [Service thread] Connection closed by localRank 2
+[36m(RayWorkerWrapper pid=43689)[0m 9f18c8ce72d1:43689:49530 [0] NCCL INFO [Service thread] Connection closed by localRank 0

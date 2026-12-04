@@ -1,0 +1,93 @@
+{
+  "experimentId": "605d72346f2047e6bace7154fcef1aa2",
+  "rows": [
+    {
+      "generation": 0,
+      "workerId": "cli-3dacd1745773",
+      "acceptedCandidates": 16,
+      "generationSeconds": 212.5998373679995,
+      "leaseBusySeconds": 208.4372308254242,
+      "leaseIdleSeconds": 3.1361501216888428,
+      "candidateGPUSeconds": 207.89319413499925,
+      "candidateGPUReceiptCount": 16,
+      "network": null
+    },
+    {
+      "generation": 0,
+      "workerId": "desktop-e9e5ff64b01e",
+      "acceptedCandidates": 3,
+      "generationSeconds": 212.5998373679995,
+      "leaseBusySeconds": 137.18223524093628,
+      "leaseIdleSeconds": 74.39114570617676,
+      "candidateGPUSeconds": 135.2224645000024,
+      "candidateGPUReceiptCount": 3,
+      "network": null
+    },
+    {
+      "generation": 0,
+      "workerId": "cli-bbd779bea62f",
+      "acceptedCandidates": 5,
+      "generationSeconds": 212.5998373679995,
+      "leaseBusySeconds": 171.77633213996887,
+      "leaseIdleSeconds": 39.797048807144165,
+      "candidateGPUSeconds": 171.10668666700076,
+      "candidateGPUReceiptCount": 5,
+      "network": null
+    },
+    {
+      "generation": 0,
+      "workerId": "cli-10bbae6a6508",
+      "acceptedCandidates": 6,
+      "generationSeconds": 212.5998373679995,
+      "leaseBusySeconds": 174.2559950351715,
+      "leaseIdleSeconds": 37.31738591194153,
+      "candidateGPUSeconds": 171.27656736038625,
+      "candidateGPUReceiptCount": 6,
+      "network": null
+    },
+    {
+      "generation": 1,
+      "workerId": "cli-3dacd1745773",
+      "acceptedCandidates": 15,
+      "generationSeconds": 190.17097650100004,
+      "leaseBusySeconds": 182.8072793483734,
+      "leaseIdleSeconds": 7.352195978164673,
+      "candidateGPUSeconds": 181.57052999799907,
+      "candidateGPUReceiptCount": 15,
+      "network": null
+    },
+    {
+      "generation": 1,
+      "workerId": "desktop-e9e5ff64b01e",
+      "acceptedCandidates": 4,
+      "generationSeconds": 190.17097650100004,
+      "leaseBusySeconds": 151.11952686309814,
+      "leaseIdleSeconds": 39.03994846343994,
+      "candidateGPUSeconds": 148.7826350999967,
+      "candidateGPUReceiptCount": 4,
+      "network": null
+    },
+    {
+      "generation": 1,
+      "workerId": "cli-bbd779bea62f",
+      "acceptedCandidates": 5,
+      "generationSeconds": 190.17097650100004,
+      "leaseBusySeconds": 169.48200964927673,
+      "leaseIdleSeconds": 20.677465677261353,
+      "candidateGPUSeconds": 168.77176091801084,
+      "candidateGPUReceiptCount": 5,
+      "network": null
+    },
+    {
+      "generation": 1,
+      "workerId": "cli-10bbae6a6508",
+      "acceptedCandidates": 6,
+      "generationSeconds": 190.17097650100004,
+      "leaseBusySeconds": 157.74717664718628,
+      "leaseIdleSeconds": 32.41229867935181,
+      "candidateGPUSeconds": 155.27485239179805,
+      "candidateGPUReceiptCount": 6,
+      "network": null
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+Model name:                           AMD EPYC 7R32 48-Core Processor

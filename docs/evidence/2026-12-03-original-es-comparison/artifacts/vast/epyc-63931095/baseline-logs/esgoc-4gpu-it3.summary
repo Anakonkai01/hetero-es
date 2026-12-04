@@ -1,0 +1,8 @@
+exit=0 wall=247.7 s peakMiB=13583
+[36m(RayWorkerWrapper pid=43688)[0m INFO 12-03 18:57:14 [gpu_model_runner.py:3480] Graph capturing finished in 6 secs, took 0.34 GiB
+[36m(RayWorkerWrapper pid=43683)[0m INFO 12-03 18:57:15 [gpu_model_runner.py:3480] Graph capturing finished in 5 secs, took 0.34 GiB
+[36m(RayWorkerWrapper pid=43681)[0m INFO 12-03 18:57:15 [gpu_model_runner.py:3480] Graph capturing finished in 5 secs, took 0.34 GiB
+[36m(RayWorkerWrapper pid=43689)[0m INFO 12-03 18:57:15 [gpu_model_runner.py:3480] Graph capturing finished in 6 secs, took 0.34 GiB
+=== Epoch 1; Iteration 1 finished in 57.777498722076416 ===
+=== Epoch 2; Iteration 2 finished in 57.86425065994263 ===
+=== Epoch 3; Iteration 3 finished in 57.09936785697937 ===
