@@ -1,0 +1,132 @@
+"""strict_generic spike: exact-integer reductions must be order-, batch- and padding-invariant, and fail closed."""
+
+import os
+
+import pytest
+import torch
+
+from heteroes.strict import generic_mode as gm
+from heteroes.strict import integer_reference
+
+
+def _rows(rows, width, seed):
+    generator = torch.Generator().manual_seed(seed)
+    value = torch.randn(rows, width, generator=generator)
+    value[0, :3] = torch.tensor([0.0, -0.0, 1e-40])  # zero, signed zero, subnormal (flushed)
+    if rows > 1:
+        value[1] *= 1e-20
+    return value
+
+
+def _python_mm(a, b):
+    """Reference: Python big integers on the quantized rows, then the same specified encoding."""
+    qa, ea = gm.quantize_last(a)
+    qb, eb = gm.quantize_last(b.t().contiguous())
+    exact = torch.tensor([[sum(x * y for x, y in zip(ra, rb)) for rb in qb.tolist()] for ra in qa.tolist()])
+    return gm.encode(exact, ea[:, None] + eb[None, :] - 2 * (gm.BITS - 1))
+
+
+def test_quantization_matches_b22_reference_contract():
+    value = _rows(6, 40, 1)
+    q, e = gm.quantize_last(value)
+    q_ref, e_ref = integer_reference.quantize_rows(value, magnitude_bits=22)
+    assert torch.equal(q.to(torch.int32), q_ref)
+    assert torch.equal(e.to(torch.int32), e_ref)
+
+
+def test_exact_mm_equals_big_integer_reference():
+    a, b = _rows(5, 70, 2), _rows(9, 70, 3).t()
+    assert torch.equal(gm.exact_mm(a, b).view(torch.int32), _python_mm(a, b).view(torch.int32))
+
+
+def test_exact_mm_is_invariant_to_reduction_order_and_batch():
+    a, b = _rows(7, 96, 4), _rows(11, 96, 5).t()
+    full = gm.exact_mm(a, b)
+    order = torch.randperm(96, generator=torch.Generator().manual_seed(6))
+    assert torch.equal(gm.exact_mm(a[:, order], b[order]).view(torch.int32), full.view(torch.int32))
+    for row in range(a.shape[0]):
+        alone = gm.exact_mm(a[row : row + 1], b)
+        assert torch.equal(alone.view(torch.int32), full[row : row + 1].view(torch.int32))
+
+
+def test_exact_bmm_uses_the_same_contract_as_exact_mm():
+    a, b = torch.stack([_rows(4, 64, 7), _rows(4, 64, 8)]), torch.stack([_rows(6, 64, 9).t(), _rows(6, 64, 10).t()])
+    batched = gm.exact_bmm(a, b)
+    for i in range(2):
+        assert torch.equal(batched[i].view(torch.int32), gm.exact_mm(a[i], b[i]).view(torch.int32))
+
+
+def test_softmax_and_sum_ignore_padding_and_position():
+    scores = _rows(3, 10, 11)
+    padded = torch.cat([torch.full((3, 5), torch.finfo(torch.float32).min), scores], dim=-1)
+    plain = gm._softmax(scores, -1)
+    left = gm._softmax(padded, -1)[:, 5:]
+    assert torch.equal(plain.view(torch.int32), left.view(torch.int32))
+    assert torch.equal(gm._softmax(padded, -1)[:, :5], torch.zeros(3, 5))
+    zeros = torch.cat([torch.zeros(3, 7), scores, torch.zeros(3, 2)], dim=-1)
+    assert torch.equal(gm.exact_sum_last(zeros).view(torch.int32), gm.exact_sum_last(scores).view(torch.int32))
+
+
+def test_mean_is_permutation_invariant():
+    value = _rows(4, 33, 12)
+    order = torch.randperm(33, generator=torch.Generator().manual_seed(13))
+    first = gm._mean(value, [-1], True)
+    second = gm._mean(value[:, order], [-1], True)
+    assert first.shape == (4, 1)
+    assert torch.equal(first.view(torch.int32), second.view(torch.int32))
+
+
+def test_mode_routes_matmul_and_linear_through_exact_integer_paths():
+    a, w, bias = _rows(3, 16, 14), _rows(5, 16, 15), _rows(1, 5, 16)[0]
+    with gm.StrictGenericMode():
+        product = a @ w.t()
+        linear = torch.nn.functional.linear(a, w, bias)
+    assert torch.equal(product.view(torch.int32), gm.exact_mm(a, w.t()).view(torch.int32))
+    expected = gm.ref.add(gm.exact_mm(a, w.t()), bias)
+    assert torch.equal(linear.view(torch.int32), expected.view(torch.int32))
+    with gm.StrictGenericMode():
+        contracted = torch.einsum("ij,kj->ik", a, w)  # decomposes to bmm before reaching the mode
+    assert torch.equal(contracted.view(torch.int32), gm.exact_mm(a, w.t()).view(torch.int32))
+
+
+@pytest.mark.parametrize("call", [
+    lambda x: torch.tanh(x),
+    lambda x: torch.sigmoid(x),
+    lambda x: torch.log_softmax(x, -1),
+    lambda x: torch.nn.functional.dropout(x, 0.1, training=True),
+    lambda x: torch.pow(x, 3),
+    lambda x: torch.div(x, 2.0, rounding_mode="floor"),
+    lambda x: torch.nn.functional.layer_norm(x, (x.shape[-1],)),
+    lambda x: x.half() + x.half(),
+])
+def test_mode_refuses_operations_without_a_recipe(call):
+    with pytest.raises(gm.UnsupportedOp):
+        with gm.StrictGenericMode():
+            call(_rows(3, 8, 17))
+
+
+def test_integer_only_and_data_movement_ops_pass():
+    with gm.StrictGenericMode():
+        index = torch.arange(6).reshape(2, 3)
+        moved = _rows(2, 3, 18).transpose(0, 1).contiguous()
+        chosen = torch.argmax(moved, dim=1)
+    assert index.sum().item() == 15 and chosen.shape == (3,)
+
+
+def test_rope_frequencies_do_not_use_library_pow():
+    frequencies = gm.deterministic_inv_freq(1_000_000.0, 64)
+    assert frequencies.dtype == torch.float32 and frequencies[0] == 1.0
+    reference = 1.0 / (1_000_000.0 ** (torch.arange(0, 64, 2, dtype=torch.float64) / 64))
+    assert torch.allclose(frequencies.double(), reference, rtol=1e-6, atol=0)
+
+
+@pytest.mark.skipif(os.environ.get("HETEROES_GPU_ACCEPTANCE") != "1" or not torch.cuda.is_available(),
+                    reason="GPU acceptance is opt-in")
+def test_gpu_bits_equal_cpu_bits():
+    a, b = _rows(40, 896, 19), _rows(300, 896, 20).t()
+    scores, values = torch.stack([_rows(9, 64, 21)] * 3), torch.stack([_rows(9, 64, 22).t()] * 3)
+    cpu = [gm.exact_mm(a, b), gm.exact_bmm(scores, values), gm._softmax(_rows(5, 77, 23), -1), gm._mean(a, [-1], True)]
+    gpu = [gm.exact_mm(a.cuda(), b.cuda()), gm.exact_bmm(scores.cuda(), values.cuda()),
+           gm._softmax(_rows(5, 77, 23).cuda(), -1), gm._mean(a.cuda(), [-1], True)]
+    for left, right in zip(cpu, gpu):
+        assert torch.equal(left.view(torch.int32), right.cpu().view(torch.int32))
