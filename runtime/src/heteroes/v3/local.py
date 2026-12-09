@@ -145,7 +145,7 @@ def prepare(config, out_dir, device="cpu", initial_adapter=None):
     run.sampler_function = sampler_function  # this coordinator is the researcher's own, like its scorer
 
     def worker_model():
-        worker, worker_tokenizer = load(model_path, files, device)
+        worker, worker_tokenizer = load(model_path, files, device, recipe["evaluation"]["decoder"])
         return worker, worker_tokenizer, trainable_schema(worker, recipe["weightSpace"], adapter_file)
 
     return {
@@ -176,9 +176,13 @@ def run_local(
     from heteroes.v3.run import make_scorer
     from heteroes.worker_runtime import WorkerRuntime
 
+    from heteroes.catalog import VLLM_DECODER
     from heteroes.v3.audit import freeze_audit_config
+    from heteroes.v3.options import audit_rate_for
 
-    audit_rate = freeze_audit_config(out_dir, config.get("auditRate", 0.05) if audit_rate is None else audit_rate)
+    if config.get("decoder") == VLLM_DECODER and workers != 1:
+        raise ValueError("The vLLM decoder holds one engine per process: a local run has one worker (use serve/worker for more)")
+    audit_rate = freeze_audit_config(out_dir, audit_rate_for(config, audit_rate))
     ready = prepare(config, out_dir, device)
     run, out = ready["run"], ready["out"]
     check_recipe_selftest(run, device)

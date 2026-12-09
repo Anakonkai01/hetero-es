@@ -1,0 +1,234 @@
+"""
+The experimental vLLM decoder keeps the weight layer bit-exact: the Hugging Face names are views of vLLM's own (fused)
+tensors, so perturb, restore, update and the weight hash give the same bits as on the Hugging Face model.
+
+The CPU tests use a stand-in with vLLM's parameter layout (q/k/v and gate/up fused along the rows); the GPU test, opt-in,
+uses vLLM itself.
+"""
+
+import importlib.util
+import os
+
+import numpy as np
+import pytest
+import torch
+from transformers import AutoModelForCausalLM, Qwen2Config
+
+from heteroes.catalog import VLLM_DECODER
+from heteroes.es.perturb import perturb_model_
+from heteroes.es.snapshot import restore_from_snapshot_, take_snapshot
+from heteroes.es.update import apply_coefficients_
+from heteroes.eval import vllm_backend
+from heteroes.eval.candidate import tensors_sha256
+from heteroes.model.schema import build_parameter_schema
+from heteroes.noise.contracts import ENGINE_V2
+
+PACKED = {"qkv_proj": ["q_proj", "k_proj", "v_proj"], "gate_up_proj": ["gate_proj", "up_proj"]}
+
+
+def _config(**changes):
+    values = dict(
+        vocab_size=96,
+        hidden_size=32,
+        intermediate_size=48,
+        num_hidden_layers=2,
+        num_attention_heads=4,
+        num_key_value_heads=2,
+        max_position_embeddings=64,
+        tie_word_embeddings=True,
+    )
+    return Qwen2Config(**(values | changes))
+
+
+@pytest.fixture
+def tiny(tmp_path):
+    torch.manual_seed(0)
+    model = AutoModelForCausalLM.from_config(_config()).to(torch.float16).eval()
+    model.generation_config.repetition_penalty = 1.1
+    model.generation_config.eos_token_id = [5, 7]
+    model.save_pretrained(tmp_path / "model")
+    return tmp_path / "model", model
+
+
+def _set(root, name, tensor):
+    *path, leaf = name.split(".")
+    module = root
+    for part in path:
+        if not hasattr(module, part):
+            module.add_module(part, torch.nn.Module())
+        module = getattr(module, part)
+    module.register_parameter(leaf, torch.nn.Parameter(tensor, requires_grad=False))
+
+
+def fake_vllm(hf, drop=(), extra_row=None, dtype=torch.float16):
+    """A module with vLLM's layout for the same weights: fused q/k/v and gate/up, the tied head not repeated."""
+    params = dict(hf.named_parameters())
+    root = torch.nn.Module()
+    root.packed_modules_mapping = PACKED
+    names = []
+    for name in params:
+        fused = next((f for f, parts in PACKED.items() if any(f".{p}." in name for p in parts)), None)
+        if fused is None:
+            names.append((name, [name]))
+            continue
+        target = next(name.replace(f".{p}.", f".{fused}.") for p in PACKED[fused] if f".{p}." in name)
+        if all(target != n for n, _ in names):
+            names.append((target, [target.replace(f".{fused}.", f".{p}.") for p in PACKED[fused]]))
+    for target, parts in names:
+        if target in drop:
+            continue
+        tensor = torch.cat([params[p].detach().clone() for p in parts]).to(dtype).contiguous()
+        if target == extra_row:
+            tensor = torch.cat([tensor, tensor[:1]])
+        _set(root, target, tensor)
+    return root
+
+
+def attached(path, hf, **fake):
+    vllm_model = fake_vllm(hf, **fake)
+    return vllm_backend.attach(vllm_backend._hf_skeleton(path), vllm_model), vllm_model
+
+
+def weights_hash(model):
+    return tensors_sha256(take_snapshot(model, build_parameter_schema(model)).tensors)
+
+
+def test_the_decoder_is_a_recipe_v3_value_only():
+    from heteroes.catalog import DECODE_ENGINES, V3_DECODE_ENGINES
+
+    assert VLLM_DECODER == "vllm_greedy_experimental"
+    assert VLLM_DECODER in V3_DECODE_ENGINES and VLLM_DECODER not in DECODE_ENGINES
+
+
+def test_views_carry_the_hugging_face_schema_and_bits(tiny):
+    path, hf = tiny
+    model, vllm_model = attached(path, hf)
+    assert build_parameter_schema(model).hash == build_parameter_schema(hf).hash
+    assert weights_hash(model) == weights_hash(hf)
+    # tied weights stay one object, and every name is a view of the vLLM storage
+    assert model.lm_head.weight is model.model.embed_tokens.weight
+    fused = vllm_model.get_parameter("model.layers.0.self_attn.qkv_proj.weight")
+    k = model.model.layers[0].self_attn.k_proj.weight
+    assert k.data_ptr() == fused.data_ptr() + model.model.layers[0].self_attn.q_proj.weight.numel() * 2
+
+
+def test_the_weight_layer_gives_the_same_bits_through_the_views(tiny):
+    path, hf = tiny
+    model, vllm_model = attached(path, hf)
+    schema, reference = build_parameter_schema(model), build_parameter_schema(hf)
+    parent = take_snapshot(model, schema)
+    before = {n: t.clone() for n, t in vllm_model.named_parameters()}
+    perturb_model_(model, schema, 12345, 0.05, engine=ENGINE_V2)
+    perturb_model_(hf, reference, 12345, 0.05, engine=ENGINE_V2)
+    assert weights_hash(model) == weights_hash(hf)
+    assert all(not torch.equal(t, before[n]) for n, t in vllm_model.named_parameters() if t.numel() > 8)
+    restore_from_snapshot_(model, schema, parent)
+    assert all(torch.equal(t, before[n]) for n, t in vllm_model.named_parameters())
+    restore_from_snapshot_(hf, reference, take_snapshot(model, schema))
+    seeds, z = [11, 12, 13, 14], [float(np.float32(x)) for x in (-1.5, -0.5, 0.5, 1.5)]
+    apply_coefficients_(model, schema, seeds, z, 0.01, engine=ENGINE_V2)
+    apply_coefficients_(hf, reference, seeds, z, 0.01, engine=ENGINE_V2)
+    assert weights_hash(model) == weights_hash(hf)
+
+
+@pytest.mark.parametrize(
+    "fake, message",
+    [
+        ({"drop": ("model.layers.1.self_attn.o_proj.weight",)}, "without a vLLM tensor"),
+        ({"extra_row": "model.layers.0.mlp.gate_up_proj.weight"}, "is not the rows of"),
+        ({"dtype": torch.float32}, "contiguous FP16"),
+    ],
+)
+def test_a_layout_that_is_not_exactly_the_hugging_face_one_is_refused(tiny, fake, message):
+    path, hf = tiny
+    with pytest.raises(vllm_backend.UnsupportedVllmModel, match=message):
+        attached(path, hf, **fake)
+
+
+def test_an_unknown_vllm_parameter_is_refused(tiny):
+    path, hf = tiny
+    vllm_model = fake_vllm(hf)
+    _set(vllm_model, "model.extra.weight", torch.zeros(2, dtype=torch.float16))
+    with pytest.raises(vllm_backend.UnsupportedVllmModel, match="no Hugging Face counterpart"):
+        vllm_backend.attach(vllm_backend._hf_skeleton(path), vllm_model)
+
+
+def test_greedy_settings_come_from_the_generation_config(tiny):
+    path, hf = tiny
+    model, _ = attached(path, hf)
+    assert vllm_backend.sampling_settings(model, 8) == ([5, 7], pytest.approx(1.1))
+
+
+def test_generate_ids_needs_a_model_loaded_with_vllm(tiny):
+    path, hf = tiny
+    model, _ = attached(path, hf)
+    with pytest.raises(vllm_backend.UnsupportedVllmModel, match="not loaded"):
+        vllm_backend.generate_ids(model, [[1, 2]], 4)
+
+
+def test_rows_are_generated_in_one_vllm_call_and_scored_like_the_others(tiny, monkeypatch):
+    from transformers import PreTrainedTokenizerFast
+    from tokenizers import Tokenizer, models, pre_tokenizers
+
+    from heteroes.study.evaluation import generate_rows
+
+    path, hf = tiny
+    model, _ = attached(path, hf)
+    vocab = {f"t{i}": i for i in range(96)}
+    raw = Tokenizer(models.WordLevel(vocab, unk_token="t0"))
+    raw.pre_tokenizer = pre_tokenizers.Whitespace()
+    tokenizer = PreTrainedTokenizerFast(tokenizer_object=raw, unk_token="t0", pad_token="t1", eos_token="t5")
+    calls = []
+
+    def fake_generate(m, prompt_ids, max_new_tokens):
+        calls.append((len(prompt_ids), max_new_tokens))
+        assert m is model and all(isinstance(ids, list) and 1 not in ids for ids in prompt_ids)  # no padding
+        return [[9, 10, 5], [11, 12, 13, 14]][: len(prompt_ids)]
+
+    monkeypatch.setattr(vllm_backend, "generate_ids", fake_generate)
+    rows = [{"prompt": "t3 t4", "answer": "x"}, {"prompt": "t6", "answer": "y"}]
+    evaluation = {"systemPrompt": None, "promptFormat": "raw", "decoder": VLLM_DECODER, "maxNewTokens": 4}
+    out = generate_rows(model, tokenizer, rows, evaluation, chunk=1, count_tokens=True)
+    assert calls == [(2, 4)]  # chunk 1 asked, one call made
+    assert [r["output"] for r in out] == ["t9 t10", "t11 t12 t13 t14"]
+    assert [r["truncated"] for r in out] == [False, True]
+    assert [r["generatedTokens"] for r in out] == [3, 4]
+    with pytest.raises(ValueError, match="greedy only"):
+        generate_rows(model, tokenizer, rows, evaluation, chunk=1, sample=True)
+
+
+gpu = pytest.mark.skipif(
+    os.environ.get("HETEROES_GPU_ACCEPTANCE") != "1"
+    or not torch.cuda.is_available()
+    or importlib.util.find_spec("vllm") is None,
+    reason="GPU opt-in, needs vLLM",
+)
+
+
+@gpu
+def test_vllm_itself_gives_the_hugging_face_bits_and_answers_change_with_the_views(tmp_path):
+    torch.manual_seed(0)
+    config = _config(
+        hidden_size=256, intermediate_size=512, num_attention_heads=4, num_key_value_heads=2, vocab_size=512
+    )
+    hf = AutoModelForCausalLM.from_config(config).to(torch.float16).eval()
+    hf.save_pretrained(tmp_path / "model")
+    from tokenizers import Tokenizer, models, pre_tokenizers
+    from transformers import PreTrainedTokenizerFast
+
+    raw = Tokenizer(models.WordLevel({f"t{i}": i for i in range(512)}, unk_token="t0"))
+    raw.pre_tokenizer = pre_tokenizers.Whitespace()
+    PreTrainedTokenizerFast(tokenizer_object=raw, unk_token="t0", pad_token="t1", eos_token="t2").save_pretrained(
+        tmp_path / "model"
+    )
+    model, _ = vllm_backend.load(tmp_path / "model", gpu_memory_utilization=0.1, enforce_eager=True)
+    hf = hf.cuda()
+    schema, reference = build_parameter_schema(model), build_parameter_schema(hf)
+    assert schema.hash == reference.hash and weights_hash(model) == weights_hash(hf)
+    perturb_model_(model, schema, 7, 0.01, engine=ENGINE_V2)
+    perturb_model_(hf, reference, 7, 0.01, engine=ENGINE_V2)
+    assert weights_hash(model) == weights_hash(hf)
+    prompts = [[3, 4, 5], [6, 7]]
+    first = vllm_backend.generate_ids(model, prompts, 8)
+    perturb_model_(model, schema, 8, 0.5, engine=ENGINE_V2)
+    assert vllm_backend.generate_ids(model, prompts, 8) != first

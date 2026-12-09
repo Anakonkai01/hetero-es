@@ -70,9 +70,9 @@ def serve(
     from heteroes.v3.run import make_scorer
 
     scheduling = policy_factory(scheduler)  # an unknown name stops here, before any file is written
-    from heteroes.v3.options import validate_audit_rate
+    from heteroes.v3.options import audit_rate_for
 
-    audit_rate = validate_audit_rate(config.get("auditRate", 0.05) if audit_rate is None else audit_rate)
+    audit_rate = audit_rate_for(config, audit_rate)
     secret = _token(token_env)
     if sys.platform == "win32" and (config.get("weightSpace") or {}).get("kind") == "lora" and initial_adapter is None:
         raise ValueError("A Windows coordinator requires --initial-adapter with the pinned LoRA file")
@@ -204,7 +204,7 @@ def worker(
                 stop.wait(0.2)
         run = validate_inputs(inputs, expected_recipe_hash)
         dataset = inputs["dataset"]
-        model, tokenizer = load(model_path, run.recipe["model"]["files"], device)
+        model, tokenizer = load(model_path, run.recipe["model"]["files"], device, run.recipe["evaluation"]["decoder"])
         if (
             generation_config_sha256(model.generation_config.to_dict())
             != run.recipe["evaluation"]["generationConfigSha256"]

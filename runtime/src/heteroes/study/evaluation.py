@@ -51,11 +51,11 @@ def generate_rows(
 
     prompt_format = validate_prompt_format(evaluation.get("promptFormat"), evaluation["systemPrompt"])
     decoder = evaluation.get("decoder", "hf_generate")  # Recipe v2 always, v3 by choice
-    from heteroes.catalog import CPU_GUARD_DECODER, STRICT_DECODERS, V3_DECODE_ENGINES
+    from heteroes.catalog import CPU_GUARD_DECODER, STRICT_DECODERS, V3_DECODE_ENGINES, VLLM_DECODER
 
     if decoder not in V3_DECODE_ENGINES:
         raise ValueError("Unknown decoder")
-    if (decoder == CPU_GUARD_DECODER or decoder in STRICT_DECODERS) and sample:
+    if (decoder in (CPU_GUARD_DECODER, VLLM_DECODER) or decoder in STRICT_DECODERS) and sample:
         raise ValueError(f"The {decoder} decoder is greedy only")
     if decoder == "hf_compact" or decoder in STRICT_DECODERS:
         if sample:
@@ -71,8 +71,10 @@ def generate_rows(
     tokenizer.padding_side = "left"
     output = []
     try:
-        for offset in range(0, len(rows), chunk):
-            group = rows[offset : offset + chunk]
+        # vLLM batches by itself: all the prompts go in one call (the chunk is a Hugging Face batch size)
+        step = max(1, len(rows)) if decoder == VLLM_DECODER else chunk
+        for offset in range(0, len(rows), step):
+            group = rows[offset : offset + step]
             # Recipe v3 may have no system prompt (null): then only the user turn is sent
             system = (
                 []
@@ -91,9 +93,18 @@ def generate_rows(
                     for r in group
                 ]
             )
-            inputs = {k: v.to(device) for k, v in tokenizer(prompts, return_tensors="pt", padding=True).items()}
+            if decoder != VLLM_DECODER:
+                inputs = {k: v.to(device) for k, v in tokenizer(prompts, return_tensors="pt", padding=True).items()}
             devices = [device.index or 0] if device.type == "cuda" else []
-            if decoder == "hf_compact":
+            if decoder == VLLM_DECODER:
+                from heteroes.eval import vllm_backend
+
+                # unpadded prompt ids; the answers come back as lists (the end token included when one was generated)
+                answers = vllm_backend.generate_ids(
+                    model, [tokenizer(p)["input_ids"] for p in prompts], evaluation["maxNewTokens"]
+                )
+                new = [torch.tensor(ids, dtype=torch.long) for ids in answers]
+            elif decoder == "hf_compact":
                 new, _ = compact_decode.compact_generate_ids(
                     model,
                     inputs["input_ids"],

@@ -22,7 +22,11 @@ STRICT_B22_DECODER = "strict_b22_v1"
 # M6 (ADR-014): a frozen int8 base (pinned per-row int8 projections, no FP16 copy) with FP16 LoRA adapters, strict decode.
 STRICT_INT8_LORA_DECODER = "strict_int8_lora_v1"
 STRICT_DECODERS = (STRICT_B22_DECODER, STRICT_INT8_LORA_DECODER)  # same tokens on every supported NVIDIA GPU
-V3_DECODE_ENGINES = (*DECODE_ENGINES, CPU_GUARD_DECODER, *STRICT_DECODERS)
+# EXPERIMENTAL (`heteroes.eval.vllm_backend`): answers from vLLM over the live FP16 weights, Linux/NVIDIA only. The weight layer
+# stays bit-exact; the answers are not (they change with the GPU model and the batch), so its runs are not reproducible and
+# have no audits.
+VLLM_DECODER = "vllm_greedy_experimental"
+V3_DECODE_ENGINES = (*DECODE_ENGINES, CPU_GUARD_DECODER, *STRICT_DECODERS, VLLM_DECODER)
 
 # How the coordinator hands candidates to workers (ADR-009); the first is the default. Not part of any recipe identity:
 # a policy only decides which worker evaluates which candidate.

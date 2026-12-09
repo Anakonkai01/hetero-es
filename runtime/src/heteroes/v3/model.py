@@ -41,14 +41,20 @@ def file_manifest(path) -> dict:
     return files
 
 
-def load(path, files, device="cpu"):
-    """(model, tokenizer) after checking that the directory is exactly the pinned files."""
+def load(path, files, device="cpu", decoder=None):
+    """(model, tokenizer) after checking that the directory is exactly the pinned files. With the experimental vLLM decoder the
+    model is vLLM's, seen through the Hugging Face parameter names (`heteroes.eval.vllm_backend`)."""
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
+    from heteroes.catalog import VLLM_DECODER
     from heteroes.study.models import verify_files
 
     verify_files(path, files)
+    if decoder == VLLM_DECODER:
+        from heteroes.eval import vllm_backend
+
+        return vllm_backend.load(path, device)
     model = AutoModelForCausalLM.from_pretrained(
         path, dtype=torch.float16, local_files_only=True, trust_remote_code=False, use_safetensors=True
     ).to(device)

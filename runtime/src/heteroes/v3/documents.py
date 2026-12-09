@@ -13,7 +13,7 @@ import re
 import numpy as np
 
 from heteroes.canonical import canonical_json_hash
-from heteroes.catalog import CPU_GUARD_DECODER, STRICT_DECODERS, STRICT_INT8_LORA_DECODER, V3_DECODE_ENGINES
+from heteroes.catalog import CPU_GUARD_DECODER, STRICT_DECODERS, STRICT_INT8_LORA_DECODER, V3_DECODE_ENGINES, VLLM_DECODER
 from heteroes.catalog import WORKLOAD_NAMES
 from heteroes.manifest import EVAL_DTYPES, KNOWN_ENGINES, Recipe
 from heteroes.v3.scoring import validate_spec
@@ -128,6 +128,10 @@ def validate_recipe(doc, *, translated=False):
         raise ValueError("The CPU-guard decoder requires FP32 evaluation")
     if evaluation["decoder"] in STRICT_DECODERS and evaluation["evalDtype"] != "float16":
         raise ValueError("The strict decoder reads the live weights: it requires FP16 evaluation")
+    if evaluation["decoder"] == VLLM_DECODER and evaluation["evalDtype"] != "float16":
+        raise ValueError("The vLLM decoder reads the live weights: it requires FP16 evaluation")
+    if evaluation["decoder"] == VLLM_DECODER and doc["weightSpace"]["kind"] == "lora":
+        raise ValueError("The vLLM decoder perturbs the base weights: it has no LoRA weight space")
     space, int8 = doc["weightSpace"], evaluation["decoder"] == STRICT_INT8_LORA_DECODER
     if int8 and space["kind"] != "lora":
         raise ValueError("strict_int8_lora_v1 trains LoRA adapters over the frozen base: it needs a LoRA weight space")
@@ -161,8 +165,8 @@ def validate_recipe(doc, *, translated=False):
     if not isinstance(data, dict) or data.get("kind") not in ("builtin", "dataset"):
         raise ValueError("data is a builtin workload or an imported dataset")
     if data["kind"] == "builtin":
-        if evaluation["decoder"] == CPU_GUARD_DECODER:
-            raise ValueError("The CPU-guard decoder requires a dataset workload")
+        if evaluation["decoder"] in (CPU_GUARD_DECODER, VLLM_DECODER):
+            raise ValueError(f"The {evaluation['decoder']} decoder requires a dataset workload")
         _keys("data", data, {"kind", "name", "hash"})
         if data["name"] not in WORKLOAD_NAMES:
             raise ValueError(f"unknown builtin workload {data['name']!r}")
