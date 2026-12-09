@@ -212,6 +212,7 @@ def test_vllm_itself_gives_the_hugging_face_bits_and_answers_change_with_the_vie
         hidden_size=256, intermediate_size=512, num_attention_heads=4, num_key_value_heads=2, vocab_size=512
     )
     hf = AutoModelForCausalLM.from_config(config).to(torch.float16).eval()
+    hf.generation_config.eos_token_id = 2
     hf.save_pretrained(tmp_path / "model")
     from tokenizers import Tokenizer, models, pre_tokenizers
     from transformers import PreTrainedTokenizerFast
