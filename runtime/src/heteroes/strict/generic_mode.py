@@ -110,7 +110,12 @@ def _limbs8(q):
 
 
 def _int_mm_padded(a, b):
-    """torch._int_mm(a[M,K], b[K,N]) with zero padding to the CUDA shape rules (M > 16, K and N multiples of 8)."""
+    """torch._int_mm(a[M,K], b[K,N]) with zero padding to the CUDA shape rules (M > 16, K and N multiples of 8).
+
+    On CUDA, a is passed row-major and b column-major: the one layout cuBLASLt's int8 kernels take for every shape on
+    Ampere and Ada as on Blackwell. Row-major b failed with CUBLAS_STATUS_NOT_SUPPORTED on the RTX 3060 and RTX 4070 Ti
+    (for example M = 17 or 24) while the RTX 5070 Ti took it (09/12). The integers are the same in every layout.
+    """
     m, k = a.shape
     n = b.shape[1]
     if a.device.type == "cuda":
@@ -119,6 +124,9 @@ def _int_mm_padded(a, b):
             a = torch.nn.functional.pad(a, (0, pk - k, 0, pm - m))
         if (pk, pn) != (k, n):
             b = torch.nn.functional.pad(b, (0, pn - n, 0, pk - k))
+        a = a.contiguous()
+        if b.stride(0) != 1:
+            b = b.t().contiguous().t()
         return torch._int_mm(a, b)[:m, :n]
     return torch._int_mm(a.contiguous(), b.contiguous())
 
@@ -142,7 +150,7 @@ class WeightCache:
             for store, limb in zip(limbs, _limbs8(q)):
                 store.append(limb)
             exponents.append(e)
-        entry = ([torch.cat(store).t().contiguous() for store in limbs], torch.cat(exponents))
+        entry = ([torch.cat(store).t() for store in limbs], torch.cat(exponents))  # [K, N] column-major views
         if storage in self.storages:
             self.cache = {k: v for k, v in self.cache.items() if k[:4] != key[:4]}
             self.cache[key] = entry
@@ -156,7 +164,7 @@ def exact_mm(a, b, weights=None):
         limbs_b, eb = weights.get(b.t())
     else:
         qb, eb = quantize_last(b.t())
-        limbs_b = [limb.t().contiguous() for limb in _limbs8(qb)]
+        limbs_b = [limb.t() for limb in _limbs8(qb)]  # [K, N] column-major views
     limbs_a = _limbs8(qa)
     total = None
     for i, la in enumerate(limbs_a):
