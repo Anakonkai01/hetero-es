@@ -21,12 +21,13 @@ import hashlib
 from pathlib import Path
 
 import torch
-from torch.utils._python_dispatch import TorchDispatchMode
+from torch.utils._python_dispatch import TorchDispatchMode, _disable_current_modes
 
 from heteroes.strict import reference_ops as ref
 
 aten = torch.ops.aten
-GENERIC_VERSION = "strict_generic_spike_v0"
+GENERIC_VERSION = "strict_generic_spike_v1"
+ATTENTION = "strict_generic"
 BITS = 22  # magnitude bits of the row quantization
 
 
@@ -35,32 +36,42 @@ class UnsupportedOp(RuntimeError):
 
 
 # ----------------------------------------------------------------------------------------------- exact integer core
-def quantize_last(value):
-    """Signed integers |q| <= 2**BITS along the last dim and the floor-log2 row maximum, integer RNE only.
-
-    value ~= q * 2**(exponent - (BITS - 1)). Subnormals map to zero. Works on any device (integer ops only).
-    """
+def _fields(value):
+    """Sign, zero/subnormal mask, unbiased exponent and 24-bit significand of finite float32 values (integer ops only)."""
     if value.dtype != torch.float32:
         raise UnsupportedOp(f"quantize expects float32, got {value.dtype}")
-    value = value.contiguous()
-    bits = value.view(torch.int32).to(torch.int64)
+    bits = value.contiguous().view(torch.int32).to(torch.int64)
     absolute = bits & 0x7FFFFFFF
     if bool((absolute >= 0x7F800000).any()):
         raise UnsupportedOp("nonfinite value entered an exact reduction")
-    absolute = torch.where((absolute & 0x7F800000) == 0, torch.zeros_like(absolute), absolute)
-    maximum = absolute.amax(dim=-1)
-    exponent = torch.where(maximum == 0, torch.zeros_like(maximum), (maximum >> 23) - 127)
-    shift = exponent[..., None] - ((absolute >> 23) - 127) + 24 - BITS
+    zero = (absolute & 0x7F800000) == 0  # zero or subnormal: maps to zero
+    return bits < 0, zero, (absolute >> 23) - 127, (absolute & 0x7FFFFF) | 0x800000
+
+
+_NO_EXPONENT = -(1 << 40)
+
+
+def _quantize_fields(negative, zero, exponent, mantissa):
+    """Row contract on (sign, exponent, significand) fields; exponents may lie outside the float32 range."""
+    row = torch.where(zero, torch.full_like(exponent, _NO_EXPONENT), exponent).amax(dim=-1)
+    row = torch.where(row == _NO_EXPONENT, torch.zeros_like(row), row)
+    shift = row[..., None] - exponent + 24 - BITS
     safe = shift.clamp(min=1, max=40)
-    mantissa = (absolute & 0x7FFFFF) | 0x800000
     whole = mantissa >> safe
     remainder = mantissa & ((torch.ones_like(safe) << safe) - 1)
     halfway = torch.ones_like(safe) << (safe - 1)
     increment = (remainder > halfway) | ((remainder == halfway) & ((whole & 1) != 0))
     quantized = whole + increment.to(torch.int64)
-    quantized = torch.where((absolute == 0) | (shift > 40), torch.zeros_like(quantized), quantized)
-    quantized = torch.where(bits < 0, -quantized, quantized)
-    return quantized, exponent
+    quantized = torch.where(zero | (shift > 40), torch.zeros_like(quantized), quantized)
+    return torch.where(negative, -quantized, quantized), row
+
+
+def quantize_last(value):
+    """Signed integers |q| <= 2**BITS along the last dim and the floor-log2 row maximum, integer RNE only.
+
+    value ~= q * 2**(exponent - (BITS - 1)). Subnormals map to zero. Works on any device (integer ops only).
+    """
+    return _quantize_fields(*_fields(value))
 
 
 def _pow2_f64(exponent):
@@ -161,21 +172,43 @@ def _limbs11_f64(q):
     return high.to(torch.float64), low.to(torch.float64)
 
 
-def exact_bmm(a, b):
-    """Exact a[B,M,K] @ b[B,K,N]. 11-bit limbs in FP64: every partial sum is an integer < 2**53, exact in any order."""
-    if a.shape[-1] == 1:  # outer product: one IEEE product per element (HF RoPE frequencies)
-        return ref.mul(a, b)
-    if a.shape[-1] > 2**15:
+def _int_bmm_exact(qa, qb):
+    """Exact integer qa[B,M,K] @ qb[B,K,N] for |q| <= 2**BITS: 11-bit limbs in FP64, every partial sum below 2**53."""
+    if qa.shape[-1] > 2**15:
         raise UnsupportedOp("bmm reduction longer than 32768")
-    qa, ea = quantize_last(a)
-    qb, eb = quantize_last(b.transpose(-1, -2))
     ah, al = _limbs11_f64(qa)
-    bh, bl = _limbs11_f64(qb.transpose(-1, -2))
+    bh, bl = _limbs11_f64(qb)
     hh = torch.bmm(ah, bh).to(torch.int64)
     mid = torch.bmm(ah, bl).to(torch.int64) + torch.bmm(al, bh).to(torch.int64)
     ll = torch.bmm(al, bl).to(torch.int64)
-    total = (hh << 22) + (mid << 11) + ll
+    return (hh << 22) + (mid << 11) + ll
+
+
+def exact_bmm(a, b):
+    """Exact a[B,M,K] @ b[B,K,N], scales per row of a and per COLUMN of b (q @ k^T: one scale per query, per key).
+
+    Invariant to the other rows of a and columns of b; NOT to entries added along K (use exact_bmm_k for that).
+    """
+    if a.shape[-1] == 1:  # outer product: one IEEE product per element (HF RoPE frequencies)
+        return ref.mul(a, b)
+    qa, ea = quantize_last(a)
+    qb, eb = quantize_last(b.transpose(-1, -2))
+    total = _int_bmm_exact(qa, qb.transpose(-1, -2))
     return encode(total, ea[..., :, None] + eb[..., None, :] - 2 * (BITS - 1))
+
+
+def exact_bmm_k(a, b):
+    """Exact a[B,M,K] @ b[B,K,N] with one scale per ROW k of b (probabilities @ values: one scale per key).
+
+    The power-of-two scale of b's row k is folded exactly into column k of a (integer exponent arithmetic), then each
+    row of the folded a gets one scale. Result (m, n) depends only on a[m, :] and the rows of b; a key with weight
+    exactly zero (masked, padded or not yet generated) changes nothing, so prefill, step decoding and padded batches
+    give the same bits.
+    """
+    qb, eb = quantize_last(b)
+    negative, zero, exponent, mantissa = _fields(a)
+    qa, ea = _quantize_fields(negative, zero, exponent + eb[..., None, :], mantissa)
+    return encode(_int_bmm_exact(qa, qb), ea[..., :, None] - 2 * (BITS - 1))
 
 
 # ------------------------------------------------------------------------------------------ deterministic op recipes
@@ -380,6 +413,57 @@ class StrictGenericMode(TorchDispatchMode):
         raise UnsupportedOp(f"unknown floating-point op {name} (refused, fail closed)")
 
 
+# ------------------------------------------------------------------------------------------------------ attention
+_ATTENTION_KWARGS_IGNORED = {"position_ids", "cache_position", "is_causal", "sliding_window", "output_attentions",
+                             "cu_seq_lens_q", "cu_seq_lens_k", "max_length_q", "max_length_k", "use_cache"}
+
+
+def strict_generic_attention(module, query, key, value, attention_mask, scaling, dropout=0.0, **kwargs):
+    """Attention for HF models (attn_implementation="strict_generic"), exact and invariant to the set of keys.
+
+    Scores use one scale per query and per key (exact_bmm); probabilities @ values use one scale per key
+    (exact_bmm_k), so masked, padded and future keys change no bit. Sliding windows arrive through the eager mask.
+    """
+    for name in ("softcap", "s_aux", "sinks"):
+        if kwargs.get(name) is not None:
+            raise UnsupportedOp(f"attention with {name} has no recipe yet")
+    unknown = {k for k, v in kwargs.items() if v is not None and k not in _ATTENTION_KWARGS_IGNORED}
+    if unknown:
+        raise UnsupportedOp(f"attention arguments without a recipe: {sorted(unknown)}")
+    if dropout and module.training:
+        raise UnsupportedOp("attention dropout during training")
+    with _disable_current_modes():
+        for tensor in (query, key, value):
+            if tensor.dtype != torch.float32:
+                raise UnsupportedOp(f"attention on {tensor.dtype}: float32 only")
+        batch, heads, queries, width = query.shape
+        groups = heads // key.shape[1]
+        key = key.repeat_interleave(groups, dim=1)  # head h reads key/value head h // groups, as repeat_kv
+        value = value.repeat_interleave(groups, dim=1)
+        keys = key.shape[2]
+        scores = exact_bmm(query.reshape(batch * heads, queries, width),
+                           key.reshape(batch * heads, keys, width).transpose(1, 2))
+        scores = ref.mul(scores, torch.tensor(scaling, dtype=torch.float32, device=scores.device))
+        scores = scores.reshape(batch, heads, queries, keys)
+        if attention_mask is not None:
+            if attention_mask.dtype == torch.bool:
+                scores = torch.where(attention_mask, scores, torch.full_like(scores, torch.finfo(torch.float32).min))
+            else:
+                scores = ref.add(scores, attention_mask[..., :keys].to(torch.float32))
+        probabilities = _softmax(scores, -1)
+        out = exact_bmm_k(probabilities.reshape(batch * heads, queries, keys), value.reshape(batch * heads, keys, width))
+        return out.reshape(batch, heads, queries, width).transpose(1, 2).contiguous(), None
+
+
+def register_attention():
+    """Make attn_implementation="strict_generic" available to transformers (eager additive masks)."""
+    from transformers import AttentionInterface
+    from transformers.masking_utils import AttentionMaskInterface, eager_mask
+
+    AttentionInterface.register(ATTENTION, strict_generic_attention)
+    AttentionMaskInterface.register(ATTENTION, eager_mask)
+
+
 # --------------------------------------------------------------------------------------- model preparation helpers
 def deterministic_inv_freq(base, dim):
     """RoPE inverse frequencies from decimal arithmetic (no CPU pow, whose last bit depends on the math library)."""
@@ -392,7 +476,7 @@ def deterministic_inv_freq(base, dim):
 
 
 def prepare(model):
-    """Recompute RoPE frequencies deterministically and check the model is plain float32 eager."""
+    """Recompute RoPE frequencies deterministically, check float32 weights, switch to strict_generic attention."""
     for module in model.modules():
         if hasattr(module, "inv_freq") and isinstance(module.inv_freq, torch.Tensor):
             config = model.config
@@ -407,6 +491,10 @@ def prepare(model):
     for p in model.parameters():
         if p.dtype != torch.float32:
             raise UnsupportedOp("load the model in float32 (weights widen exactly from FP16/BF16)")
+    register_attention()
+    model.set_attn_implementation(ATTENTION)
+    if model.config._attn_implementation != ATTENTION:
+        raise UnsupportedOp(f"model kept attention {model.config._attn_implementation!r}")
     return model
 
 

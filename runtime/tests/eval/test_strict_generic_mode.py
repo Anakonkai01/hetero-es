@@ -130,3 +130,117 @@ def test_gpu_bits_equal_cpu_bits():
            gm._softmax(_rows(5, 77, 23).cuda(), -1), gm._mean(a.cuda(), [-1], True)]
     for left, right in zip(cpu, gpu):
         assert torch.equal(left.view(torch.int32), right.cpu().view(torch.int32))
+
+
+def _python_bmm_k(a, b):
+    """Reference for exact_bmm_k: Python big integers, one scale per row k of b folded into a."""
+    qb, eb = gm.quantize_last(b)
+    negative, zero, exponent, mantissa = gm._fields(a)
+    qa, ea = gm._quantize_fields(negative, zero, exponent + eb[None, :], mantissa)
+    exact = torch.tensor([[sum(x * y for x, y in zip(row, col)) for col in qb.t().tolist()] for row in qa.tolist()])
+    return gm.encode(exact, ea[:, None] - 2 * (gm.BITS - 1))
+
+
+def _attention_like(keys, seed):
+    generator = torch.Generator().manual_seed(seed)
+    probabilities = torch.softmax(torch.randn(4, keys, generator=generator) * 3, dim=-1)
+    values = torch.randn(keys, 16, generator=generator) * torch.logspace(-3, 2, keys)[:, None]
+    return probabilities, values
+
+
+def test_exact_bmm_k_equals_big_integer_reference():
+    probabilities, values = _attention_like(37, 24)
+    got = gm.exact_bmm_k(probabilities[None], values[None])[0]
+    assert torch.equal(got.view(torch.int32), _python_bmm_k(probabilities, values).view(torch.int32))
+
+
+def test_keys_with_zero_weight_change_no_bit_only_with_per_key_scales():
+    probabilities, values = _attention_like(20, 25)
+    extra = torch.randn(9, 16, generator=torch.Generator().manual_seed(26)) * 1e4  # padded or future keys
+    longer_p = torch.cat([probabilities, torch.zeros(4, 9)], dim=-1)
+    longer_v = torch.cat([values, extra])
+    short = gm.exact_bmm_k(probabilities[None], values[None])
+    longer = gm.exact_bmm_k(longer_p[None], longer_v[None])
+    assert torch.equal(short.view(torch.int32), longer.view(torch.int32))
+    # Premise: the column-scale contract (right for q @ k^T) does see the extra keys, so the test can fail.
+    column_short = gm.exact_bmm(probabilities[None], values[None])
+    column_longer = gm.exact_bmm(longer_p[None], longer_v[None])
+    assert not torch.equal(column_short.view(torch.int32), column_longer.view(torch.int32))
+
+
+def _tiny_model(family):
+    import transformers
+
+    common = dict(vocab_size=96, hidden_size=64, intermediate_size=96, num_hidden_layers=2, num_attention_heads=4,
+                  num_key_value_heads=2, max_position_embeddings=64, rms_norm_eps=1e-6)
+    config = {
+        "qwen2": lambda: transformers.Qwen2Config(**common),
+        "qwen3": lambda: transformers.Qwen3Config(head_dim=16, **common),
+        "llama": lambda: transformers.LlamaConfig(head_dim=16, **common),
+    }[family]()
+    torch.manual_seed(27)
+    model = transformers.AutoModelForCausalLM.from_config(config, dtype=torch.float32).eval()
+    with torch.no_grad():
+        for parameter in model.parameters():  # random checkpoints have zero biases and unit norms: make them matter
+            parameter.add_(torch.randn_like(parameter) * 0.05)
+    return gm.prepare(model)
+
+
+def _step_decode(model, prompt, steps):
+    from transformers import DynamicCache
+
+    cache, current, tokens, logits = DynamicCache(config=model.config), prompt, [], []
+    for _ in range(steps):
+        with gm.StrictGenericMode(model):
+            last = model(input_ids=current, past_key_values=cache, use_cache=True).logits[:, -1, :]
+        logits.append(last[0].clone())
+        tokens.append(int(last.argmax()))
+        current = torch.tensor([[tokens[-1]]])
+    return tokens, logits
+
+
+@pytest.mark.parametrize("family", ["qwen2", "qwen3", "llama"])
+def test_model_prefill_step_decode_and_padded_batch_give_the_same_bits(family):
+    model = _tiny_model(family)
+    assert model.config._attn_implementation == gm.ATTENTION
+    prompt, other = torch.tensor([[5, 17, 33, 2, 61, 8, 40]]), torch.tensor([[70, 3, 12]])
+    with torch.inference_mode():
+        tokens, logits = _step_decode(model, prompt, 5)
+        sequence = torch.cat([prompt, torch.tensor([tokens[:-1]])], dim=1)
+        with gm.StrictGenericMode(model):
+            prefill = model(input_ids=sequence, use_cache=False).logits[0]
+        for step, expected in enumerate(logits):
+            assert torch.equal(prefill[prompt.shape[1] - 1 + step].view(torch.int32), expected.view(torch.int32))
+        width = prompt.shape[1]
+        batch = torch.cat([torch.cat([torch.zeros(1, width - other.shape[1], dtype=torch.long), other], 1), prompt])
+        mask = torch.cat([torch.cat([torch.zeros(1, width - other.shape[1], dtype=torch.long),
+                                     torch.ones_like(other)], 1), torch.ones_like(prompt)])
+        with gm.StrictGenericMode(model):
+            padded = model(input_ids=batch, attention_mask=mask, position_ids=(mask.cumsum(-1) - 1).clamp(min=0),
+                           use_cache=False).logits[:, -1, :]
+            alone = model(input_ids=other, use_cache=False).logits[0, -1, :]
+        assert torch.equal(padded[0].view(torch.int32), alone.view(torch.int32))
+        assert torch.equal(padded[1].view(torch.int32), logits[0].view(torch.int32))
+
+
+def test_attention_refuses_unknown_arguments():
+    query = torch.randn(1, 2, 3, 8)
+    module = torch.nn.Module()
+    with pytest.raises(gm.UnsupportedOp):
+        gm.strict_generic_attention(module, query, query, query, None, 0.5, softcap=30.0)
+    with pytest.raises(gm.UnsupportedOp):
+        gm.strict_generic_attention(module, query, query, query, None, 0.5, some_new_feature=1)
+
+
+@pytest.mark.parametrize("family", ["qwen2", "qwen3", "llama"])
+def test_strict_logits_stay_close_to_plain_float32_eager(family):
+    """Invariance alone would accept a consistently wrong model: compare values with the model's own eager code."""
+    model = _tiny_model(family)
+    prompt = torch.tensor([[5, 17, 33, 2, 61, 8, 40, 11, 90]])
+    with torch.inference_mode():
+        with gm.StrictGenericMode(model):
+            strict = model(input_ids=prompt, use_cache=False).logits
+        model.set_attn_implementation("eager")
+        plain = model(input_ids=prompt, use_cache=False).logits
+    error = float((strict - plain).abs().max() / plain.abs().max())
+    assert 0 < error < 1e-4, error
