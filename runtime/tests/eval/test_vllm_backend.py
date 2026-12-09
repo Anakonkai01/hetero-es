@@ -222,7 +222,7 @@ def test_vllm_itself_gives_the_hugging_face_bits_and_answers_change_with_the_vie
     PreTrainedTokenizerFast(tokenizer_object=raw, unk_token="t0", pad_token="t1", eos_token="t2").save_pretrained(
         tmp_path / "model"
     )
-    model, _ = vllm_backend.load(tmp_path / "model", gpu_memory_utilization=0.1, enforce_eager=True)
+    model, _ = vllm_backend.load(tmp_path / "model", gpu_memory_utilization=0.1)  # compiled + CUDA graphs, as runs use it
     hf = hf.cuda()
     schema, reference = build_parameter_schema(model), build_parameter_schema(hf)
     assert schema.hash == reference.hash and weights_hash(model) == weights_hash(hf)

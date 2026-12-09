@@ -110,6 +110,9 @@ def load(path, device="cuda", *, gpu_memory_utilization=None, enforce_eager=Fals
     if device != "cuda" and not str(device).startswith("cuda"):
         raise UnsupportedVllmModel("the vLLM decoder needs an NVIDIA GPU")
     os.environ["VLLM_ENABLE_V1_MULTIPROCESSING"] = "0"  # the engine in this process, so its tensors can be viewed
+    # greedy only: the fused top-k/top-p sampler is never used by a request, but vLLM warms it up at start and
+    # FlashInfer then compiles it with nvcc, which a machine with only the driver does not have
+    os.environ["VLLM_USE_FLASHINFER_SAMPLER"] = "0"
     from transformers import AutoTokenizer
     from vllm import LLM
 
