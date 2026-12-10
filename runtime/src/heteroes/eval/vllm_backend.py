@@ -130,7 +130,9 @@ def attach(skeleton, vllm_model, llm=None):
     for name, wide in mirrors.items():  # the FP16 value is the model; vLLM gets it widened, from now on
         source = wide.to(torch.float16).contiguous()
         if hf_params[name].shape != wide.shape:
-            raise UnsupportedVllmModel(f"vLLM parameter {name} {tuple(wide.shape)} is not {tuple(hf_params[name].shape)}")
+            raise UnsupportedVllmModel(
+                f"vLLM parameter {name} {tuple(wide.shape)} is not {tuple(hf_params[name].shape)}"
+            )
         module_name, _, leaf = name.rpartition(".")
         replaced[name] = skeleton.get_submodule(module_name)._parameters[leaf] = torch.nn.Parameter(
             source, requires_grad=False
@@ -159,8 +161,9 @@ def _multimodal(path):
     return any(config.get(key) is not None for key in ("vision_config", "audio_config"))
 
 
-def load(path, device="cuda", *, gpu_memory_utilization=None, enforce_eager=False, max_model_len=None,
-         max_num_seqs=None):
+def load(
+    path, device="cuda", *, gpu_memory_utilization=None, enforce_eager=False, max_model_len=None, max_num_seqs=None
+):
     """(model, tokenizer): vLLM in this process holding `path` in FP16, seen through the Hugging Face names.
 
     max_model_len (or HETEROES_VLLM_MAX_MODEL_LEN) caps the context vLLM reserves KV cache for. Unset, vLLM takes the

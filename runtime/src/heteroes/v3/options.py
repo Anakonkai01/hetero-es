@@ -42,7 +42,9 @@ def audit_rate_for(config, explicit=None):
     given = explicit if explicit is not None else config.get("auditRate")
     if config.get("decoder") == VLLM_DECODER:
         if present and (type(given) not in (int, float) or given != 0):
-            raise ValueError("The experimental vLLM decoder is not exact across GPUs: its runs cannot be audited (audit rate 0)")
+            raise ValueError(
+                "The experimental vLLM decoder is not exact across GPUs: its runs cannot be audited (audit rate 0)"
+            )
         return 0.0
     return validate_audit_rate(given if present else 0.05)
 

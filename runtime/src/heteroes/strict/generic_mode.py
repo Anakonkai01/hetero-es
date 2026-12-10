@@ -282,8 +282,18 @@ def _softmax(value, dim):
 _TANH_SERIES = (-1 / 3, 2 / 15, -17 / 315, 62 / 2835, -1382 / 155925, 21844 / 6081075, -929569 / 638512875)
 _ERF_SERIES = (1.0, -1 / 3, 1 / 10, -1 / 42, 1 / 216, -1 / 1320, 1 / 9360, -1 / 75600, 1 / 685440)
 # Numerical Recipes erfcc (Chebyshev fit, fractional error < 1.2e-7 for z >= 0), highest degree first.
-_ERFC_FIT = (0.17087277, -0.82215223, 1.48851587, -1.13520398, 0.27886807, -0.18628806, 0.09678418, 0.37409196,
-             1.00002368, -1.26551223)
+_ERFC_FIT = (
+    0.17087277,
+    -0.82215223,
+    1.48851587,
+    -1.13520398,
+    0.27886807,
+    -0.18628806,
+    0.09678418,
+    0.37409196,
+    1.00002368,
+    -1.26551223,
+)
 _TWO_OVER_SQRT_PI = 1.1283791670955126
 _SQRT_HALF = 0.7071067811865476
 _SQRT_TWO_OVER_PI = 0.7978845608028654
@@ -426,21 +436,150 @@ def _float_tensors(args, kwargs):
 
 # Ops that only move, select, compare or create data, or are IEEE correctly rounded on every IEEE-754 device.
 EXACT_PASS = {
-    "view", "_unsafe_view", "reshape", "expand", "transpose", "t", "permute", "unsqueeze", "squeeze", "slice", "select",
-    "index", "index_select", "gather", "cat", "stack", "clone", "contiguous", "copy_", "_to_copy", "to", "detach",
-    "alias", "lift_fresh", "embedding", "where", "masked_fill", "masked_fill_", "eq", "ne", "lt", "le", "gt", "ge",
-    "logical_and", "logical_or", "logical_not", "bitwise_and", "bitwise_or", "bitwise_not", "neg", "abs", "add", "sub",
-    "mul", "rsub", "sqrt", "maximum", "minimum", "clamp", "clamp_min", "clamp_max", "amax", "amin", "max", "min",
-    "argmax", "argmin", "full", "full_like", "zeros", "zeros_like", "ones", "ones_like", "empty", "empty_like",
-    "empty_strided", "new_empty", "new_zeros", "new_ones", "new_full", "fill_", "zero_", "arange", "isfinite", "isinf",
-    "isnan", "any", "all", "triu", "tril", "_local_scalar_dense", "split", "split_with_sizes", "chunk", "narrow",
-    "flip", "roll", "repeat", "repeat_interleave", "index_put_", "index_copy_", "scatter", "slice_scatter",
-    "select_scatter", "_reshape_alias", "as_strided", "unbind", "is_nonzero", "set_", "resize_", "sort", "topk",
-    "unfold", "diagonal", "masked_select", "nonzero", "bitwise_xor", "floor", "ceil", "trunc", "round", "sign",
-    "_assert_tensor_metadata", "sym_size", "sym_stride", "dim", "item", "unsqueeze_", "squeeze_", "transpose_",
-    "add_", "sub_", "mul_", "copy", "expand_as", "view_as", "_has_compatible_shallow_copy_type", "equal",
-    "scalar_tensor", "_assert_async", "masked_scatter", "cumsum", "_to_dense", "pad", "constant_pad_nd", "detach_",
-    "lift_fresh_copy", "_index_put_impl_", "index_put", "masked_fill_", "fill", "zero", "relu",
+    "view",
+    "_unsafe_view",
+    "reshape",
+    "expand",
+    "transpose",
+    "t",
+    "permute",
+    "unsqueeze",
+    "squeeze",
+    "slice",
+    "select",
+    "index",
+    "index_select",
+    "gather",
+    "cat",
+    "stack",
+    "clone",
+    "contiguous",
+    "copy_",
+    "_to_copy",
+    "to",
+    "detach",
+    "alias",
+    "lift_fresh",
+    "embedding",
+    "where",
+    "masked_fill",
+    "masked_fill_",
+    "eq",
+    "ne",
+    "lt",
+    "le",
+    "gt",
+    "ge",
+    "logical_and",
+    "logical_or",
+    "logical_not",
+    "bitwise_and",
+    "bitwise_or",
+    "bitwise_not",
+    "neg",
+    "abs",
+    "add",
+    "sub",
+    "mul",
+    "rsub",
+    "sqrt",
+    "maximum",
+    "minimum",
+    "clamp",
+    "clamp_min",
+    "clamp_max",
+    "amax",
+    "amin",
+    "max",
+    "min",
+    "argmax",
+    "argmin",
+    "full",
+    "full_like",
+    "zeros",
+    "zeros_like",
+    "ones",
+    "ones_like",
+    "empty",
+    "empty_like",
+    "empty_strided",
+    "new_empty",
+    "new_zeros",
+    "new_ones",
+    "new_full",
+    "fill_",
+    "zero_",
+    "arange",
+    "isfinite",
+    "isinf",
+    "isnan",
+    "any",
+    "all",
+    "triu",
+    "tril",
+    "_local_scalar_dense",
+    "split",
+    "split_with_sizes",
+    "chunk",
+    "narrow",
+    "flip",
+    "roll",
+    "repeat",
+    "repeat_interleave",
+    "index_put_",
+    "index_copy_",
+    "scatter",
+    "slice_scatter",
+    "select_scatter",
+    "_reshape_alias",
+    "as_strided",
+    "unbind",
+    "is_nonzero",
+    "set_",
+    "resize_",
+    "sort",
+    "topk",
+    "unfold",
+    "diagonal",
+    "masked_select",
+    "nonzero",
+    "bitwise_xor",
+    "floor",
+    "ceil",
+    "trunc",
+    "round",
+    "sign",
+    "_assert_tensor_metadata",
+    "sym_size",
+    "sym_stride",
+    "dim",
+    "item",
+    "unsqueeze_",
+    "squeeze_",
+    "transpose_",
+    "add_",
+    "sub_",
+    "mul_",
+    "copy",
+    "expand_as",
+    "view_as",
+    "_has_compatible_shallow_copy_type",
+    "equal",
+    "scalar_tensor",
+    "_assert_async",
+    "masked_scatter",
+    "cumsum",
+    "_to_dense",
+    "pad",
+    "constant_pad_nd",
+    "detach_",
+    "lift_fresh_copy",
+    "_index_put_impl_",
+    "index_put",
+    "masked_fill_",
+    "fill",
+    "zero",
+    "relu",
 }
 
 
@@ -489,9 +628,18 @@ class StrictGenericMode(TorchDispatchMode):
             # A decomposition here would run with this mode inactive, i.e. on vendor kernels: refuse instead.
             raise UnsupportedOp(f"composite op {name} has no recipe")
         for tensor in floats:
-            if tensor.dtype not in (torch.float32, torch.float64) and name not in ("_to_copy", "copy_", "to", "clone",
-                                                                                     "view", "_unsafe_view", "embedding",
-                                                                                     "detach", "alias", "slice"):
+            if tensor.dtype not in (torch.float32, torch.float64) and name not in (
+                "_to_copy",
+                "copy_",
+                "to",
+                "clone",
+                "view",
+                "_unsafe_view",
+                "embedding",
+                "detach",
+                "alias",
+                "slice",
+            ):
                 raise UnsupportedOp(f"{name} on {tensor.dtype}: the spike computes in float32 only")
         if name == "dropout":  # identity unless training with p > 0 (eval-mode GPT-2 has p = 0.1, train = False)
             train = args[2] if len(args) > 2 else kwargs.get("train")
@@ -529,8 +677,13 @@ class StrictGenericMode(TorchDispatchMode):
             names = ("input", "normalized_shape", "weight", "bias", "eps")
             given = dict(zip(names, args[:5]))
             given.update({k: kwargs[k] for k in names if k in kwargs})
-            result = _layer_norm(given["input"], given["normalized_shape"], given.get("weight"), given.get("bias"),
-                                 given.get("eps", 1e-5))
+            result = _layer_norm(
+                given["input"],
+                given["normalized_shape"],
+                given.get("weight"),
+                given.get("bias"),
+                given.get("eps", 1e-5),
+            )
             return result if name == "native_layer_norm" else result[0]
         if name == "gelu":
             return _gelu(args[0], args[1] if len(args) > 1 else kwargs.get("approximate", "none"))
@@ -558,10 +711,27 @@ class StrictGenericMode(TorchDispatchMode):
             raise UnsupportedOp(f"{name} with alpha")
         if name == "cumsum" and floats:
             return _integer_cumsum(func, args, kwargs)
-        if name in ("addbmm", "addmv", "log", "log_softmax", "_log_softmax", "var", "std", "norm",
-                    "_fused_rms_norm", "rms_norm", "scaled_dot_product_attention",
-                    "_scaled_dot_product_efficient_attention", "_scaled_dot_product_flash_attention", "cumsum", "prod",
-                    "logsumexp", "reciprocal", "sort", "topk"):
+        if name in (
+            "addbmm",
+            "addmv",
+            "log",
+            "log_softmax",
+            "_log_softmax",
+            "var",
+            "std",
+            "norm",
+            "_fused_rms_norm",
+            "rms_norm",
+            "scaled_dot_product_attention",
+            "_scaled_dot_product_efficient_attention",
+            "_scaled_dot_product_flash_attention",
+            "cumsum",
+            "prod",
+            "logsumexp",
+            "reciprocal",
+            "sort",
+            "topk",
+        ):
             if name in ("cumsum", "sort", "topk") and all(not t.is_floating_point() for t in floats):
                 return func(*args, **kwargs)
             raise UnsupportedOp(f"no deterministic recipe yet for {name}")
@@ -571,8 +741,18 @@ class StrictGenericMode(TorchDispatchMode):
 
 
 # ------------------------------------------------------------------------------------------------------ attention
-_ATTENTION_KWARGS_IGNORED = {"position_ids", "cache_position", "is_causal", "sliding_window", "output_attentions",
-                             "cu_seq_lens_q", "cu_seq_lens_k", "max_length_q", "max_length_k", "use_cache"}
+_ATTENTION_KWARGS_IGNORED = {
+    "position_ids",
+    "cache_position",
+    "is_causal",
+    "sliding_window",
+    "output_attentions",
+    "cu_seq_lens_q",
+    "cu_seq_lens_k",
+    "max_length_q",
+    "max_length_k",
+    "use_cache",
+}
 
 
 def strict_generic_attention(module, query, key, value, attention_mask, scaling, dropout=0.0, **kwargs):
@@ -598,8 +778,9 @@ def strict_generic_attention(module, query, key, value, attention_mask, scaling,
         key = key.repeat_interleave(groups, dim=1)  # head h reads key/value head h // groups, as repeat_kv
         value = value.repeat_interleave(groups, dim=1)
         keys = key.shape[2]
-        scores = exact_bmm(query.reshape(batch * heads, queries, width),
-                           key.reshape(batch * heads, keys, width).transpose(1, 2))
+        scores = exact_bmm(
+            query.reshape(batch * heads, queries, width), key.reshape(batch * heads, keys, width).transpose(1, 2)
+        )
         scores = ref.mul(scores, torch.tensor(scaling, dtype=torch.float32, device=scores.device))
         scores = scores.reshape(batch, heads, queries, keys)
         if attention_mask is not None:
@@ -608,7 +789,9 @@ def strict_generic_attention(module, query, key, value, attention_mask, scaling,
             else:
                 scores = ref.add(scores, attention_mask[..., :keys].to(torch.float32))
         probabilities = _softmax(scores, -1)
-        out = exact_bmm_k(probabilities.reshape(batch * heads, queries, keys), value.reshape(batch * heads, keys, width))
+        out = exact_bmm_k(
+            probabilities.reshape(batch * heads, queries, keys), value.reshape(batch * heads, keys, width)
+        )
         return out.reshape(batch, heads, queries, width).transpose(1, 2).contiguous(), None
 
 

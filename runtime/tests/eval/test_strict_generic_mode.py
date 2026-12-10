@@ -89,20 +89,23 @@ def test_mode_routes_matmul_and_linear_through_exact_integer_paths():
     assert torch.equal(contracted.view(torch.int32), gm.exact_mm(a, w.t()).view(torch.int32))
 
 
-@pytest.mark.parametrize("call", [
-    lambda x: torch.log(x.abs() + 1),
-    lambda x: torch.log_softmax(x, -1),
-    lambda x: torch.nn.functional.dropout(x, 0.1, training=True),
-    lambda x: torch.pow(x, 2.5),
-    lambda x: torch.pow(x, torch.full_like(x, 3.0)),
-    lambda x: torch.div(x, 2.0, rounding_mode="floor"),
-    lambda x: torch.special.erfinv(x.clamp(-0.5, 0.5)),
-    lambda x: torch.nn.functional.group_norm(x[None], 3),
-    lambda x: torch.atan(x),
-    lambda x: torch.cumsum(x, -1),
-    lambda x: torch.cumsum(torch.full_like(x, 2.0**23), -1),
-    lambda x: x.half() + x.half(),
-])
+@pytest.mark.parametrize(
+    "call",
+    [
+        lambda x: torch.log(x.abs() + 1),
+        lambda x: torch.log_softmax(x, -1),
+        lambda x: torch.nn.functional.dropout(x, 0.1, training=True),
+        lambda x: torch.pow(x, 2.5),
+        lambda x: torch.pow(x, torch.full_like(x, 3.0)),
+        lambda x: torch.div(x, 2.0, rounding_mode="floor"),
+        lambda x: torch.special.erfinv(x.clamp(-0.5, 0.5)),
+        lambda x: torch.nn.functional.group_norm(x[None], 3),
+        lambda x: torch.atan(x),
+        lambda x: torch.cumsum(x, -1),
+        lambda x: torch.cumsum(torch.full_like(x, 2.0**23), -1),
+        lambda x: x.half() + x.half(),
+    ],
+)
 def test_mode_refuses_operations_without_a_recipe(call):
     """rms_norm is not listed: it decomposes into pow/mean/add/rsqrt/mul, all of which have recipes."""
     with pytest.raises(gm.UnsupportedOp):
@@ -136,14 +139,19 @@ def test_rope_frequencies_do_not_use_library_pow():
     assert torch.allclose(frequencies.double(), reference, rtol=1e-6, atol=0)
 
 
-@pytest.mark.skipif(os.environ.get("HETEROES_GPU_ACCEPTANCE") != "1" or not torch.cuda.is_available(),
-                    reason="GPU acceptance is opt-in")
+@pytest.mark.skipif(
+    os.environ.get("HETEROES_GPU_ACCEPTANCE") != "1" or not torch.cuda.is_available(), reason="GPU acceptance is opt-in"
+)
 def test_gpu_bits_equal_cpu_bits():
     a, b = _rows(40, 896, 19), _rows(300, 896, 20).t()
     scores, values = torch.stack([_rows(9, 64, 21)] * 3), torch.stack([_rows(9, 64, 22).t()] * 3)
     cpu = [gm.exact_mm(a, b), gm.exact_bmm(scores, values), gm._softmax(_rows(5, 77, 23), -1), gm._mean(a, [-1], True)]
-    gpu = [gm.exact_mm(a.cuda(), b.cuda()), gm.exact_bmm(scores.cuda(), values.cuda()),
-           gm._softmax(_rows(5, 77, 23).cuda(), -1), gm._mean(a.cuda(), [-1], True)]
+    gpu = [
+        gm.exact_mm(a.cuda(), b.cuda()),
+        gm.exact_bmm(scores.cuda(), values.cuda()),
+        gm._softmax(_rows(5, 77, 23).cuda(), -1),
+        gm._mean(a.cuda(), [-1], True),
+    ]
     for left, right in zip(cpu, gpu):
         assert torch.equal(left.view(torch.int32), right.cpu().view(torch.int32))
 
@@ -158,7 +166,10 @@ def _grid():
 
 
 V2_VENDOR = {  # PyTorch's own float32 kernels: the accuracy bar where the function itself is ill-conditioned
-    "tanh": torch.tanh, "sigmoid": torch.sigmoid, "erf": torch.erf, "gelu": torch.nn.functional.gelu,
+    "tanh": torch.tanh,
+    "sigmoid": torch.sigmoid,
+    "erf": torch.erf,
+    "gelu": torch.nn.functional.gelu,
     "gelu_tanh": lambda x: torch.nn.functional.gelu(x, approximate="tanh"),
 }
 V2_CASES = {
@@ -167,8 +178,10 @@ V2_CASES = {
     "erf": (lambda x: gm._erf(x), lambda x: torch.erf(x.double())),
     # float64 references without cancellation: torch's 0.5 x (1 + erf) is exactly 0 in float64 below x = -8.3
     "gelu": (lambda x: gm._gelu(x), lambda x: 0.5 * x.double() * torch.special.erfc(-x.double() / 2**0.5)),
-    "gelu_tanh": (lambda x: gm._gelu(x, "tanh"),
-                  lambda x: x.double() * torch.sigmoid(2 * (2 / torch.pi) ** 0.5 * (x.double() + 0.044715 * x.double() ** 3))),
+    "gelu_tanh": (
+        lambda x: gm._gelu(x, "tanh"),
+        lambda x: x.double() * torch.sigmoid(2 * (2 / torch.pi) ** 0.5 * (x.double() + 0.044715 * x.double() ** 3)),
+    ),
 }
 
 
@@ -222,8 +235,10 @@ V2_MODE_CALLS = {
     "pow3": (lambda x: torch.pow(x, 3.0), lambda x: gm.ref.mul(gm.ref.mul(x, x), x)),
     "pow_half": (lambda x: torch.pow(x.abs(), 0.5), lambda x: torch.sqrt(gm.ref._normal(x.abs()))),
     "relu": (lambda x: torch.relu(x), lambda x: torch.clamp(x, min=0)),
-    "layer_norm": (lambda x: torch.nn.functional.layer_norm(x, (8,), torch.full((8,), 1.5), torch.full((8,), 0.25)),
-                   lambda x: gm._layer_norm(x, (8,), torch.full((8,), 1.5), torch.full((8,), 0.25))[0]),
+    "layer_norm": (
+        lambda x: torch.nn.functional.layer_norm(x, (8,), torch.full((8,), 1.5), torch.full((8,), 0.25)),
+        lambda x: gm._layer_norm(x, (8,), torch.full((8,), 1.5), torch.full((8,), 0.25))[0],
+    ),
 }
 
 
@@ -311,24 +326,54 @@ FAMILIES = ["qwen2", "qwen3", "llama", "gpt2", "gpt_neox", "opt", "phi"]
 def _tiny_model(family):
     import transformers
 
-    common = dict(vocab_size=96, hidden_size=64, intermediate_size=96, num_hidden_layers=2, num_attention_heads=4,
-                  num_key_value_heads=2, max_position_embeddings=64, rms_norm_eps=1e-6)
+    common = dict(
+        vocab_size=96,
+        hidden_size=64,
+        intermediate_size=96,
+        num_hidden_layers=2,
+        num_attention_heads=4,
+        num_key_value_heads=2,
+        max_position_embeddings=64,
+        rms_norm_eps=1e-6,
+    )
     config = {
         "qwen2": lambda: transformers.Qwen2Config(**common),
         "qwen3": lambda: transformers.Qwen3Config(head_dim=16, **common),
         "llama": lambda: transformers.LlamaConfig(head_dim=16, **common),
         # v2 families: LayerNorm + GELU (exact or tanh) or ReLU, learned or partial rotary positions
-        "gpt2": lambda: transformers.GPT2Config(vocab_size=96, n_positions=64, n_embd=64, n_layer=2, n_head=4,
-                                                activation_function="gelu_new"),
-        "gpt_neox": lambda: transformers.GPTNeoXConfig(vocab_size=96, hidden_size=64, intermediate_size=96,
-                                                       num_hidden_layers=2, num_attention_heads=4, rotary_pct=0.25,
-                                                       max_position_embeddings=64, hidden_act="gelu"),
-        "opt": lambda: transformers.OPTConfig(vocab_size=96, hidden_size=64, ffn_dim=96, num_hidden_layers=2,
-                                              num_attention_heads=4, max_position_embeddings=64,
-                                              activation_function="relu", word_embed_proj_dim=64),
-        "phi": lambda: transformers.PhiConfig(vocab_size=96, hidden_size=64, intermediate_size=96, num_hidden_layers=2,
-                                              num_attention_heads=4, partial_rotary_factor=0.5,
-                                              max_position_embeddings=64, hidden_act="gelu_new"),
+        "gpt2": lambda: transformers.GPT2Config(
+            vocab_size=96, n_positions=64, n_embd=64, n_layer=2, n_head=4, activation_function="gelu_new"
+        ),
+        "gpt_neox": lambda: transformers.GPTNeoXConfig(
+            vocab_size=96,
+            hidden_size=64,
+            intermediate_size=96,
+            num_hidden_layers=2,
+            num_attention_heads=4,
+            rotary_pct=0.25,
+            max_position_embeddings=64,
+            hidden_act="gelu",
+        ),
+        "opt": lambda: transformers.OPTConfig(
+            vocab_size=96,
+            hidden_size=64,
+            ffn_dim=96,
+            num_hidden_layers=2,
+            num_attention_heads=4,
+            max_position_embeddings=64,
+            activation_function="relu",
+            word_embed_proj_dim=64,
+        ),
+        "phi": lambda: transformers.PhiConfig(
+            vocab_size=96,
+            hidden_size=64,
+            intermediate_size=96,
+            num_hidden_layers=2,
+            num_attention_heads=4,
+            partial_rotary_factor=0.5,
+            max_position_embeddings=64,
+            hidden_act="gelu_new",
+        ),
     }[family]()
     torch.manual_seed(27)
     model = transformers.AutoModelForCausalLM.from_config(config, dtype=torch.float32).eval()
@@ -365,11 +410,16 @@ def test_model_prefill_step_decode_and_padded_batch_give_the_same_bits(family):
             assert torch.equal(prefill[prompt.shape[1] - 1 + step].view(torch.int32), expected.view(torch.int32))
         width = prompt.shape[1]
         batch = torch.cat([torch.cat([torch.zeros(1, width - other.shape[1], dtype=torch.long), other], 1), prompt])
-        mask = torch.cat([torch.cat([torch.zeros(1, width - other.shape[1], dtype=torch.long),
-                                     torch.ones_like(other)], 1), torch.ones_like(prompt)])
+        mask = torch.cat(
+            [
+                torch.cat([torch.zeros(1, width - other.shape[1], dtype=torch.long), torch.ones_like(other)], 1),
+                torch.ones_like(prompt),
+            ]
+        )
         with gm.StrictGenericMode(model):
-            padded = model(input_ids=batch, attention_mask=mask, position_ids=(mask.cumsum(-1) - 1).clamp(min=0),
-                           use_cache=False).logits[:, -1, :]
+            padded = model(
+                input_ids=batch, attention_mask=mask, position_ids=(mask.cumsum(-1) - 1).clamp(min=0), use_cache=False
+            ).logits[:, -1, :]
             alone = model(input_ids=other, use_cache=False).logits[0, -1, :]
         assert torch.equal(padded[0].view(torch.int32), alone.view(torch.int32))
         assert torch.equal(padded[1].view(torch.int32), logits[0].view(torch.int32))

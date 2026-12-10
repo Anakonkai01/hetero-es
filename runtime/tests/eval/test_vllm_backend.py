@@ -314,12 +314,15 @@ class _Stop(Exception):
 
 
 @pytest.mark.parametrize("name", ["max_model_len", "max_num_seqs"])
-@pytest.mark.parametrize("argument, environment, expected", [
-    (None, None, None),  # unset: vLLM's own default, as before
-    (4096, None, 4096),
-    (None, "2048", 2048),
-    (4096, "2048", 2048),  # the environment wins, as for the GPU memory share
-])
+@pytest.mark.parametrize(
+    "argument, environment, expected",
+    [
+        (None, None, None),  # unset: vLLM's own default, as before
+        (4096, None, 4096),
+        (None, "2048", 2048),
+        (4096, "2048", 2048),  # the environment wins, as for the GPU memory share
+    ],
+)
 def test_capacity_limits_reach_vllm_only_when_asked(monkeypatch, name, argument, environment, expected):
     import sys
     import types
@@ -343,13 +346,16 @@ def test_capacity_limits_reach_vllm_only_when_asked(monkeypatch, name, argument,
     assert other not in seen
 
 
-@pytest.mark.parametrize("config, expected", [
-    ({"model_type": "qwen2"}, False),
-    ({"model_type": "qwen3_5", "vision_config": {"depth": 2}}, True),
-    ({"model_type": "x", "audio_config": {"layers": 1}}, True),
-    ({"model_type": "x", "vision_config": None}, False),
-    (None, False),  # no config.json
-])
+@pytest.mark.parametrize(
+    "config, expected",
+    [
+        ({"model_type": "qwen2"}, False),
+        ({"model_type": "qwen3_5", "vision_config": {"depth": 2}}, True),
+        ({"model_type": "x", "audio_config": {"layers": 1}}, True),
+        ({"model_type": "x", "vision_config": None}, False),
+        (None, False),  # no config.json
+    ],
+)
 def test_only_multimodal_checkpoints_load_language_model_only(monkeypatch, tmp_path, config, expected):
     import json
     import sys
@@ -387,7 +393,9 @@ def test_vllm_itself_gives_the_hugging_face_bits_and_answers_change_with_the_vie
     PreTrainedTokenizerFast(tokenizer_object=raw, unk_token="t0", pad_token="t1", eos_token="t2").save_pretrained(
         tmp_path / "model"
     )
-    model, _ = vllm_backend.load(tmp_path / "model", gpu_memory_utilization=0.1)  # compiled + CUDA graphs, as runs use it
+    model, _ = vllm_backend.load(
+        tmp_path / "model", gpu_memory_utilization=0.1
+    )  # compiled + CUDA graphs, as runs use it
     hf = hf.cuda()
     schema, reference = build_parameter_schema(model), build_parameter_schema(hf)
     assert schema.hash == reference.hash and weights_hash(model) == weights_hash(hf)

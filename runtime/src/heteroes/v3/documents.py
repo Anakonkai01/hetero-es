@@ -13,7 +13,13 @@ import re
 import numpy as np
 
 from heteroes.canonical import canonical_json_hash
-from heteroes.catalog import CPU_GUARD_DECODER, STRICT_DECODERS, STRICT_INT8_LORA_DECODER, V3_DECODE_ENGINES, VLLM_DECODER
+from heteroes.catalog import (
+    CPU_GUARD_DECODER,
+    STRICT_DECODERS,
+    STRICT_INT8_LORA_DECODER,
+    V3_DECODE_ENGINES,
+    VLLM_DECODER,
+)
 from heteroes.catalog import WORKLOAD_NAMES
 from heteroes.manifest import EVAL_DTYPES, KNOWN_ENGINES, Recipe
 from heteroes.v3.scoring import validate_spec

@@ -181,7 +181,9 @@ def run_local(
     from heteroes.v3.options import audit_rate_for
 
     if config.get("decoder") == VLLM_DECODER and workers != 1:
-        raise ValueError("The vLLM decoder holds one engine per process: a local run has one worker (use serve/worker for more)")
+        raise ValueError(
+            "The vLLM decoder holds one engine per process: a local run has one worker (use serve/worker for more)"
+        )
     audit_rate = freeze_audit_config(out_dir, audit_rate_for(config, audit_rate))
     ready = prepare(config, out_dir, device)
     run, out = ready["run"], ready["out"]

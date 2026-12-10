@@ -54,9 +54,14 @@ def decode(model, tokenizer, prompt, steps, device, mode, date_string=None):
             if token == tokenizer.eos_token_id:
                 break
             current = torch.tensor([[token]], device=device)
-    return {"promptTokens": int(ids.shape[1]), "promptSha256": hashlib.sha256(ids.cpu().numpy().tobytes()).hexdigest(),
-            "tokens": tokens, "logitSha256": hashes,
-            "text": tokenizer.decode(tokens), "secondsPerStep": seconds}
+    return {
+        "promptTokens": int(ids.shape[1]),
+        "promptSha256": hashlib.sha256(ids.cpu().numpy().tobytes()).hexdigest(),
+        "tokens": tokens,
+        "logitSha256": hashes,
+        "text": tokenizer.decode(tokens),
+        "secondsPerStep": seconds,
+    }
 
 
 def main():
@@ -67,7 +72,9 @@ def main():
     parser.add_argument("--prompts", type=int, default=len(PROMPTS))
     parser.add_argument("--plain", action="store_true", help="run plain HF float32 eager (no mode) for comparison")
     parser.add_argument("--out", required=True)
-    parser.add_argument("--date-string", default=None, help='date for chat templates that print one, e.g. "09 Dec 2026"')
+    parser.add_argument(
+        "--date-string", default=None, help='date for chat templates that print one, e.g. "09 Dec 2026"'
+    )
     args = parser.parse_args()
     if args.device != "cpu" and os.environ.get("HETEROES_GPU_ACCEPTANCE") != "1":
         raise SystemExit("GPU probe needs HETEROES_GPU_ACCEPTANCE=1")
