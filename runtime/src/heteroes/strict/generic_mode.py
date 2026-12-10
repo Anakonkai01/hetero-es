@@ -7,8 +7,9 @@ Experimental, opt-in, not a managed recipe. Idea ("exact because integer, not be
   hardware, at any batch size or padding. Linear layers use int8 limbs with torch._int_mm (int32 accumulation, no
   overflow); attention bmm uses 11-bit limbs in FP64, where every partial sum is an integer below 2**53 and therefore
   exact in any summation order. The exact integer is turned into FP32 by one specified recipe (FP64 RNE, then FP32 RNE).
-* Transcendentals (exp, sin/cos, rsqrt, silu) use the versioned reference sequences of reference_ops, built only from
-  IEEE add/multiply, never from a vendor math library.
+* Transcendentals (exp, sin/cos, rsqrt, silu; since v2 also tanh, sigmoid, erf and gelu) use versioned sequences built
+  only from IEEE add/multiply (reference_ops and the v2 recipes below), never from a vendor math library. LayerNorm
+  (v2) is two exact-integer means around a reference rsqrt.
 * IEEE-basic elementwise ops (add, sub, mul, true division by a device tensor, sqrt, comparisons, data movement) are
   correctly rounded on every IEEE device and pass through.
 * Any other floating-point op is REFUSED (fail closed): a model that needs it is not supported yet.
@@ -26,7 +27,7 @@ from torch.utils._python_dispatch import TorchDispatchMode, _disable_current_mod
 from heteroes.strict import reference_ops as ref
 
 aten = torch.ops.aten
-GENERIC_VERSION = "strict_generic_spike_v1"
+GENERIC_VERSION = "strict_generic_spike_v2"  # v2 (10/12/2026): + layer_norm, gelu, tanh, sigmoid, erf, pow 3, relu
 ATTENTION = "strict_generic"
 BITS = 22  # magnitude bits of the row quantization
 
@@ -276,6 +277,138 @@ def _softmax(value, dim):
     return result.movedim(-1, dim)
 
 
+# Elementwise recipes added in v2. Each is a fixed sequence of reference IEEE add/multiply/divide (plus the reference
+# exp), with a branch chosen by an exact comparison, so every IEEE device computes the same bits.
+_TANH_SERIES = (-1 / 3, 2 / 15, -17 / 315, 62 / 2835, -1382 / 155925, 21844 / 6081075, -929569 / 638512875)
+_ERF_SERIES = (1.0, -1 / 3, 1 / 10, -1 / 42, 1 / 216, -1 / 1320, 1 / 9360, -1 / 75600, 1 / 685440)
+# Numerical Recipes erfcc (Chebyshev fit, fractional error < 1.2e-7 for z >= 0), highest degree first.
+_ERFC_FIT = (0.17087277, -0.82215223, 1.48851587, -1.13520398, 0.27886807, -0.18628806, 0.09678418, 0.37409196,
+             1.00002368, -1.26551223)
+_TWO_OVER_SQRT_PI = 1.1283791670955126
+_SQRT_HALF = 0.7071067811865476
+_SQRT_TWO_OVER_PI = 0.7978845608028654
+
+
+def _horner(variable, coefficients):
+    """Polynomial in variable, coefficients from the highest degree down, one reference mul and add per step."""
+    result = torch.full_like(variable, coefficients[0])
+    for coefficient in coefficients[1:]:
+        result = ref.add(ref.mul(result, variable), coefficient)
+    return result
+
+
+def _quotient(numerator, denominator):
+    """Correctly rounded float32 a / b: FP64 division then FP32 rounding (53 >= 2 * 24 + 2, so no double-rounding error)."""
+    return ref._normal(_true_divide(numerator, denominator))
+
+
+def _sigmoid(value):
+    """1 / (1 + exp(-x)), written with exp(-|x|) so that no branch overflows or cancels."""
+    value = ref._normal(value)
+    small = ref.exp(-value.abs())
+    denominator = ref.add(1.0, small)
+    return torch.where(value >= 0, _quotient(torch.ones_like(value), denominator), _quotient(small, denominator))
+
+
+def _tanh(value):
+    """Odd Taylor series up to x**15 for |x| < 0.5 (no cancellation), (1 - e) / (1 + e) with e = exp(-2|x|) above."""
+    value = ref._normal(value)
+    magnitude = torch.clamp(value.abs(), max=40.0)  # tanh(40) = 1 in float32; keeps the unused branch finite
+    square = ref.mul(magnitude, magnitude)
+    series = ref.add(magnitude, ref.mul(ref.mul(magnitude, square), _horner(square, _TANH_SERIES[::-1])))
+    e = ref.exp(ref.mul(magnitude, -2.0))
+    closed = _quotient(ref.add(1.0, -e), ref.add(1.0, e))
+    result = torch.where(magnitude < 0.5, series, closed)
+    return torch.where(torch.signbit(value), -result, result)
+
+
+def _erf_erfc(magnitude):
+    """erf and erfc of z >= 0: Taylor series below 0.5, the erfc fit above (each side derives the other as 1 - it)."""
+    z = torch.clamp(magnitude, max=10.0)  # erf(10) = 1 and erfc(10) = 0 in float32
+    square = ref.mul(z, z)
+    series = ref.mul(ref.mul(z, _horner(square, _ERF_SERIES[::-1])), _TWO_OVER_SQRT_PI)
+    t = _quotient(torch.ones_like(z), ref.add(1.0, ref.mul(z, 0.5)))
+    # erfc = t exp(-z**2 + P(t)). Rounding -z**2 + P(t) would cost |z**2| * 2**-24 of relative accuracy (70 ulps at
+    # z = 7), so z**2 is split as in musl's erfcf: high = h * h with h = z rounded down to a 12-bit significand (exact),
+    # and the small rest (z - h)(z + h) joins P(t) in a second exp whose argument stays O(1).
+    head = (z.view(torch.int32) & -4096).view(torch.float32)
+    high = ref.mul(head, head)
+    rest = ref.mul(ref.add(z, -head), ref.add(z, head))
+    fit = ref.mul(ref.mul(t, ref.exp(-high)), ref.exp(ref.add(_horner(t, _ERFC_FIT), -rest)))
+    small = z < 0.5
+    erf = torch.where(small, series, ref.add(1.0, -fit))
+    erfc = torch.where(small, ref.add(1.0, -series), fit)
+    return erf, erfc
+
+
+def _erf(value):
+    value = ref._normal(value)
+    result = _erf_erfc(value.abs())[0]
+    return torch.where(torch.signbit(value), -result, result)
+
+
+def _gelu(value, approximate="none"):
+    """GELU. "none": x Phi(x) through erf, or erfc for x < 0 (no cancellation); "tanh": x sigmoid(2u), the same function
+    as 0.5 x (1 + tanh(u)) with u = sqrt(2/pi) (x + 0.044715 x**3)."""
+    value = ref._normal(value)
+    if approximate == "none":
+        erf, erfc = _erf_erfc(ref.mul(value.abs(), _SQRT_HALF))
+        half = ref.mul(value, 0.5)
+        return torch.where(value >= 0, ref.mul(half, ref.add(1.0, erf)), ref.mul(half, erfc))
+    if approximate == "tanh":
+        bounded = torch.clamp(value, min=-20.0, max=20.0)  # |2u| > 600 there: sigmoid is exactly 0 or 1 in float32
+        cube = ref.mul(ref.mul(bounded, bounded), bounded)
+        inner = ref.mul(ref.add(bounded, ref.mul(cube, 0.044715)), 2.0 * _SQRT_TWO_OVER_PI)
+        return ref.mul(value, _sigmoid(inner))
+    raise UnsupportedOp(f"gelu with approximate={approximate!r}")
+
+
+def _layer_norm(value, normalized_shape, weight=None, bias=None, epsilon=1e-5):
+    """(x - mean) * rsqrt(var + eps) * w + b over the last len(normalized_shape) dims, biased variance (two passes).
+
+    Both means are exact-integer sums (_mean), so the result does not depend on reduction order, batch or padding.
+    Returns (out, mean, rstd) as aten.native_layer_norm does.
+    """
+    if value.dtype != torch.float32:
+        raise UnsupportedOp(f"layer_norm on {value.dtype}: float32 only")
+    dims = list(range(value.ndim - len(normalized_shape), value.ndim))
+    mean = _mean(value, dims, True)
+    centered = ref.add(value, -mean)
+    variance = _mean(ref.mul(centered, centered), dims, True)
+    rstd = ref.rsqrt(ref.add(variance, float(epsilon)))
+    out = ref.mul(centered, rstd)
+    if weight is not None:
+        out = ref.mul(out, weight)
+    if bias is not None:
+        out = ref.add(out, bias)
+    return out, mean, rstd
+
+
+def _power(base, exponent):
+    """pow with a small constant exponent, by repeated reference multiplication (no library pow)."""
+    if isinstance(exponent, (int, float)) and not isinstance(exponent, bool):
+        if exponent == 1:
+            return ref._normal(base)
+        if exponent == 2:
+            return ref.mul(base, base)
+        if exponent == 3:
+            return ref.mul(ref.mul(base, base), base)
+        if exponent == 0.5:
+            return ref._normal(torch.sqrt(ref._normal(base)))  # IEEE sqrt is correctly rounded
+    raise UnsupportedOp(f"pow with exponent {exponent}")
+
+
+def _integer_cumsum(func, args, kwargs):
+    """cumsum of integer-valued floats whose absolute running sums stay below 2**24 (OPT's positions from a float mask):
+    every partial sum is then an exact integer, the same in any order. Anything else is refused."""
+    value, dim = args[0], args[1] if len(args) > 1 else kwargs["dim"]
+    if value.dtype != torch.float32 or not bool((value == torch.trunc(value)).all()):
+        raise UnsupportedOp("cumsum of non-integer floating-point values has no recipe")
+    if not bool((value.abs().to(torch.float64).sum(dim) < 2**24).all()):
+        raise UnsupportedOp("integer cumsum beyond 2**24")
+    return func(*args, **kwargs)
+
+
 def _float_tensors(args, kwargs):
     found = []
 
@@ -307,7 +440,7 @@ EXACT_PASS = {
     "_assert_tensor_metadata", "sym_size", "sym_stride", "dim", "item", "unsqueeze_", "squeeze_", "transpose_",
     "add_", "sub_", "mul_", "copy", "expand_as", "view_as", "_has_compatible_shallow_copy_type", "equal",
     "scalar_tensor", "_assert_async", "masked_scatter", "cumsum", "_to_dense", "pad", "constant_pad_nd", "detach_",
-    "lift_fresh_copy", "_index_put_impl_", "index_put", "masked_fill_", "fill", "zero",
+    "lift_fresh_copy", "_index_put_impl_", "index_put", "masked_fill_", "fill", "zero", "relu",
 }
 
 
@@ -360,8 +493,9 @@ class StrictGenericMode(TorchDispatchMode):
                                                                                      "view", "_unsafe_view", "embedding",
                                                                                      "detach", "alias", "slice"):
                 raise UnsupportedOp(f"{name} on {tensor.dtype}: the spike computes in float32 only")
-        if name == "dropout":
-            if (args[2] if len(args) > 2 else kwargs.get("train")) or (args[1] if len(args) > 1 else kwargs.get("p")):
+        if name == "dropout":  # identity unless training with p > 0 (eval-mode GPT-2 has p = 0.1, train = False)
+            train = args[2] if len(args) > 2 else kwargs.get("train")
+            if train and (args[1] if len(args) > 1 else kwargs.get("p")):
                 raise UnsupportedOp("dropout during training")
             return args[0]
         if name == "mm":
@@ -388,10 +522,24 @@ class StrictGenericMode(TorchDispatchMode):
         if name in ("_softmax", "softmax"):
             return _softmax(args[0].to(torch.float32), args[1])
         if name == "pow":
-            base, exponent = args[0], args[1]
-            if isinstance(exponent, (int, float)) and exponent == 2:
-                return ref.mul(base, base)
-            raise UnsupportedOp(f"pow with exponent {exponent}")
+            if not isinstance(args[0], torch.Tensor):
+                raise UnsupportedOp("pow with a tensor exponent")
+            return _power(args[0], args[1])
+        if name in ("native_layer_norm", "layer_norm"):
+            names = ("input", "normalized_shape", "weight", "bias", "eps")
+            given = dict(zip(names, args[:5]))
+            given.update({k: kwargs[k] for k in names if k in kwargs})
+            result = _layer_norm(given["input"], given["normalized_shape"], given.get("weight"), given.get("bias"),
+                                 given.get("eps", 1e-5))
+            return result if name == "native_layer_norm" else result[0]
+        if name == "gelu":
+            return _gelu(args[0], args[1] if len(args) > 1 else kwargs.get("approximate", "none"))
+        if name == "tanh":
+            return _tanh(args[0])
+        if name == "sigmoid":
+            return _sigmoid(args[0])
+        if name == "erf":
+            return _erf(args[0])
         if name == "rsqrt":
             return ref.rsqrt(args[0])
         if name == "silu":
@@ -408,9 +556,10 @@ class StrictGenericMode(TorchDispatchMode):
             return _true_divide(args[0], args[1])
         if name in ("add", "sub", "rsub") and kwargs.get("alpha", 1) != 1:
             raise UnsupportedOp(f"{name} with alpha")
-        if name in ("addbmm", "addmv", "tanh", "sigmoid",
-                    "gelu", "erf", "log", "log_softmax", "_log_softmax", "var", "std", "norm", "layer_norm",
-                    "native_layer_norm", "_fused_rms_norm", "rms_norm", "scaled_dot_product_attention",
+        if name == "cumsum" and floats:
+            return _integer_cumsum(func, args, kwargs)
+        if name in ("addbmm", "addmv", "log", "log_softmax", "_log_softmax", "var", "std", "norm",
+                    "_fused_rms_norm", "rms_norm", "scaled_dot_product_attention",
                     "_scaled_dot_product_efficient_attention", "_scaled_dot_product_flash_attention", "cumsum", "prod",
                     "logsumexp", "reciprocal", "sort", "topk"):
             if name in ("cumsum", "sort", "topk") and all(not t.is_floating_point() for t in floats):

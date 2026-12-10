@@ -90,19 +90,35 @@ def test_mode_routes_matmul_and_linear_through_exact_integer_paths():
 
 
 @pytest.mark.parametrize("call", [
-    lambda x: torch.tanh(x),
-    lambda x: torch.sigmoid(x),
+    lambda x: torch.log(x.abs() + 1),
     lambda x: torch.log_softmax(x, -1),
     lambda x: torch.nn.functional.dropout(x, 0.1, training=True),
-    lambda x: torch.pow(x, 3),
+    lambda x: torch.pow(x, 2.5),
+    lambda x: torch.pow(x, torch.full_like(x, 3.0)),
     lambda x: torch.div(x, 2.0, rounding_mode="floor"),
-    lambda x: torch.nn.functional.layer_norm(x, (x.shape[-1],)),
+    lambda x: torch.special.erfinv(x.clamp(-0.5, 0.5)),
+    lambda x: torch.nn.functional.group_norm(x[None], 3),
+    lambda x: torch.atan(x),
+    lambda x: torch.cumsum(x, -1),
+    lambda x: torch.cumsum(torch.full_like(x, 2.0**23), -1),
     lambda x: x.half() + x.half(),
 ])
 def test_mode_refuses_operations_without_a_recipe(call):
+    """rms_norm is not listed: it decomposes into pow/mean/add/rsqrt/mul, all of which have recipes."""
     with pytest.raises(gm.UnsupportedOp):
         with gm.StrictGenericMode():
             call(_rows(3, 8, 17))
+    with pytest.raises(gm.UnsupportedOp):  # inference mode hands some composites (dropout) to the mode undecomposed
+        with torch.inference_mode(), gm.StrictGenericMode():
+            call(_rows(3, 8, 17))
+
+
+def test_dropout_is_the_identity_outside_training():
+    value = _rows(3, 8, 38)
+    for context in (torch.no_grad, torch.inference_mode):
+        with context(), gm.StrictGenericMode():
+            out = torch.nn.functional.dropout(value, 0.1, training=False)
+        assert torch.equal(out, value)
 
 
 def test_integer_only_and_data_movement_ops_pass():
@@ -130,6 +146,127 @@ def test_gpu_bits_equal_cpu_bits():
            gm._softmax(_rows(5, 77, 23).cuda(), -1), gm._mean(a.cuda(), [-1], True)]
     for left, right in zip(cpu, gpu):
         assert torch.equal(left.view(torch.int32), right.cpu().view(torch.int32))
+
+
+def _grid():
+    """Dense, signed float32 inputs around the branch points of the v2 recipes, plus zeros and large values."""
+    points = [torch.linspace(-12, 12, 4801), torch.linspace(-0.75, 0.75, 3001), torch.logspace(-30, 1.6, 500)]
+    special = torch.tensor([0.0, -0.0, 0.5, -0.5, 0.49999997, 0.50000006, 0.7071068, 10.0, 40.0, 80.0, 1e-20])
+    value = torch.cat(points + [-points[2], special]).to(torch.float32)
+    value = torch.cat([value, torch.zeros(-value.numel() % 8)])
+    return value.reshape(-1, 8)  # rows, so the recipes also see a batch shape
+
+
+V2_VENDOR = {  # PyTorch's own float32 kernels: the accuracy bar where the function itself is ill-conditioned
+    "tanh": torch.tanh, "sigmoid": torch.sigmoid, "erf": torch.erf, "gelu": torch.nn.functional.gelu,
+    "gelu_tanh": lambda x: torch.nn.functional.gelu(x, approximate="tanh"),
+}
+V2_CASES = {
+    "tanh": (lambda x: gm._tanh(x), lambda x: torch.tanh(x.double())),
+    "sigmoid": (lambda x: gm._sigmoid(x), lambda x: torch.sigmoid(x.double())),
+    "erf": (lambda x: gm._erf(x), lambda x: torch.erf(x.double())),
+    # float64 references without cancellation: torch's 0.5 x (1 + erf) is exactly 0 in float64 below x = -8.3
+    "gelu": (lambda x: gm._gelu(x), lambda x: 0.5 * x.double() * torch.special.erfc(-x.double() / 2**0.5)),
+    "gelu_tanh": (lambda x: gm._gelu(x, "tanh"),
+                  lambda x: x.double() * torch.sigmoid(2 * (2 / torch.pi) ** 0.5 * (x.double() + 0.044715 * x.double() ** 3))),
+}
+
+
+@pytest.mark.parametrize("op", sorted(V2_CASES))
+def test_v2_recipes_are_accurate_in_float32(op):
+    """Within 8 float32 ulps of float64 math, or no worse than PyTorch's own float32 kernel where the function is
+    ill-conditioned (gelu tanh far left: u = c (x + 0.044715 x**3) cannot be formed exactly in float32)."""
+    recipe, exact = V2_CASES[op]
+    value = _grid()
+    got, want, vendor = recipe(value).double(), exact(value), V2_VENDOR[op](value).double()
+    assert got.dtype == torch.float64 and got.shape == value.shape
+    ulp = torch.clamp(want.abs(), min=2.0**-126) * 2.0**-23
+
+    def ulps(result):  # values below 1e-30 underflow or flush in float32 anyway
+        error = (result - want).abs() / ulp
+        return torch.where((result - want).abs() < 1e-30, torch.zeros_like(error), error)
+
+    error = ulps(got)
+    limit = 8 if op.startswith("gelu") else 3  # measured 10/12: tanh 1.2, sigmoid 1.4, erf 2.2 ulps at most
+    bad = (error > limit) & (error > ulps(vendor))
+    assert not bool(bad.any()), (op, float(error[bad].max()), value[bad][:5].tolist())
+    assert float(error.median()) <= 1, (op, float(error.median()))
+
+
+def test_erfc_keeps_its_relative_accuracy_in_the_tail():
+    """erfc alone (GELU's negative side): 4 ulps down to 1e-35. Without the exact split of z**2 it loses ~70 ulps at
+    z = 7, which the GELU test cannot see (the input rounding of x / sqrt(2) and PyTorch's own zeros mask it)."""
+    z = torch.linspace(0, 8.9, 40001).to(torch.float32)
+    got, want = gm._erf_erfc(z)[1].double(), torch.special.erfc(z.double())
+    assert float(((got - want).abs() / (want * 2.0**-23)).max()) <= 4
+    assert torch.equal(gm._erf_erfc(torch.tensor([9.0, 12.0]))[1], torch.zeros(2))  # exp(-z * z) < exp(-80): zero
+
+
+def test_v2_recipes_keep_signs_and_limits():
+    zero = torch.tensor([0.0, -0.0])
+    assert torch.equal(torch.signbit(gm._tanh(zero)), torch.tensor([False, True]))
+    assert torch.equal(torch.signbit(gm._erf(zero)), torch.tensor([False, True]))
+    big = torch.tensor([-1e30, -100.0, 100.0, 1e30])
+    assert torch.equal(gm._tanh(big), torch.tensor([-1.0, -1.0, 1.0, 1.0]))
+    assert torch.equal(gm._erf(big), torch.tensor([-1.0, -1.0, 1.0, 1.0]))
+    assert torch.equal(gm._sigmoid(big), torch.tensor([0.0, 0.0, 1.0, 1.0]))
+    assert torch.equal(gm._gelu(big), torch.tensor([-0.0, -0.0, 100.0, 1e30]))
+
+
+V2_MODE_CALLS = {
+    "tanh": (lambda x: torch.tanh(x), lambda x: gm._tanh(x)),
+    "sigmoid": (lambda x: torch.sigmoid(x), lambda x: gm._sigmoid(x)),
+    "erf": (lambda x: torch.erf(x), lambda x: gm._erf(x)),
+    "gelu": (lambda x: torch.nn.functional.gelu(x), lambda x: gm._gelu(x)),
+    "gelu_tanh": (lambda x: torch.nn.functional.gelu(x, approximate="tanh"), lambda x: gm._gelu(x, "tanh")),
+    "pow3": (lambda x: torch.pow(x, 3.0), lambda x: gm.ref.mul(gm.ref.mul(x, x), x)),
+    "pow_half": (lambda x: torch.pow(x.abs(), 0.5), lambda x: torch.sqrt(gm.ref._normal(x.abs()))),
+    "relu": (lambda x: torch.relu(x), lambda x: torch.clamp(x, min=0)),
+    "layer_norm": (lambda x: torch.nn.functional.layer_norm(x, (8,), torch.full((8,), 1.5), torch.full((8,), 0.25)),
+                   lambda x: gm._layer_norm(x, (8,), torch.full((8,), 1.5), torch.full((8,), 0.25))[0]),
+}
+
+
+@pytest.mark.parametrize("op", sorted(V2_MODE_CALLS))
+def test_mode_routes_v2_ops_to_their_recipes(op):
+    call, recipe = V2_MODE_CALLS[op]
+    value = _rows(6, 8, 30) * 3
+    with gm.StrictGenericMode():
+        got = call(value)
+    assert torch.equal(got.view(torch.int32), recipe(value).view(torch.int32))
+    # Premise: the vendor kernel gives different bits somewhere on these inputs, or the op is exact by definition.
+    if op not in ("relu", "pow_half"):
+        assert not torch.equal(call(_grid()).view(torch.int32), recipe(_grid()).view(torch.int32))
+
+
+def test_layer_norm_is_close_to_torch_and_returns_mean_and_rstd():
+    value = _rows(5, 48, 31) * 4 + 3
+    weight, bias = _rows(1, 48, 32)[0], _rows(1, 48, 33)[0]
+    out, mean, rstd = gm._layer_norm(value, (48,), weight, bias, 1e-5)
+    expected = torch.nn.functional.layer_norm(value.double(), (48,), weight.double(), bias.double(), 1e-5)
+    assert float((out.double() - expected).abs().max()) < 1e-5
+    assert mean.shape == rstd.shape == (5, 1)
+    assert torch.allclose(mean.double(), value.double().mean(-1, keepdim=True), rtol=1e-6, atol=1e-6)
+    with gm.StrictGenericMode():
+        native = torch.ops.aten.native_layer_norm(value, [48], weight, bias, 1e-5)
+    for left, right in zip(native, (out, mean, rstd)):
+        assert torch.equal(left.view(torch.int32), right.view(torch.int32))
+
+
+def test_layer_norm_is_invariant_to_order_and_batch():
+    value = _rows(6, 40, 34) * 2 - 1
+    weight, bias = _rows(1, 40, 35)[0], _rows(1, 40, 36)[0]
+    full = gm._layer_norm(value, (40,), weight, bias, 1e-5)[0]
+    order = torch.randperm(40, generator=torch.Generator().manual_seed(37))
+    permuted = gm._layer_norm(value[:, order], (40,), weight[order], bias[order], 1e-5)[0]
+    assert torch.equal(permuted.view(torch.int32), full[:, order].view(torch.int32))
+    for row in range(value.shape[0]):
+        alone = gm._layer_norm(value[row : row + 1], (40,), weight, bias, 1e-5)[0]
+        assert torch.equal(alone.view(torch.int32), full[row : row + 1].view(torch.int32))
+    # Premise: a plain float32 two-pass sum in another order does change bits for this data.
+    plain = (value - value.mean(-1, keepdim=True)).pow(2).mean(-1)
+    plain_permuted = (value[:, order] - value[:, order].mean(-1, keepdim=True)).pow(2).mean(-1)
+    assert not torch.equal(plain.view(torch.int32), plain_permuted.view(torch.int32))
 
 
 def _python_bmm_k(a, b):
@@ -168,6 +305,9 @@ def test_keys_with_zero_weight_change_no_bit_only_with_per_key_scales():
     assert not torch.equal(column_short.view(torch.int32), column_longer.view(torch.int32))
 
 
+FAMILIES = ["qwen2", "qwen3", "llama", "gpt2", "gpt_neox", "opt", "phi"]
+
+
 def _tiny_model(family):
     import transformers
 
@@ -177,6 +317,18 @@ def _tiny_model(family):
         "qwen2": lambda: transformers.Qwen2Config(**common),
         "qwen3": lambda: transformers.Qwen3Config(head_dim=16, **common),
         "llama": lambda: transformers.LlamaConfig(head_dim=16, **common),
+        # v2 families: LayerNorm + GELU (exact or tanh) or ReLU, learned or partial rotary positions
+        "gpt2": lambda: transformers.GPT2Config(vocab_size=96, n_positions=64, n_embd=64, n_layer=2, n_head=4,
+                                                activation_function="gelu_new"),
+        "gpt_neox": lambda: transformers.GPTNeoXConfig(vocab_size=96, hidden_size=64, intermediate_size=96,
+                                                       num_hidden_layers=2, num_attention_heads=4, rotary_pct=0.25,
+                                                       max_position_embeddings=64, hidden_act="gelu"),
+        "opt": lambda: transformers.OPTConfig(vocab_size=96, hidden_size=64, ffn_dim=96, num_hidden_layers=2,
+                                              num_attention_heads=4, max_position_embeddings=64,
+                                              activation_function="relu", word_embed_proj_dim=64),
+        "phi": lambda: transformers.PhiConfig(vocab_size=96, hidden_size=64, intermediate_size=96, num_hidden_layers=2,
+                                              num_attention_heads=4, partial_rotary_factor=0.5,
+                                              max_position_embeddings=64, hidden_act="gelu_new"),
     }[family]()
     torch.manual_seed(27)
     model = transformers.AutoModelForCausalLM.from_config(config, dtype=torch.float32).eval()
@@ -199,7 +351,7 @@ def _step_decode(model, prompt, steps):
     return tokens, logits
 
 
-@pytest.mark.parametrize("family", ["qwen2", "qwen3", "llama"])
+@pytest.mark.parametrize("family", FAMILIES)
 def test_model_prefill_step_decode_and_padded_batch_give_the_same_bits(family):
     model = _tiny_model(family)
     assert model.config._attn_implementation == gm.ATTENTION
@@ -232,7 +384,7 @@ def test_attention_refuses_unknown_arguments():
         gm.strict_generic_attention(module, query, query, query, None, 0.5, some_new_feature=1)
 
 
-@pytest.mark.parametrize("family", ["qwen2", "qwen3", "llama"])
+@pytest.mark.parametrize("family", FAMILIES)
 def test_strict_logits_stay_close_to_plain_float32_eager(family):
     """Invariance alone would accept a consistently wrong model: compare values with the model's own eager code."""
     model = _tiny_model(family)

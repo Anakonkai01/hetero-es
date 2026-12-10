@@ -27,9 +27,12 @@ PROMPTS = [
 
 
 def decode(model, tokenizer, prompt, steps, device, mode):
-    messages = [{"role": "user", "content": prompt}]
-    kwargs = {"enable_thinking": False} if "qwen3" in model.config.model_type else {}
-    text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True, **kwargs)
+    if tokenizer.chat_template:
+        messages = [{"role": "user", "content": prompt}]
+        kwargs = {"enable_thinking": False} if "qwen3" in model.config.model_type else {}
+        text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True, **kwargs)
+    else:  # base models (GPT-2, Pythia, OPT, Phi-1.5): the prompt as plain text
+        text = prompt
     ids = tokenizer(text, return_tensors="pt").input_ids.to(device)
     cache = DynamicCache(config=model.config)
     tokens, hashes, seconds = [], [], []
