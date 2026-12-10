@@ -244,6 +244,19 @@ def test_an_unknown_vllm_parameter_is_refused(tiny):
         vllm_backend.attach(vllm_backend._hf_skeleton(path), vllm_model)
 
 
+def test_without_a_generation_config_file_the_skeleton_derives_it_as_from_pretrained_does(tiny):
+    """Qwen3.5-4B ships no generation_config.json: the worker's check against the pinned recipe (built by
+    from_pretrained on the coordinator) refused the vLLM decoder until the skeleton derived it the same way."""
+    from heteroes.manifest import generation_config_sha256
+
+    path, _ = tiny
+    (path / "generation_config.json").unlink()
+    expected = AutoModelForCausalLM.from_pretrained(path, dtype=torch.float16).generation_config.to_dict()
+    assert generation_config_sha256(vllm_backend._hf_skeleton(path).generation_config.to_dict()) == (
+        generation_config_sha256(expected)
+    )
+
+
 def test_greedy_settings_come_from_the_generation_config(tiny):
     path, hf = tiny
     model, _ = attached(path, hf)

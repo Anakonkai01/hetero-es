@@ -49,7 +49,11 @@ def _hf_skeleton(path):
     try:
         model.generation_config = GenerationConfig.from_pretrained(path, local_files_only=True)
     except OSError:
-        pass  # no generation_config.json: the defaults derived from the model config stay
+        # No generation_config.json (Qwen3.5-4B): derive it from config.json exactly as from_pretrained does
+        # (transformers generation/utils.py), else the worker's check against the pinned recipe refuses the model.
+        model.generation_config = GenerationConfig.from_pretrained(
+            path, config_file_name="config.json", _from_model_config=True, local_files_only=True
+        )
     return model.eval()
 
 
