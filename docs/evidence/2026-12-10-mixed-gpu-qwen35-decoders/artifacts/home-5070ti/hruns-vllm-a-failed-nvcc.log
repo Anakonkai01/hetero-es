@@ -1,0 +1,6 @@
+== 16:49:56 coordinator ready http://100.110.165.40:8790 recipe 35bc43fa3c32
+== 16:59:57 coordinator exit 1 wall 605.563180081 s
+[rank0]:     raise RuntimeError(
+[rank0]: RuntimeError: Could not find nvcc and default cuda_home='/usr/local/cuda' doesn't exist
+[rank0]:[W1209 16:50:24.176638484 ProcessGroupNCCL.cpp:1624] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
+== RUN-DONE vllm-a

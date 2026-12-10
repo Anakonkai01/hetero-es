@@ -1,0 +1,13 @@
+{
+ "path": "/home/pc5070ti/.cache/huggingface/hub/models--HuggingFaceTB--SmolLM2-360M-Instruct/snapshots/a10cc1512eabd3dde888204e902eca88bddb4951",
+ "gpu": "NVIDIA GeForce RTX 5070 Ti",
+ "loadSeconds": 25.157021029001044,
+ "schemaSame": true,
+ "parameters": 361821120,
+ "baseShaVllm": "676d187bcf3fca78e04351a9ba5d8fe1a545f31f1da5e4d7e15a44612ab54136",
+ "baseShaHf": "676d187bcf3fca78e04351a9ba5d8fe1a545f31f1da5e4d7e15a44612ab54136",
+ "perturbedShaVllm": "d93290bcb896ccd964f3bdd530eccb8b34723be547949c3a0618a817a53189cc",
+ "perturbedShaHf": "d93290bcb896ccd964f3bdd530eccb8b34723be547949c3a0618a817a53189cc",
+ "answersChangedWithWeights": true,
+ "ok": true
+}

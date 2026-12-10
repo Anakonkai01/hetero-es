@@ -1,0 +1,70 @@
+{
+ "a": "NVIDIA GeForce RTX 5070 Ti",
+ "b": "NVIDIA GeForce RTX 3060",
+ "generations": [
+  {
+   "generation": 0,
+   "sameCandidateWeights": 30,
+   "rewardsChanged": 15,
+   "meanRewardA": 0.22861333333333336,
+   "meanRewardB": 0.22837333333333334,
+   "correctA": 1076,
+   "correctB": 1074,
+   "zscoreCorrelation": 0.984465425912044,
+   "sameWeightsAfter": false
+  },
+  {
+   "generation": 1,
+   "sameCandidateWeights": 0,
+   "rewardsChanged": 15,
+   "meanRewardA": 0.22893333333333335,
+   "meanRewardB": 0.22870666666666667,
+   "correctA": 1090,
+   "correctB": 1088,
+   "zscoreCorrelation": 0.995802894948436,
+   "sameWeightsAfter": false
+  },
+  {
+   "generation": 2,
+   "sameCandidateWeights": 0,
+   "rewardsChanged": 14,
+   "meanRewardA": 0.23117333333333334,
+   "meanRewardB": 0.23052,
+   "correctA": 1095,
+   "correctB": 1090,
+   "zscoreCorrelation": 0.9891422653326152,
+   "sameWeightsAfter": false
+  },
+  {
+   "generation": 3,
+   "sameCandidateWeights": 0,
+   "rewardsChanged": 20,
+   "meanRewardA": 0.24086666666666667,
+   "meanRewardB": 0.24004,
+   "correctA": 1174,
+   "correctB": 1167,
+   "zscoreCorrelation": 0.9821922169869437,
+   "sameWeightsAfter": false
+  },
+  {
+   "generation": 4,
+   "sameCandidateWeights": 0,
+   "rewardsChanged": 18,
+   "meanRewardA": 0.23998666666666668,
+   "meanRewardB": 0.24288,
+   "correctA": 1181,
+   "correctB": 1199,
+   "zscoreCorrelation": 0.9499418103960751,
+   "sameWeightsAfter": false
+  }
+ ],
+ "finalWeights": {
+  "elementsDiffering": 448784385.0,
+  "elements": 494032768.0,
+  "fractionDiffering": 0.9084101583318457,
+  "l2Difference": 0.9390475833808445,
+  "l2MovedFromStartA": 4.546636643284634,
+  "fractionChangedFromStartA": 0.9802517896950511,
+  "differenceOverMovement": 0.2065367560805226
+ }
+}

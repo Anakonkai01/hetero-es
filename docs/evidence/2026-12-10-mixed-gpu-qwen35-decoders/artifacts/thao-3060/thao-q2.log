@@ -1,0 +1,11 @@
+== 13:09:41 start sg-Qwen2.5-0.5B-Instruct-3060
+== 13:12:19 end sg-Qwen2.5-0.5B-Instruct-3060 exit 0
+== 13:12:19 start sg-Qwen3-0.6B-3060
+== 13:16:05 end sg-Qwen3-0.6B-3060 exit 0
+== 13:16:05 start sg-Llama-3.2-1B-Instruct-3060
+== 13:17:59 end sg-Llama-3.2-1B-Instruct-3060 exit 0
+== 13:17:59 start sg-SmolLM2-360M-Instruct-3060
+== 13:21:13 end sg-SmolLM2-360M-Instruct-3060 exit 0
+== 13:21:13 start m1-3060
+== 13:26:25 end m1-3060 exit 0
+== 13:26:25 THAO-Q2-DONE

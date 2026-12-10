@@ -1,0 +1,11 @@
+== 14:17:10 start m2-mirror-Qwen--Qwen2.5-0.5B-Instruct
+== 14:17:33 end m2-mirror-Qwen--Qwen2.5-0.5B-Instruct exit 0
+== 14:17:33 start m2-mirror-Qwen--Qwen2.5-1.5B-Instruct
+== 14:18:12 end m2-mirror-Qwen--Qwen2.5-1.5B-Instruct exit 0
+== 14:18:12 start m2-mirror-Qwen--Qwen3-0.6B
+== 14:18:37 end m2-mirror-Qwen--Qwen3-0.6B exit 0
+== 14:18:37 start m2-mirror-unsloth--Llama-3.2-1B-Instruct
+== 14:19:10 end m2-mirror-unsloth--Llama-3.2-1B-Instruct exit 0
+== 14:19:10 start m2-mirror-HuggingFaceTB--SmolLM2-360M-Instruct
+== 14:19:29 end m2-mirror-HuggingFaceTB--SmolLM2-360M-Instruct exit 0
+== 14:19:29 M2-REGRESS-DONE

@@ -1,0 +1,29 @@
+{
+ "model": "facebook--opt-125m",
+ "devices": {
+  "5070ti": {
+   "device": "NVIDIA GeForce RTX 5070 Ti",
+   "identity": "strict_generic_spike_v2",
+   "sameTokensAndStepShaAsFirst": true,
+   "steps": 128,
+   "medianSecondsPerDecodeStep": 0.228,
+   "text0": "\n\nThe equation is:\n\n(1)\n\n(2)\n\n(3)\n\n(4)\n\n(5)\n"
+  },
+  "3060": {
+   "device": "NVIDIA GeForce RTX 3060",
+   "identity": "strict_generic_spike_v2",
+   "sameTokensAndStepShaAsFirst": true,
+   "steps": 128,
+   "medianSecondsPerDecodeStep": 0.611,
+   "text0": "\n\nThe equation is:\n\n(1)\n\n(2)\n\n(3)\n\n(4)\n\n(5)\n"
+  },
+  "cpu": {
+   "device": "x86_64",
+   "identity": "strict_generic_spike_v2",
+   "sameTokensAndStepShaAsFirst": true,
+   "steps": 128,
+   "medianSecondsPerDecodeStep": 0.692,
+   "text0": "\n\nThe equation is:\n\n(1)\n\n(2)\n\n(3)\n\n(4)\n\n(5)\n"
+  }
+ }
+}

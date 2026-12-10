@@ -1,0 +1,47 @@
+{
+ "runA": "hruns/vllm-a",
+ "runB": "hruns/vllm-b",
+ "noise": {
+  "chunkElements": 262144,
+  "engine": "pcg64_u32_to_f16_normal_quantile_v2",
+  "fingerprint": "e80f079ca06fd3e2fcae7b41583aedd8b407e65c196677d5da54c1dc6de02bb4"
+ },
+ "generations": [
+  {
+   "generation": 0,
+   "shaA": "2387a3d1beb7a335aabaecd24842b5dddca3f2c6590d08dd08bbed0cc7d89e5e",
+   "shaB": "44a0bfe9e73aaf5e604c6b6fbd437027e5fac8d4b54f4ca2153686565546fa21",
+   "l2AB": 0.11219971626996994,
+   "elementsDifferent": 0.3878849446773529,
+   "l2AFromStart": 2.030853271484375,
+   "l2BFromStart": 2.0308525562286377,
+   "meanRewardA": 0.035625000000000004,
+   "meanRewardB": 0.03553666666666667,
+   "l2ABOverMovement": 0.05524757393623116
+  },
+  {
+   "generation": 1,
+   "shaA": "51fed081e12a009f9dd46b7de28464f9c64d5200ee93558fee66541072cf5cf2",
+   "shaB": "94dd17dbe3b9c89d036c73fefa2103e0f06baa540883980cb4fd3dc4d92b1715",
+   "l2AB": 0.2273693084716797,
+   "elementsDifferent": 0.6431284546852112,
+   "l2AFromStart": 2.87199068069458,
+   "l2BFromStart": 2.8719875812530518,
+   "meanRewardA": 0.03718333333333333,
+   "meanRewardB": 0.037118333333333337,
+   "l2ABOverMovement": 0.07916784340563782
+  },
+  {
+   "generation": 2,
+   "shaA": "a6120cd4cf82fa463de5948063e5380862e2095d3d4ab9150db49d4877b78fd5",
+   "shaB": "a142a3419d5d241990d8fc11e19b30b379d5d825e2e29d1e2943fa9451b5d377",
+   "l2AB": 0.46904754638671875,
+   "elementsDifferent": 0.8203853964805603,
+   "l2AFromStart": 3.5173933506011963,
+   "l2BFromStart": 3.517393112182617,
+   "meanRewardA": 0.04254666666666666,
+   "meanRewardB": 0.042910000000000004,
+   "l2ABOverMovement": 0.13335089358332605
+  }
+ ]
+}

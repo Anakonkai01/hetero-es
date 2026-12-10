@@ -1,0 +1,5 @@
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  10%|█         | 30/290 [00:00<00:00, 295.41it/s]Loading weights:  28%|██▊       | 81/290 [00:00<00:00, 404.35it/s]Loading weights:  48%|████▊     | 140/290 [00:00<00:00, 483.09it/s]Loading weights:  67%|██████▋   | 193/290 [00:00<00:00, 493.34it/s]Loading weights:  85%|████████▍ | 246/290 [00:00<00:00, 504.35it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 490.78it/s]
+{"tokens": 32, "text": "To create an equation that equals 81, we need to find a combination of numbers t"}
+{"tokens": 15, "text": "128 multiplied by 37 is 4664<|im_end|>"}
+{"tokens": 32, "text": "Reproducible experiments are crucial for ensuring the validity and reliability o"}
+{"tokens": 18, "text": "1. 23\n2. 29\n3. 31<|im_end|>"}

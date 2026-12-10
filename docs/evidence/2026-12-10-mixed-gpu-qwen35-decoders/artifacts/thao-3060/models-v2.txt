@@ -1,0 +1,4 @@
+openai-community/gpt2 607a30d783dfa663caf39e06633721c8d4cfcd7e
+EleutherAI/pythia-160m 50f5173d932e8e61f858120bcb800b97af589f46
+facebook/opt-125m 27dcfa74d334bc871f3234de431e71c6eeba5dd6
+microsoft/phi-1_5 77aa61eeac94fbf33d492b9f2744c98b42d5b5eb

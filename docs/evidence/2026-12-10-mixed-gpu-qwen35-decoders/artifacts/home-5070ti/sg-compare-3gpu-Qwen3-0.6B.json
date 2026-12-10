@@ -1,0 +1,29 @@
+{
+ "model": "Qwen--Qwen3-0.6B",
+ "devices": {
+  "5070ti": {
+   "device": "NVIDIA GeForce RTX 5070 Ti",
+   "identity": "strict_generic_spike_v1",
+   "sameTokensAndStepShaAsFirst": true,
+   "steps": 94,
+   "medianSecondsPerDecodeStep": 0.828,
+   "text0": "We are given the numbers **3, 7, 25, and 50**, and we need t"
+  },
+  "4070ti": {
+   "device": "NVIDIA GeForce RTX 4070 Ti",
+   "identity": "strict_generic_spike_v1",
+   "sameTokensAndStepShaAsFirst": true,
+   "steps": 94,
+   "medianSecondsPerDecodeStep": 2.684,
+   "text0": "We are given the numbers **3, 7, 25, and 50**, and we need t"
+  },
+  "3060": {
+   "device": "NVIDIA GeForce RTX 3060",
+   "identity": "strict_generic_spike_v1",
+   "sameTokensAndStepShaAsFirst": true,
+   "steps": 94,
+   "medianSecondsPerDecodeStep": 2.326,
+   "text0": "We are given the numbers **3, 7, 25, and 50**, and we need t"
+  }
+ }
+}

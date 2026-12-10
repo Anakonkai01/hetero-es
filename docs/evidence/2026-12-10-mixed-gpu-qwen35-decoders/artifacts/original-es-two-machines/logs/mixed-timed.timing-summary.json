@@ -1,0 +1,34 @@
+[
+ {
+  "iteration": 1,
+  "pairs": 15,
+  "wall_s": 519.1,
+  "pairs_total_s": 153.7,
+  "gen_5070ti_s": 54.0,
+  "gen_3060_s": 151.6,
+  "wait_for_3060_s": 97.6,
+  "perturb_s": 0.98,
+  "update_s": 0.434,
+  "broadcast_s": 364.027,
+  "other_s": 0.9,
+  "broadcast_pct": 70.1,
+  "wait_for_3060_pct": 18.8,
+  "gen_5070ti_pct": 10.4
+ },
+ {
+  "iteration": 2,
+  "pairs": 15,
+  "wall_s": 541.1,
+  "pairs_total_s": 151.0,
+  "gen_5070ti_s": 50.6,
+  "gen_3060_s": 149.2,
+  "wait_for_3060_s": 98.6,
+  "perturb_s": 0.84,
+  "update_s": 0.435,
+  "broadcast_s": 388.86,
+  "other_s": 0.8,
+  "broadcast_pct": 71.9,
+  "wait_for_3060_pct": 18.2,
+  "gen_5070ti_pct": 9.4
+ }
+]

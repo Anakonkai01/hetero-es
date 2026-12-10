@@ -1,0 +1,195 @@
+INFO 12-09 15:28:07 [__init__.py:216] Automatically detected platform cuda.
+INFO 12-09 15:28:07 [arg_utils.py:504] HF_HUB_OFFLINE is True, replace model_id [/home/pc5070ti/heteroes-experiments/vllm-reward-noise-20261209/ckpt/vllm-model-segment-04] to model_path [/home/pc5070ti/heteroes-experiments/vllm-reward-noise-20261209/ckpt/vllm-model-segment-04]
+INFO 12-09 15:28:07 [arg_utils.py:504] HF_HUB_OFFLINE is True, replace model_id [/home/pc5070ti/heteroes-experiments/vllm-reward-noise-20261209/ckpt/vllm-model-segment-04] to model_path [/home/pc5070ti/heteroes-experiments/vllm-reward-noise-20261209/ckpt/vllm-model-segment-04]
+INFO 12-09 15:28:07 [utils.py:233] non-default args: {'dtype': 'float16', 'seed': 0, 'enable_prefix_caching': False, 'gpu_memory_utilization': 0.7, 'disable_log_stats': True, 'worker_extension_cls': 'probe_vllm_rewards.NoiseExtension', 'model': '/home/pc5070ti/heteroes-experiments/vllm-reward-noise-20261209/ckpt/vllm-model-segment-04'}
+INFO 12-09 15:28:07 [model.py:547] Resolved architecture: Qwen2ForCausalLM
+`torch_dtype` is deprecated! Use `dtype` instead!
+WARNING 12-09 15:28:07 [model.py:1733] Casting torch.bfloat16 to torch.float16.
+INFO 12-09 15:28:07 [model.py:1510] Using max model len 32768
+INFO 12-09 15:28:08 [scheduler.py:205] Chunked prefill is enabled with max_num_batched_tokens=8192.
+[1;36m(EngineCore_DP0 pid=425862)[0;0m INFO 12-09 15:28:08 [core.py:644] Waiting for init message from front-end.
+[1;36m(EngineCore_DP0 pid=425862)[0;0m INFO 12-09 15:28:08 [core.py:77] Initializing a V1 LLM engine (v0.11.0) with config: model='/home/pc5070ti/heteroes-experiments/vllm-reward-noise-20261209/ckpt/vllm-model-segment-04', speculative_config=None, tokenizer='/home/pc5070ti/heteroes-experiments/vllm-reward-noise-20261209/ckpt/vllm-model-segment-04', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.float16, max_seq_len=32768, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, disable_custom_all_reduce=False, quantization=None, enforce_eager=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_fallback=False, disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser=''), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None), seed=0, served_model_name=/home/pc5070ti/heteroes-experiments/vllm-reward-noise-20261209/ckpt/vllm-model-segment-04, enable_prefix_caching=False, chunked_prefill_enabled=True, pooler_config=None, compilation_config={"level":3,"debug_dump_path":"","cache_dir":"","backend":"","custom_ops":[],"splitting_ops":["vllm.unified_attention","vllm.unified_attention_with_output","vllm.mamba_mixer2","vllm.mamba_mixer","vllm.short_conv","vllm.linear_attention","vllm.plamo2_mamba_mixer","vllm.gdn_attention","vllm.sparse_attn_indexer"],"use_inductor":true,"compile_sizes":[],"inductor_compile_config":{"enable_auto_functionalized_v2":false},"inductor_passes":{},"cudagraph_mode":[2,1],"use_cudagraph":true,"cudagraph_num_of_warmups":1,"cudagraph_capture_sizes":[512,504,496,488,480,472,464,456,448,440,432,424,416,408,400,392,384,376,368,360,352,344,336,328,320,312,304,296,288,280,272,264,256,248,240,232,224,216,208,200,192,184,176,168,160,152,144,136,128,120,112,104,96,88,80,72,64,56,48,40,32,24,16,8,4,2,1],"cudagraph_copy_inputs":false,"full_cuda_graph":false,"use_inductor_graph_partition":false,"pass_config":{},"max_capture_size":512,"local_cache_dir":null}
+[1;36m(EngineCore_DP0 pid=425862)[0;0m INFO 12-09 15:28:09 [worker_base.py:243] Injected <class 'probe_vllm_rewards.NoiseExtension'> into <class 'vllm.v1.worker.gpu_worker.Worker'> for extended collective_rpc calls ['_digest', 'probe_perturb', 'probe_restore', 'probe_save', 'probe_snapshot', 'probe_update']
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[1;36m(EngineCore_DP0 pid=425862)[0;0m INFO 12-09 15:28:10 [parallel_state.py:1208] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, TP rank 0, EP rank 0
+[1;36m(EngineCore_DP0 pid=425862)[0;0m WARNING 12-09 15:28:10 [topk_topp_sampler.py:66] FlashInfer is not available. Falling back to the PyTorch-native implementation of top-p & top-k sampling. For the best performance, please install FlashInfer.
+[1;36m(EngineCore_DP0 pid=425862)[0;0m INFO 12-09 15:28:10 [gpu_model_runner.py:2602] Starting to load model /home/pc5070ti/heteroes-experiments/vllm-reward-noise-20261209/ckpt/vllm-model-segment-04...
+[1;36m(EngineCore_DP0 pid=425862)[0;0m INFO 12-09 15:28:11 [gpu_model_runner.py:2634] Loading model from scratch...
+[1;36m(EngineCore_DP0 pid=425862)[0;0m INFO 12-09 15:28:11 [cuda.py:366] Using Flash Attention backend on V1 engine.
+[1;36m(EngineCore_DP0 pid=425862)[0;0m Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+[1;36m(EngineCore_DP0 pid=425862)[0;0m Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00, 12.36it/s]
+[1;36m(EngineCore_DP0 pid=425862)[0;0m 
+[1;36m(EngineCore_DP0 pid=425862)[0;0m INFO 12-09 15:28:11 [default_loader.py:267] Loading weights took 0.09 seconds
+[1;36m(EngineCore_DP0 pid=425862)[0;0m INFO 12-09 15:28:11 [gpu_model_runner.py:2653] Model loading took 0.9269 GiB and 0.156566 seconds
+[1;36m(EngineCore_DP0 pid=425862)[0;0m INFO 12-09 15:28:13 [backends.py:548] Using cache directory: /home/pc5070ti/.cache/vllm/torch_compile_cache/fa1f2abc45/rank_0_0/backbone for vLLM's torch.compile
+[1;36m(EngineCore_DP0 pid=425862)[0;0m INFO 12-09 15:28:13 [backends.py:559] Dynamo bytecode transform time: 1.70 s
+[1;36m(EngineCore_DP0 pid=425862)[0;0m INFO 12-09 15:28:13 [backends.py:164] Directly load the compiled graph(s) for dynamic shape from the cache, took 0.546 s
+[1;36m(EngineCore_DP0 pid=425862)[0;0m INFO 12-09 15:28:14 [monitor.py:34] torch.compile takes 1.70 s in total
+[1;36m(EngineCore_DP0 pid=425862)[0;0m INFO 12-09 15:28:14 [gpu_worker.py:298] Available KV cache memory: 8.42 GiB
+[1;36m(EngineCore_DP0 pid=425862)[0;0m INFO 12-09 15:28:14 [kv_cache_utils.py:1087] GPU KV cache size: 736,128 tokens
+[1;36m(EngineCore_DP0 pid=425862)[0;0m INFO 12-09 15:28:14 [kv_cache_utils.py:1091] Maximum concurrency for 32,768 tokens per request: 22.46x
+[1;36m(EngineCore_DP0 pid=425862)[0;0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   0%|          | 0/67 [00:00<?, ?it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  12%|█▏        | 8/67 [00:00<00:00, 77.50it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  25%|██▌       | 17/67 [00:00<00:00, 80.20it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  39%|███▉      | 26/67 [00:00<00:00, 82.41it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  52%|█████▏    | 35/67 [00:00<00:00, 84.81it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  66%|██████▌   | 44/67 [00:00<00:00, 84.08it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  79%|███████▉  | 53/67 [00:00<00:00, 84.56it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  93%|█████████▎| 62/67 [00:00<00:00, 81.44it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE): 100%|██████████| 67/67 [00:00<00:00, 80.54it/s]
+[1;36m(EngineCore_DP0 pid=425862)[0;0m Capturing CUDA graphs (decode, FULL):   0%|          | 0/35 [00:00<?, ?it/s]Capturing CUDA graphs (decode, FULL):  20%|██        | 7/35 [00:00<00:00, 69.04it/s]Capturing CUDA graphs (decode, FULL):  51%|█████▏    | 18/35 [00:00<00:00, 92.80it/s]Capturing CUDA graphs (decode, FULL):  83%|████████▎ | 29/35 [00:00<00:00, 99.37it/s]Capturing CUDA graphs (decode, FULL): 100%|██████████| 35/35 [00:00<00:00, 97.13it/s]
+[1;36m(EngineCore_DP0 pid=425862)[0;0m INFO 12-09 15:28:16 [gpu_model_runner.py:3480] Graph capturing finished in 1 secs, took 0.32 GiB
+[1;36m(EngineCore_DP0 pid=425862)[0;0m INFO 12-09 15:28:16 [core.py:210] init engine (profile, create kv cache, warmup model) took 4.71 seconds
+INFO 12-09 15:28:16 [llm.py:306] Supported_tasks: ['generate']
+{"generation": 0, "candidate": 0, "meanReward": 0.262, "weightSha": "e94f24338e7f", "generateSeconds": 1.1}
+{"generation": 0, "candidate": 1, "meanReward": 0.226, "weightSha": "5b5768032adc", "generateSeconds": 1.0}
+{"generation": 0, "candidate": 2, "meanReward": 0.2296, "weightSha": "423bffa11a67", "generateSeconds": 1.0}
+{"generation": 0, "candidate": 3, "meanReward": 0.1864, "weightSha": "5b8161c416ab", "generateSeconds": 1.0}
+{"generation": 0, "candidate": 4, "meanReward": 0.2116, "weightSha": "febaad521115", "generateSeconds": 1.0}
+{"generation": 0, "candidate": 5, "meanReward": 0.2224, "weightSha": "e46b84905778", "generateSeconds": 1.0}
+{"generation": 0, "candidate": 6, "meanReward": 0.2224, "weightSha": "0f510232d256", "generateSeconds": 1.0}
+{"generation": 0, "candidate": 7, "meanReward": 0.2548, "weightSha": "e267d078a87c", "generateSeconds": 1.0}
+{"generation": 0, "candidate": 8, "meanReward": 0.1912, "weightSha": "a83aaf070e58", "generateSeconds": 2.0}
+{"generation": 0, "candidate": 9, "meanReward": 0.2116, "weightSha": "a35f1187a984", "generateSeconds": 1.0}
+{"generation": 0, "candidate": 10, "meanReward": 0.2224, "weightSha": "bb11427855c6", "generateSeconds": 1.0}
+{"generation": 0, "candidate": 11, "meanReward": 0.1972, "weightSha": "fd9bd0825e1a", "generateSeconds": 1.1}
+{"generation": 0, "candidate": 12, "meanReward": 0.226, "weightSha": "053c6ae4328e", "generateSeconds": 1.0}
+{"generation": 0, "candidate": 13, "meanReward": 0.244, "weightSha": "0779b83db83d", "generateSeconds": 1.0}
+{"generation": 0, "candidate": 14, "meanReward": 0.2404, "weightSha": "9581564d8acd", "generateSeconds": 1.0}
+{"generation": 0, "candidate": 15, "meanReward": 0.2368, "weightSha": "056d220d814b", "generateSeconds": 1.0}
+{"generation": 0, "candidate": 16, "meanReward": 0.2136, "weightSha": "88a754e7d613", "generateSeconds": 1.7}
+{"generation": 0, "candidate": 17, "meanReward": 0.2116, "weightSha": "13882efb46f1", "generateSeconds": 1.2}
+{"generation": 0, "candidate": 18, "meanReward": 0.2512, "weightSha": "9fef791351cc", "generateSeconds": 1.0}
+{"generation": 0, "candidate": 19, "meanReward": 0.2476, "weightSha": "82113ec71b9a", "generateSeconds": 1.0}
+{"generation": 0, "candidate": 20, "meanReward": 0.2332, "weightSha": "e2a2e98fb2b6", "generateSeconds": 1.0}
+{"generation": 0, "candidate": 21, "meanReward": 0.2404, "weightSha": "d463868fd213", "generateSeconds": 1.0}
+{"generation": 0, "candidate": 22, "meanReward": 0.2332, "weightSha": "a5d11b423149", "generateSeconds": 1.0}
+{"generation": 0, "candidate": 23, "meanReward": 0.2472, "weightSha": "319cd9397c08", "generateSeconds": 1.8}
+{"generation": 0, "candidate": 24, "meanReward": 0.2512, "weightSha": "0c95a534faab", "generateSeconds": 1.0}
+{"generation": 0, "candidate": 25, "meanReward": 0.2152, "weightSha": "cec481afa6b3", "generateSeconds": 1.0}
+{"generation": 0, "candidate": 26, "meanReward": 0.2296, "weightSha": "8bc3e04ada2b", "generateSeconds": 1.0}
+{"generation": 0, "candidate": 27, "meanReward": 0.2188, "weightSha": "f7e560fbf8af", "generateSeconds": 1.0}
+{"generation": 0, "candidate": 28, "meanReward": 0.2224, "weightSha": "e7814f735cf1", "generateSeconds": 1.0}
+{"generation": 0, "candidate": 29, "meanReward": 0.2584, "weightSha": "c550e4407060", "generateSeconds": 1.0}
+{"generation": 0, "weightsAfter": "2017496a80f76325"}
+{"generation": 1, "candidate": 0, "meanReward": 0.2332, "weightSha": "f36d7e191f34", "generateSeconds": 1.0}
+{"generation": 1, "candidate": 1, "meanReward": 0.244, "weightSha": "d3e5f112461c", "generateSeconds": 1.0}
+{"generation": 1, "candidate": 2, "meanReward": 0.2548, "weightSha": "4ed70792a048", "generateSeconds": 1.1}
+{"generation": 1, "candidate": 3, "meanReward": 0.1792, "weightSha": "28935aa8f5f2", "generateSeconds": 2.3}
+{"generation": 1, "candidate": 4, "meanReward": 0.226, "weightSha": "85cbe43e082d", "generateSeconds": 1.0}
+{"generation": 1, "candidate": 5, "meanReward": 0.244, "weightSha": "cecc443a0d18", "generateSeconds": 1.1}
+{"generation": 1, "candidate": 6, "meanReward": 0.2188, "weightSha": "e92329104446", "generateSeconds": 1.0}
+{"generation": 1, "candidate": 7, "meanReward": 0.2728, "weightSha": "ac3e2a96e119", "generateSeconds": 1.0}
+{"generation": 1, "candidate": 8, "meanReward": 0.208, "weightSha": "e12debb9171d", "generateSeconds": 1.0}
+{"generation": 1, "candidate": 9, "meanReward": 0.2044, "weightSha": "ec847642d4da", "generateSeconds": 1.0}
+{"generation": 1, "candidate": 10, "meanReward": 0.2584, "weightSha": "19022e3c77fa", "generateSeconds": 1.0}
+{"generation": 1, "candidate": 11, "meanReward": 0.2656, "weightSha": "dda149ffd24c", "generateSeconds": 1.0}
+{"generation": 1, "candidate": 12, "meanReward": 0.2512, "weightSha": "a66f2ae0f175", "generateSeconds": 1.0}
+{"generation": 1, "candidate": 13, "meanReward": 0.226, "weightSha": "f6742a11c10c", "generateSeconds": 1.0}
+{"generation": 1, "candidate": 14, "meanReward": 0.2584, "weightSha": "21b3fe1c45bb", "generateSeconds": 1.0}
+{"generation": 1, "candidate": 15, "meanReward": 0.2368, "weightSha": "1ecdb77ea80f", "generateSeconds": 1.0}
+{"generation": 1, "candidate": 16, "meanReward": 0.2332, "weightSha": "c688df168001", "generateSeconds": 1.1}
+{"generation": 1, "candidate": 17, "meanReward": 0.2152, "weightSha": "3720cb6d14c9", "generateSeconds": 1.1}
+{"generation": 1, "candidate": 18, "meanReward": 0.2512, "weightSha": "e9aaacc754c2", "generateSeconds": 1.0}
+{"generation": 1, "candidate": 19, "meanReward": 0.2476, "weightSha": "c9a5a2a12b67", "generateSeconds": 1.0}
+{"generation": 1, "candidate": 20, "meanReward": 0.2404, "weightSha": "7c09d5467910", "generateSeconds": 0.9}
+{"generation": 1, "candidate": 21, "meanReward": 0.2188, "weightSha": "39a8b1408ffa", "generateSeconds": 1.0}
+{"generation": 1, "candidate": 22, "meanReward": 0.1936, "weightSha": "76c5e479adc3", "generateSeconds": 1.0}
+{"generation": 1, "candidate": 23, "meanReward": 0.0984, "weightSha": "57c0e0596aff", "generateSeconds": 1.0}
+{"generation": 1, "candidate": 24, "meanReward": 0.2224, "weightSha": "d0f2893d6d64", "generateSeconds": 1.0}
+{"generation": 1, "candidate": 25, "meanReward": 0.2476, "weightSha": "8ff5bc113203", "generateSeconds": 1.1}
+{"generation": 1, "candidate": 26, "meanReward": 0.2296, "weightSha": "a91098d7ed81", "generateSeconds": 1.0}
+{"generation": 1, "candidate": 27, "meanReward": 0.226, "weightSha": "bf0ad4bcf29b", "generateSeconds": 1.1}
+{"generation": 1, "candidate": 28, "meanReward": 0.2224, "weightSha": "3152ad86ca0a", "generateSeconds": 1.0}
+{"generation": 1, "candidate": 29, "meanReward": 0.24, "weightSha": "62e41a7fd94c", "generateSeconds": 1.8}
+{"generation": 1, "weightsAfter": "655880d782b4ec8f"}
+{"generation": 2, "candidate": 0, "meanReward": 0.244, "weightSha": "8ebcfab66594", "generateSeconds": 1.0}
+{"generation": 2, "candidate": 1, "meanReward": 0.2332, "weightSha": "f968e01f0337", "generateSeconds": 1.0}
+{"generation": 2, "candidate": 2, "meanReward": 0.232, "weightSha": "403d8d16f6a0", "generateSeconds": 1.7}
+{"generation": 2, "candidate": 3, "meanReward": 0.172, "weightSha": "43f959beebf0", "generateSeconds": 1.1}
+{"generation": 2, "candidate": 4, "meanReward": 0.226, "weightSha": "19bbc2ef7399", "generateSeconds": 1.0}
+{"generation": 2, "candidate": 5, "meanReward": 0.2296, "weightSha": "4e0e98d599bf", "generateSeconds": 1.0}
+{"generation": 2, "candidate": 6, "meanReward": 0.2356, "weightSha": "80fe86699638", "generateSeconds": 1.8}
+{"generation": 2, "candidate": 7, "meanReward": 0.244, "weightSha": "5350d0bdb838", "generateSeconds": 1.0}
+{"generation": 2, "candidate": 8, "meanReward": 0.1864, "weightSha": "890e312646c2", "generateSeconds": 1.8}
+{"generation": 2, "candidate": 9, "meanReward": 0.2116, "weightSha": "878093271142", "generateSeconds": 1.0}
+{"generation": 2, "candidate": 10, "meanReward": 0.2404, "weightSha": "b0c742710a35", "generateSeconds": 1.0}
+{"generation": 2, "candidate": 11, "meanReward": 0.2188, "weightSha": "eabee4e5cdf2", "generateSeconds": 1.1}
+{"generation": 2, "candidate": 12, "meanReward": 0.2368, "weightSha": "dc654ccda6b6", "generateSeconds": 1.0}
+{"generation": 2, "candidate": 13, "meanReward": 0.262, "weightSha": "193fb0dff3fb", "generateSeconds": 1.0}
+{"generation": 2, "candidate": 14, "meanReward": 0.2368, "weightSha": "9993d8c1bd28", "generateSeconds": 1.0}
+{"generation": 2, "candidate": 15, "meanReward": 0.262, "weightSha": "576754e1f883", "generateSeconds": 1.0}
+{"generation": 2, "candidate": 16, "meanReward": 0.2116, "weightSha": "60f186326be6", "generateSeconds": 1.0}
+{"generation": 2, "candidate": 17, "meanReward": 0.2404, "weightSha": "dffc52c17e45", "generateSeconds": 1.1}
+{"generation": 2, "candidate": 18, "meanReward": 0.2404, "weightSha": "cb59b36a8f5d", "generateSeconds": 1.0}
+{"generation": 2, "candidate": 19, "meanReward": 0.2008, "weightSha": "ffb9363795e8", "generateSeconds": 1.0}
+{"generation": 2, "candidate": 20, "meanReward": 0.2152, "weightSha": "aed840991393", "generateSeconds": 1.0}
+{"generation": 2, "candidate": 21, "meanReward": 0.222, "weightSha": "f20955a51edc", "generateSeconds": 1.0}
+{"generation": 2, "candidate": 22, "meanReward": 0.2292, "weightSha": "e910abc94380", "generateSeconds": 1.9}
+{"generation": 2, "candidate": 23, "meanReward": 0.226, "weightSha": "272069bf27bf", "generateSeconds": 1.8}
+{"generation": 2, "candidate": 24, "meanReward": 0.2548, "weightSha": "659a1e575df2", "generateSeconds": 1.0}
+{"generation": 2, "candidate": 25, "meanReward": 0.2512, "weightSha": "0f168e5e015b", "generateSeconds": 1.0}
+{"generation": 2, "candidate": 26, "meanReward": 0.2404, "weightSha": "136d78414923", "generateSeconds": 1.0}
+{"generation": 2, "candidate": 27, "meanReward": 0.2224, "weightSha": "b14caa05b087", "generateSeconds": 1.0}
+{"generation": 2, "candidate": 28, "meanReward": 0.2512, "weightSha": "ddd28e585105", "generateSeconds": 1.0}
+{"generation": 2, "candidate": 29, "meanReward": 0.2584, "weightSha": "91889aa1b6a6", "generateSeconds": 1.0}
+{"generation": 2, "weightsAfter": "cfecc532d72be1c8"}
+{"generation": 3, "candidate": 0, "meanReward": 0.2296, "weightSha": "984a99de3b82", "generateSeconds": 1.0}
+{"generation": 3, "candidate": 1, "meanReward": 0.2548, "weightSha": "1e614383e2f4", "generateSeconds": 1.0}
+{"generation": 3, "candidate": 2, "meanReward": 0.2656, "weightSha": "07444bc7bbb4", "generateSeconds": 1.1}
+{"generation": 3, "candidate": 3, "meanReward": 0.2728, "weightSha": "df383bfbb985", "generateSeconds": 1.1}
+{"generation": 3, "candidate": 4, "meanReward": 0.208, "weightSha": "acd8f8d53c0f", "generateSeconds": 1.0}
+{"generation": 3, "candidate": 5, "meanReward": 0.2116, "weightSha": "442ece9ec757", "generateSeconds": 1.0}
+{"generation": 3, "candidate": 6, "meanReward": 0.2332, "weightSha": "6adc8085e8bb", "generateSeconds": 1.1}
+{"generation": 3, "candidate": 7, "meanReward": 0.2728, "weightSha": "ab41b76ebfc1", "generateSeconds": 1.1}
+{"generation": 3, "candidate": 8, "meanReward": 0.2152, "weightSha": "b6193fc62c9d", "generateSeconds": 1.0}
+{"generation": 3, "candidate": 9, "meanReward": 0.2296, "weightSha": "38333abd686b", "generateSeconds": 1.0}
+{"generation": 3, "candidate": 10, "meanReward": 0.244, "weightSha": "64c7ca29f3f9", "generateSeconds": 1.0}
+{"generation": 3, "candidate": 11, "meanReward": 0.2332, "weightSha": "a96e3ee01bbe", "generateSeconds": 1.0}
+{"generation": 3, "candidate": 12, "meanReward": 0.226, "weightSha": "ae578d868248", "generateSeconds": 1.0}
+{"generation": 3, "candidate": 13, "meanReward": 0.2656, "weightSha": "ae5406670380", "generateSeconds": 1.1}
+{"generation": 3, "candidate": 14, "meanReward": 0.2296, "weightSha": "a2a3251f79bf", "generateSeconds": 1.0}
+{"generation": 3, "candidate": 15, "meanReward": 0.2292, "weightSha": "000f18ea80f0", "generateSeconds": 1.3}
+{"generation": 3, "candidate": 16, "meanReward": 0.226, "weightSha": "fc56a4b6fecf", "generateSeconds": 1.1}
+{"generation": 3, "candidate": 17, "meanReward": 0.2368, "weightSha": "ddabe044d2f0", "generateSeconds": 1.0}
+{"generation": 3, "candidate": 18, "meanReward": 0.2224, "weightSha": "8930672122d9", "generateSeconds": 1.0}
+{"generation": 3, "candidate": 19, "meanReward": 0.244, "weightSha": "59752404dbb3", "generateSeconds": 1.0}
+{"generation": 3, "candidate": 20, "meanReward": 0.2296, "weightSha": "c5483f702936", "generateSeconds": 1.0}
+{"generation": 3, "candidate": 21, "meanReward": 0.262, "weightSha": "1587f1d36cf2", "generateSeconds": 1.1}
+{"generation": 3, "candidate": 22, "meanReward": 0.244, "weightSha": "3b90ea7f1baa", "generateSeconds": 1.0}
+{"generation": 3, "candidate": 23, "meanReward": 0.2692, "weightSha": "62aa27fef411", "generateSeconds": 1.0}
+{"generation": 3, "candidate": 24, "meanReward": 0.2512, "weightSha": "cdaf79deb9cc", "generateSeconds": 1.0}
+{"generation": 3, "candidate": 25, "meanReward": 0.2548, "weightSha": "60e30e1b051e", "generateSeconds": 1.0}
+{"generation": 3, "candidate": 26, "meanReward": 0.2368, "weightSha": "79728ec3a4d6", "generateSeconds": 1.0}
+{"generation": 3, "candidate": 27, "meanReward": 0.2368, "weightSha": "4ff2c64186c1", "generateSeconds": 1.0}
+{"generation": 3, "candidate": 28, "meanReward": 0.2584, "weightSha": "21b18f03766d", "generateSeconds": 1.0}
+{"generation": 3, "candidate": 29, "meanReward": 0.2332, "weightSha": "50d2ea397f1e", "generateSeconds": 1.7}
+{"generation": 3, "weightsAfter": "2a6d4a41e1ed9e00"}
+{"generation": 4, "candidate": 0, "meanReward": 0.262, "weightSha": "6078249588a0", "generateSeconds": 1.1}
+{"generation": 4, "candidate": 1, "meanReward": 0.244, "weightSha": "e7db93e55e14", "generateSeconds": 1.1}
+{"generation": 4, "candidate": 2, "meanReward": 0.226, "weightSha": "712b01f77314", "generateSeconds": 1.0}
+{"generation": 4, "candidate": 3, "meanReward": 0.2476, "weightSha": "1fb60cee75aa", "generateSeconds": 1.8}
+{"generation": 4, "candidate": 4, "meanReward": 0.2512, "weightSha": "69db261493d9", "generateSeconds": 1.0}
+{"generation": 4, "candidate": 5, "meanReward": 0.2404, "weightSha": "72d4a477a2ce", "generateSeconds": 1.0}
+{"generation": 4, "candidate": 6, "meanReward": 0.2296, "weightSha": "8a39ae29e593", "generateSeconds": 1.0}
+{"generation": 4, "candidate": 7, "meanReward": 0.2512, "weightSha": "bf7047c8fb41", "generateSeconds": 1.2}
+{"generation": 4, "candidate": 8, "meanReward": 0.2332, "weightSha": "a27304b55e6a", "generateSeconds": 1.0}
+{"generation": 4, "candidate": 9, "meanReward": 0.2476, "weightSha": "422831016f0d", "generateSeconds": 1.5}
+{"generation": 4, "candidate": 10, "meanReward": 0.2548, "weightSha": "9a98efedd9b4", "generateSeconds": 1.0}
+{"generation": 4, "candidate": 11, "meanReward": 0.2548, "weightSha": "fb4ed57f656f", "generateSeconds": 1.0}
+{"generation": 4, "candidate": 12, "meanReward": 0.2512, "weightSha": "ffedadc75d8b", "generateSeconds": 1.0}
+{"generation": 4, "candidate": 13, "meanReward": 0.2512, "weightSha": "e75a7603f26e", "generateSeconds": 1.0}
+{"generation": 4, "candidate": 14, "meanReward": 0.226, "weightSha": "fb7f2f5553a3", "generateSeconds": 1.0}
+{"generation": 4, "candidate": 15, "meanReward": 0.2404, "weightSha": "b460711269c7", "generateSeconds": 1.0}
+{"generation": 4, "candidate": 16, "meanReward": 0.2728, "weightSha": "37c418208cbc", "generateSeconds": 1.0}
+{"generation": 4, "candidate": 17, "meanReward": 0.244, "weightSha": "0c362bdbdbba", "generateSeconds": 1.0}
+{"generation": 4, "candidate": 18, "meanReward": 0.244, "weightSha": "37ecb31bec74", "generateSeconds": 1.0}
+{"generation": 4, "candidate": 19, "meanReward": 0.244, "weightSha": "05c4dfba138b", "generateSeconds": 1.0}
+{"generation": 4, "candidate": 20, "meanReward": 0.1092, "weightSha": "123d07696a6c", "generateSeconds": 3.0}
+{"generation": 4, "candidate": 21, "meanReward": 0.2116, "weightSha": "67109da5e9df", "generateSeconds": 1.0}
+{"generation": 4, "candidate": 22, "meanReward": 0.2548, "weightSha": "0a82c288cb31", "generateSeconds": 1.0}
+{"generation": 4, "candidate": 23, "meanReward": 0.226, "weightSha": "b17fc1fe37de", "generateSeconds": 0.9}
+{"generation": 4, "candidate": 24, "meanReward": 0.2224, "weightSha": "10f872bed958", "generateSeconds": 1.0}
+{"generation": 4, "candidate": 25, "meanReward": 0.2728, "weightSha": "41a71bac134a", "generateSeconds": 0.9}
+{"generation": 4, "candidate": 26, "meanReward": 0.2476, "weightSha": "0a324f82ff2b", "generateSeconds": 0.9}
+{"generation": 4, "candidate": 27, "meanReward": 0.2404, "weightSha": "421903ecf047", "generateSeconds": 1.0}
+{"generation": 4, "candidate": 28, "meanReward": 0.262, "weightSha": "a3a990d45606", "generateSeconds": 1.1}
+{"generation": 4, "candidate": 29, "meanReward": 0.2368, "weightSha": "5775b6d4d4d6", "generateSeconds": 1.1}
+{"generation": 4, "weightsAfter": "1548aeaf7f144545"}

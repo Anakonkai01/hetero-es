@@ -1,0 +1,11 @@
+== 13:36:27 start sg2-gpt2-3060
+== 13:38:45 end sg2-gpt2-3060 exit 0
+== 13:38:45 start sg2-pythia-160m-3060
+== 13:40:58 end sg2-pythia-160m-3060 exit 0
+== 13:40:58 start sg2-opt-125m-3060
+== 13:42:22 end sg2-opt-125m-3060 exit 0
+== 13:42:22 start sg2-phi-1_5-3060
+== 13:45:22 end sg2-phi-1_5-3060 exit 0
+== 13:45:22 start custom-v2-3060
+== 13:45:29 end custom-v2-3060 exit 0
+== 13:45:29 SG2-DONE

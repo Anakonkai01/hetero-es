@@ -1,0 +1,76 @@
+{
+ "a": "NVIDIA GeForce RTX 5070 Ti",
+ "b": "NVIDIA GeForce RTX 5070 Ti",
+ "smA": 70,
+ "smB": 70,
+ "seeds": {
+  "12345": {
+   "tensors": 170,
+   "tensorsIdentical": 170,
+   "elements": 494032768,
+   "elementsInIdenticalTensors": 494032768,
+   "largestIdenticalTensor": 136134656,
+   "smallestDifferentTensor": 0,
+   "samples": {
+    "model.embed_tokens.weight": {
+     "compared": 8388608,
+     "equalFraction": 1.0,
+     "firstDifferentIndex": null,
+     "correlation": 0.9999999403953552
+    },
+    "model.layers.0.self_attn.qkv_proj.weight": {
+     "compared": 1032192,
+     "equalFraction": 1.0,
+     "firstDifferentIndex": null,
+     "correlation": 1.0
+    },
+    "model.layers.0.mlp.down_proj.weight": {
+     "compared": 4358144,
+     "equalFraction": 1.0,
+     "firstDifferentIndex": null,
+     "correlation": 1.0
+    },
+    "model.layers.0.input_layernorm.weight": {
+     "compared": 896,
+     "equalFraction": 1.0,
+     "firstDifferentIndex": null,
+     "correlation": 1.0
+    }
+   }
+  },
+  "987654321": {
+   "tensors": 170,
+   "tensorsIdentical": 170,
+   "elements": 494032768,
+   "elementsInIdenticalTensors": 494032768,
+   "largestIdenticalTensor": 136134656,
+   "smallestDifferentTensor": 0,
+   "samples": {
+    "model.embed_tokens.weight": {
+     "compared": 8388608,
+     "equalFraction": 1.0,
+     "firstDifferentIndex": null,
+     "correlation": 1.0
+    },
+    "model.layers.0.self_attn.qkv_proj.weight": {
+     "compared": 1032192,
+     "equalFraction": 1.0,
+     "firstDifferentIndex": null,
+     "correlation": 0.9999998807907104
+    },
+    "model.layers.0.mlp.down_proj.weight": {
+     "compared": 4358144,
+     "equalFraction": 1.0,
+     "firstDifferentIndex": null,
+     "correlation": 1.0
+    },
+    "model.layers.0.input_layernorm.weight": {
+     "compared": 896,
+     "equalFraction": 1.0,
+     "firstDifferentIndex": null,
+     "correlation": 0.9999998807907104
+    }
+   }
+  }
+ }
+}

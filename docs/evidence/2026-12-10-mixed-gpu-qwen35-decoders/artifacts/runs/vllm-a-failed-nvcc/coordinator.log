@@ -1,0 +1,21 @@
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 7480.80it/s]
+{"url": "http://100.110.165.40:8790", "recipeHash": "35bc43fa3c3246dfcc8082927ab6c9943d08e70ec19908b242ed6eba398b3836", "planHash": "e1ba5b72b047e4d628befe82d54d388c1e60229d6236664ebc58231bb56e84e3", "inputsHash": "de7433435e96364f3f91f0536125ba0d11ae34c1098166df0c0a47c8e23e7d8f"}
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/pc5070ti/projects/heteroes-vllm/runtime/src/heteroes/v3/__main__.py", line 238, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/pc5070ti/projects/heteroes-vllm/runtime/src/heteroes/v3/__main__.py", line 153, in main
+    distributed.serve(
+  File "/home/pc5070ti/projects/heteroes-vllm/runtime/src/heteroes/v3/distributed.py", line 145, in serve
+    summaries = coordinator.run(run.plan["generations"])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pc5070ti/projects/heteroes-vllm/runtime/src/heteroes/coordinator.py", line 743, in run
+    summaries.append(self.run_generation(generation))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pc5070ti/projects/heteroes-vllm/runtime/src/heteroes/coordinator.py", line 591, in run_generation
+    self._wait_until_complete(generation)
+  File "/home/pc5070ti/projects/heteroes-vllm/runtime/src/heteroes/coordinator.py", line 341, in _wait_until_complete
+    raise CoordinatorError(
+heteroes.coordinator.CoordinatorError: generation local/g0: no progress for 600.0 s (0 of 30 committed): are the workers alive?

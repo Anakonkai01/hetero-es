@@ -1,0 +1,6 @@
+Loading weights:   0%|          | 0/146 [00:00<?, ?it/s]Loading weights:   1%|          | 1/146 [00:00<01:55,  1.26it/s]Loading weights:  40%|███▉      | 58/146 [00:00<00:01, 87.94it/s]Loading weights:  63%|██████▎   | 92/146 [00:01<00:00, 104.35it/s]Loading weights:  80%|████████  | 117/146 [00:01<00:00, 97.94it/s]Loading weights:  93%|█████████▎| 136/146 [00:01<00:00, 99.35it/s]Loading weights: 100%|██████████| 146/146 [00:01<00:00, 86.55it/s]
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+{"tokens": 32, "text": "To create an equation that equals 81 using the numbers 3, 7, 25, and 50, we need"}
+{"tokens": 3, "text": "4648<|eot_id|>"}
+{"tokens": 32, "text": "Reproducible experiments are essential because they enable researchers to verify"}
+{"tokens": 25, "text": "Here are three prime numbers greater than 100:\n\n1. 101\n2. 103\n3. 107<|eot_id|>"}

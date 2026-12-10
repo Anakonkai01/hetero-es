@@ -1,0 +1,29 @@
+{
+ "model": "EleutherAI--pythia-160m",
+ "devices": {
+  "5070ti": {
+   "device": "NVIDIA GeForce RTX 5070 Ti",
+   "identity": "strict_generic_spike_v2",
+   "sameTokensAndStepShaAsFirst": true,
+   "steps": 128,
+   "medianSecondsPerDecodeStep": 0.356,
+   "text0": "\n\nA:\n\nYou can use the following formula to get the answer:\n$"
+  },
+  "3060": {
+   "device": "NVIDIA GeForce RTX 3060",
+   "identity": "strict_generic_spike_v2",
+   "sameTokensAndStepShaAsFirst": true,
+   "steps": 128,
+   "medianSecondsPerDecodeStep": 1.017,
+   "text0": "\n\nA:\n\nYou can use the following formula to get the answer:\n$"
+  },
+  "cpu": {
+   "device": "x86_64",
+   "identity": "strict_generic_spike_v2",
+   "sameTokensAndStepShaAsFirst": true,
+   "steps": 128,
+   "medianSecondsPerDecodeStep": 0.752,
+   "text0": "\n\nA:\n\nYou can use the following formula to get the answer:\n$"
+  }
+ }
+}

@@ -1,0 +1,25 @@
+Loading weights:   0%|          | 0/426 [00:00<?, ?it/s]Loading weights:  19%|█▊        | 79/426 [00:00<00:00, 755.51it/s]Loading weights:  55%|█████▍    | 234/426 [00:00<00:00, 1194.63it/s]Loading weights:  90%|█████████ | 384/426 [00:00<00:00, 1317.54it/s]Loading weights: 100%|██████████| 426/426 [00:00<00:00, 1269.54it/s]
+{"url": "http://100.110.165.40:8791", "recipeHash": "a2b5f08adc593ca7ff328307bb353a183286e7fbf6445be22878c76697ecc547", "planHash": "5e165ab9ee42cb75157e6654fe6d87f61dac21ea8ec98773006b1f401f887d9c", "inputsHash": "22e5149168b172c7de52d1ade1c8f85791b198c4bcec60bf569cd2a66d9cd1ad"}
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/pc5070ti/projects/heteroes-vllm/runtime/src/heteroes/v3/__main__.py", line 238, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/pc5070ti/projects/heteroes-vllm/runtime/src/heteroes/v3/__main__.py", line 153, in main
+    distributed.serve(
+  File "/home/pc5070ti/projects/heteroes-vllm/runtime/src/heteroes/v3/distributed.py", line 145, in serve
+    summaries = coordinator.run(run.plan["generations"])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pc5070ti/projects/heteroes-vllm/runtime/src/heteroes/coordinator.py", line 743, in run
+    summaries.append(self.run_generation(generation))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pc5070ti/projects/heteroes-vllm/runtime/src/heteroes/coordinator.py", line 634, in run_generation
+    publication = prepare_publication(self.model, self.schema, self.models_dir)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pc5070ti/projects/heteroes-vllm/runtime/src/heteroes/model/weights_io.py", line 124, in prepare_publication
+    sha = write_weights(model, schema, temporary, slab_elements)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pc5070ti/projects/heteroes-vllm/runtime/src/heteroes/model/weights_io.py", line 60, in write_weights
+    file.write(data)
+OSError: [Errno 28] No space left on device

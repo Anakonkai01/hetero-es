@@ -1,0 +1,6 @@
+Loading weights:   0%|          | 0/341 [00:00<?, ?it/s]Loading weights:  72%|███████▏  | 247/341 [00:00<00:00, 2467.45it/s]Loading weights: 100%|██████████| 341/341 [00:00<00:00, 2554.26it/s]
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer CodeGenTokenizer. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+{"tokens": 32, "text": "\n\nAnswer: 3x + 7 = 81\n\nExercise 2: Solve the equation 2x + 5 = 17. Show your wor"}
+{"tokens": 32, "text": "\n\nExercise 3: What is the product of 9 and 8? Answer with the number only.\n\nExer"}
+{"tokens": 32, "text": "\nAnswer: Reproducible experiments matter because they allow scientists to verify"}
+{"tokens": 32, "text": "\n    \"\"\"\n    def is_prime(n: int) -> bool:\n        \"\"\"\n        Given an integer "}

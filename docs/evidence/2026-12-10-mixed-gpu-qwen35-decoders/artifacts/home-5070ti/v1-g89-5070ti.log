@@ -1,0 +1,83 @@
+INFO 12-09 15:17:19 [__init__.py:216] Automatically detected platform cuda.
+INFO 12-09 15:17:20 [arg_utils.py:504] HF_HUB_OFFLINE is True, replace model_id [/home/pc5070ti/heteroes-experiments/vllm-reward-noise-20261209/ckpt/vllm-model-g89] to model_path [/home/pc5070ti/heteroes-experiments/vllm-reward-noise-20261209/ckpt/vllm-model-g89]
+INFO 12-09 15:17:20 [arg_utils.py:504] HF_HUB_OFFLINE is True, replace model_id [/home/pc5070ti/heteroes-experiments/vllm-reward-noise-20261209/ckpt/vllm-model-g89] to model_path [/home/pc5070ti/heteroes-experiments/vllm-reward-noise-20261209/ckpt/vllm-model-g89]
+INFO 12-09 15:17:20 [utils.py:233] non-default args: {'dtype': 'float16', 'seed': 0, 'enable_prefix_caching': False, 'gpu_memory_utilization': 0.7, 'disable_log_stats': True, 'worker_extension_cls': 'probe_vllm_rewards.NoiseExtension', 'model': '/home/pc5070ti/heteroes-experiments/vllm-reward-noise-20261209/ckpt/vllm-model-g89'}
+INFO 12-09 15:17:20 [model.py:547] Resolved architecture: Qwen2ForCausalLM
+`torch_dtype` is deprecated! Use `dtype` instead!
+WARNING 12-09 15:17:20 [model.py:1733] Casting torch.bfloat16 to torch.float16.
+INFO 12-09 15:17:20 [model.py:1510] Using max model len 32768
+INFO 12-09 15:17:20 [scheduler.py:205] Chunked prefill is enabled with max_num_batched_tokens=8192.
+[1;36m(EngineCore_DP0 pid=382981)[0;0m INFO 12-09 15:17:20 [core.py:644] Waiting for init message from front-end.
+[1;36m(EngineCore_DP0 pid=382981)[0;0m INFO 12-09 15:17:20 [core.py:77] Initializing a V1 LLM engine (v0.11.0) with config: model='/home/pc5070ti/heteroes-experiments/vllm-reward-noise-20261209/ckpt/vllm-model-g89', speculative_config=None, tokenizer='/home/pc5070ti/heteroes-experiments/vllm-reward-noise-20261209/ckpt/vllm-model-g89', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.float16, max_seq_len=32768, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, disable_custom_all_reduce=False, quantization=None, enforce_eager=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_fallback=False, disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser=''), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None), seed=0, served_model_name=/home/pc5070ti/heteroes-experiments/vllm-reward-noise-20261209/ckpt/vllm-model-g89, enable_prefix_caching=False, chunked_prefill_enabled=True, pooler_config=None, compilation_config={"level":3,"debug_dump_path":"","cache_dir":"","backend":"","custom_ops":[],"splitting_ops":["vllm.unified_attention","vllm.unified_attention_with_output","vllm.mamba_mixer2","vllm.mamba_mixer","vllm.short_conv","vllm.linear_attention","vllm.plamo2_mamba_mixer","vllm.gdn_attention","vllm.sparse_attn_indexer"],"use_inductor":true,"compile_sizes":[],"inductor_compile_config":{"enable_auto_functionalized_v2":false},"inductor_passes":{},"cudagraph_mode":[2,1],"use_cudagraph":true,"cudagraph_num_of_warmups":1,"cudagraph_capture_sizes":[512,504,496,488,480,472,464,456,448,440,432,424,416,408,400,392,384,376,368,360,352,344,336,328,320,312,304,296,288,280,272,264,256,248,240,232,224,216,208,200,192,184,176,168,160,152,144,136,128,120,112,104,96,88,80,72,64,56,48,40,32,24,16,8,4,2,1],"cudagraph_copy_inputs":false,"full_cuda_graph":false,"use_inductor_graph_partition":false,"pass_config":{},"max_capture_size":512,"local_cache_dir":null}
+[1;36m(EngineCore_DP0 pid=382981)[0;0m INFO 12-09 15:17:21 [worker_base.py:243] Injected <class 'probe_vllm_rewards.NoiseExtension'> into <class 'vllm.v1.worker.gpu_worker.Worker'> for extended collective_rpc calls ['_digest', 'probe_perturb', 'probe_restore', 'probe_save', 'probe_snapshot', 'probe_update']
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[1;36m(EngineCore_DP0 pid=382981)[0;0m INFO 12-09 15:17:22 [parallel_state.py:1208] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, TP rank 0, EP rank 0
+[1;36m(EngineCore_DP0 pid=382981)[0;0m WARNING 12-09 15:17:22 [topk_topp_sampler.py:66] FlashInfer is not available. Falling back to the PyTorch-native implementation of top-p & top-k sampling. For the best performance, please install FlashInfer.
+[1;36m(EngineCore_DP0 pid=382981)[0;0m INFO 12-09 15:17:22 [gpu_model_runner.py:2602] Starting to load model /home/pc5070ti/heteroes-experiments/vllm-reward-noise-20261209/ckpt/vllm-model-g89...
+[1;36m(EngineCore_DP0 pid=382981)[0;0m INFO 12-09 15:17:22 [gpu_model_runner.py:2634] Loading model from scratch...
+[1;36m(EngineCore_DP0 pid=382981)[0;0m INFO 12-09 15:17:22 [cuda.py:366] Using Flash Attention backend on V1 engine.
+[1;36m(EngineCore_DP0 pid=382981)[0;0m Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+[1;36m(EngineCore_DP0 pid=382981)[0;0m Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00, 12.27it/s]
+[1;36m(EngineCore_DP0 pid=382981)[0;0m 
+[1;36m(EngineCore_DP0 pid=382981)[0;0m INFO 12-09 15:17:22 [default_loader.py:267] Loading weights took 0.09 seconds
+[1;36m(EngineCore_DP0 pid=382981)[0;0m INFO 12-09 15:17:22 [gpu_model_runner.py:2653] Model loading took 0.9269 GiB and 0.158988 seconds
+[1;36m(EngineCore_DP0 pid=382981)[0;0m INFO 12-09 15:17:24 [backends.py:548] Using cache directory: /home/pc5070ti/.cache/vllm/torch_compile_cache/bd7917815a/rank_0_0/backbone for vLLM's torch.compile
+[1;36m(EngineCore_DP0 pid=382981)[0;0m INFO 12-09 15:17:24 [backends.py:559] Dynamo bytecode transform time: 1.71 s
+In file included from /home/pc5070ti/miniforge3/envs/ai/include/python3.12/Python.h:12,
+                 from /tmp/tmplfojtc15/cuda_utils.c:5:
+/home/pc5070ti/miniforge3/envs/ai/include/python3.12/pyconfig.h:1874:9: warning: ‘_POSIX_C_SOURCE’ redefined
+ 1874 | #define _POSIX_C_SOURCE 200809L
+      |         ^~~~~~~~~~~~~~~
+In file included from /usr/include/x86_64-linux-gnu/bits/libc-header-start.h:33,
+                 from /usr/include/stdlib.h:26,
+                 from /home/pc5070ti/heteroes-experiments/esgoc-20261203/venv/lib/python3.12/site-packages/triton/backends/nvidia/include/cuda.h:56,
+                 from /tmp/tmplfojtc15/cuda_utils.c:1:
+/usr/include/features.h:319:10: note: this is the location of the previous definition
+  319 | # define _POSIX_C_SOURCE        202405L
+      |          ^~~~~~~~~~~~~~~
+[1;36m(EngineCore_DP0 pid=382981)[0;0m INFO 12-09 15:17:25 [backends.py:197] Cache the graph for dynamic shape for later use
+[1;36m(EngineCore_DP0 pid=382981)[0;0m INFO 12-09 15:17:30 [backends.py:218] Compiling a graph for dynamic shape takes 6.13 s
+[1;36m(EngineCore_DP0 pid=382981)[0;0m INFO 12-09 15:17:35 [monitor.py:34] torch.compile takes 7.84 s in total
+[1;36m(EngineCore_DP0 pid=382981)[0;0m INFO 12-09 15:17:35 [gpu_worker.py:298] Available KV cache memory: 8.42 GiB
+[1;36m(EngineCore_DP0 pid=382981)[0;0m INFO 12-09 15:17:35 [kv_cache_utils.py:1087] GPU KV cache size: 736,128 tokens
+[1;36m(EngineCore_DP0 pid=382981)[0;0m INFO 12-09 15:17:35 [kv_cache_utils.py:1091] Maximum concurrency for 32,768 tokens per request: 22.46x
+[1;36m(EngineCore_DP0 pid=382981)[0;0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   0%|          | 0/67 [00:00<?, ?it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  12%|█▏        | 8/67 [00:00<00:00, 75.23it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  24%|██▍       | 16/67 [00:00<00:00, 77.87it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  37%|███▋      | 25/67 [00:00<00:00, 80.31it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  51%|█████     | 34/67 [00:00<00:00, 82.22it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  64%|██████▍   | 43/67 [00:00<00:00, 81.02it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  78%|███████▊  | 52/67 [00:00<00:00, 81.38it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  91%|█████████ | 61/67 [00:00<00:00, 81.55it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE): 100%|██████████| 67/67 [00:00<00:00, 78.67it/s]
+[1;36m(EngineCore_DP0 pid=382981)[0;0m Capturing CUDA graphs (decode, FULL):   0%|          | 0/35 [00:00<?, ?it/s]Capturing CUDA graphs (decode, FULL):  20%|██        | 7/35 [00:00<00:00, 65.63it/s]Capturing CUDA graphs (decode, FULL):  49%|████▊     | 17/35 [00:00<00:00, 84.57it/s]Capturing CUDA graphs (decode, FULL):  77%|███████▋  | 27/35 [00:00<00:00, 89.86it/s]Capturing CUDA graphs (decode, FULL): 100%|██████████| 35/35 [00:00<00:00, 88.92it/s]
+[1;36m(EngineCore_DP0 pid=382981)[0;0m INFO 12-09 15:17:37 [gpu_model_runner.py:3480] Graph capturing finished in 2 secs, took 0.32 GiB
+[1;36m(EngineCore_DP0 pid=382981)[0;0m INFO 12-09 15:17:37 [core.py:210] init engine (profile, create kv cache, warmup model) took 14.54 seconds
+INFO 12-09 15:17:37 [llm.py:306] Supported_tasks: ['generate']
+{"generation": 0, "candidate": 0, "meanReward": 0.2004, "weightSha": "814bd771d5cc", "generateSeconds": 1.8}
+{"generation": 0, "candidate": 1, "meanReward": 0.1864, "weightSha": "1a65fb981935", "generateSeconds": 1.0}
+{"generation": 0, "candidate": 2, "meanReward": 0.19, "weightSha": "f6aacb211da9", "generateSeconds": 1.1}
+{"generation": 0, "candidate": 3, "meanReward": 0.1828, "weightSha": "bbca7f70d3eb", "generateSeconds": 0.9}
+{"generation": 0, "candidate": 4, "meanReward": 0.1864, "weightSha": "2ae0e897558e", "generateSeconds": 1.0}
+{"generation": 0, "candidate": 5, "meanReward": 0.1668, "weightSha": "6baf4c91c04c", "generateSeconds": 1.8}
+{"generation": 0, "candidate": 6, "meanReward": 0.1704, "weightSha": "547ac871b064", "generateSeconds": 1.8}
+{"generation": 0, "candidate": 7, "meanReward": 0.1864, "weightSha": "5e2b056f8fc2", "generateSeconds": 0.9}
+{"generation": 0, "candidate": 8, "meanReward": 0.1468, "weightSha": "502e88e763a6", "generateSeconds": 1.4}
+{"generation": 0, "candidate": 9, "meanReward": 0.1756, "weightSha": "614620692d19", "generateSeconds": 1.0}
+{"generation": 0, "candidate": 10, "meanReward": 0.1544, "weightSha": "2080403b1e08", "generateSeconds": 1.9}
+{"generation": 0, "candidate": 11, "meanReward": 0.172, "weightSha": "52df646e0a2e", "generateSeconds": 1.1}
+{"generation": 0, "candidate": 12, "meanReward": 0.1792, "weightSha": "c8194a75b005", "generateSeconds": 0.9}
+{"generation": 0, "candidate": 13, "meanReward": 0.1684, "weightSha": "072bfc9ea372", "generateSeconds": 1.0}
+{"generation": 0, "candidate": 14, "meanReward": 0.174, "weightSha": "9f10ec346941", "generateSeconds": 1.8}
+{"generation": 0, "candidate": 15, "meanReward": 0.1504, "weightSha": "ed2e4eaa80ad", "generateSeconds": 1.0}
+{"generation": 0, "candidate": 16, "meanReward": 0.15, "weightSha": "2c352979bc30", "generateSeconds": 1.8}
+{"generation": 0, "candidate": 17, "meanReward": 0.172, "weightSha": "8a223e94fdd1", "generateSeconds": 1.1}
+{"generation": 0, "candidate": 18, "meanReward": 0.1828, "weightSha": "e08cc81d8a14", "generateSeconds": 1.1}
+{"generation": 0, "candidate": 19, "meanReward": 0.1756, "weightSha": "ee3d19eb515f", "generateSeconds": 1.0}
+{"generation": 0, "candidate": 20, "meanReward": 0.19, "weightSha": "faecc4d628c5", "generateSeconds": 1.0}
+{"generation": 0, "candidate": 21, "meanReward": 0.2044, "weightSha": "98c6e892d289", "generateSeconds": 1.1}
+{"generation": 0, "candidate": 22, "meanReward": 0.1756, "weightSha": "7890a4ced4b8", "generateSeconds": 0.9}
+{"generation": 0, "candidate": 23, "meanReward": 0.1864, "weightSha": "82d742818f13", "generateSeconds": 1.0}
+{"generation": 0, "candidate": 24, "meanReward": 0.1748, "weightSha": "2692816f4b21", "generateSeconds": 1.7}
+{"generation": 0, "candidate": 25, "meanReward": 0.172, "weightSha": "4107ba28d9fe", "generateSeconds": 1.1}
+{"generation": 0, "candidate": 26, "meanReward": 0.1864, "weightSha": "c2fd0f7d46b1", "generateSeconds": 1.1}
+{"generation": 0, "candidate": 27, "meanReward": 0.1752, "weightSha": "2d96f689d36e", "generateSeconds": 1.8}
+{"generation": 0, "candidate": 28, "meanReward": 0.1612, "weightSha": "0fc0db8fd4ab", "generateSeconds": 1.0}
+{"generation": 0, "candidate": 29, "meanReward": 0.172, "weightSha": "9bd3368abc2a", "generateSeconds": 1.1}

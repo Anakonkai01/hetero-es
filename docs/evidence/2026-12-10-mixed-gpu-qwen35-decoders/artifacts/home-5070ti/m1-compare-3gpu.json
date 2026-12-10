@@ -1,0 +1,99 @@
+{
+ "Qwen--Qwen2.5-0.5B-Instruct": {
+  "devices": [
+   "3060",
+   "4070ti",
+   "5070ti"
+  ],
+  "heteroesAllShaEqual": true,
+  "restoreEqualsBaseEverywhere": true,
+  "esgocPerturbedShaDistinct": 3,
+  "esgocRanOn": [
+   "3060",
+   "4070ti",
+   "5070ti"
+  ],
+  "errors": {}
+ },
+ "Qwen--Qwen2.5-1.5B-Instruct": {
+  "devices": [
+   "3060",
+   "4070ti",
+   "5070ti"
+  ],
+  "heteroesAllShaEqual": true,
+  "restoreEqualsBaseEverywhere": true,
+  "esgocPerturbedShaDistinct": 3,
+  "esgocRanOn": [
+   "3060",
+   "4070ti",
+   "5070ti"
+  ],
+  "errors": {}
+ },
+ "Qwen--Qwen3-0.6B": {
+  "devices": [
+   "3060",
+   "4070ti",
+   "5070ti"
+  ],
+  "heteroesAllShaEqual": true,
+  "restoreEqualsBaseEverywhere": true,
+  "esgocPerturbedShaDistinct": 3,
+  "esgocRanOn": [
+   "3060",
+   "4070ti",
+   "5070ti"
+  ],
+  "errors": {}
+ },
+ "unsloth--Llama-3.2-1B-Instruct": {
+  "devices": [
+   "3060",
+   "4070ti",
+   "5070ti"
+  ],
+  "heteroesAllShaEqual": true,
+  "restoreEqualsBaseEverywhere": true,
+  "esgocPerturbedShaDistinct": 3,
+  "esgocRanOn": [
+   "3060",
+   "4070ti",
+   "5070ti"
+  ],
+  "errors": {}
+ },
+ "HuggingFaceTB--SmolLM2-360M-Instruct": {
+  "devices": [
+   "3060",
+   "4070ti",
+   "5070ti"
+  ],
+  "heteroesAllShaEqual": true,
+  "restoreEqualsBaseEverywhere": true,
+  "esgocPerturbedShaDistinct": 3,
+  "esgocRanOn": [
+   "3060",
+   "4070ti",
+   "5070ti"
+  ],
+  "errors": {}
+ },
+ "Qwen--Qwen3.5-4B": {
+  "devices": [
+   "3060",
+   "4070ti",
+   "5070ti"
+  ],
+  "heteroesAllShaEqual": true,
+  "restoreEqualsBaseEverywhere": true,
+  "esgocPerturbedShaDistinct": 1,
+  "esgocRanOn": [
+   "3060"
+  ],
+  "errors": {
+   "5070ti": "OutOfMemoryError('CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a t",
+   "4070ti": "OutOfMemoryError('CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a t"
+  }
+ }
+}

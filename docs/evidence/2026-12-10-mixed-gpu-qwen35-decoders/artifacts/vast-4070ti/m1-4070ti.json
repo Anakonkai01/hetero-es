@@ -1,0 +1,161 @@
+{
+ "gpu": "NVIDIA GeForce RTX 4070 Ti",
+ "sm": 60,
+ "torch": "2.13.0+cu130",
+ "host": "d976a236e595",
+ "models": {
+  "Qwen--Qwen2.5-0.5B-Instruct": {
+   "path": "/root/hx/hf/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775",
+   "modelType": "qwen2",
+   "architectures": [
+    "Qwen2ForCausalLM"
+   ],
+   "heteroes": {
+    "schemaHash": "0b21250e331398a266785dc473da3a8b8f5e8f98fa15e9044637d742eb7845ec",
+    "parameters": 494032768,
+    "base": "c9118c8a4903c0a84700deeaf7b1929c354dfcf6d6805c08d9afb22cfd5d22c7",
+    "perturb11": "01d2b4ded1c0d6e3055b5a30a41d28d2989a6edb93ee8a13c8672b724b4702d0",
+    "restore11": "c9118c8a4903c0a84700deeaf7b1929c354dfcf6d6805c08d9afb22cfd5d22c7",
+    "perturb12": "58dab3312016a1d96b996d9f9717a05c3aa3903b934a9823fbd62fe612a24cb0",
+    "restore12": "c9118c8a4903c0a84700deeaf7b1929c354dfcf6d6805c08d9afb22cfd5d22c7",
+    "update30": "04850979a9f2104dbebc89c2764e496d853dd6b86d1daab26dd1bdc623f6ba9f",
+    "seconds": 16.612136609852314,
+    "restoreEqualsBase": true
+   },
+   "esgoc": {
+    "base": "e30379bcc709e5b0f7b56517f6dfd221893d8d7ac841b185df9e79b05dbb4051",
+    "perturb11": "37b27048103f90858e05b222994ebe87d1e19bdb3be92a116807a18dc035a682",
+    "differAfter1Cycle": 41683316,
+    "differAfter30Cycles": 249850708,
+    "parameters": 494032768
+   }
+  },
+  "Qwen--Qwen2.5-1.5B-Instruct": {
+   "path": "/root/hx/hf/hub/models--Qwen--Qwen2.5-1.5B-Instruct/snapshots/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+   "modelType": "qwen2",
+   "architectures": [
+    "Qwen2ForCausalLM"
+   ],
+   "heteroes": {
+    "schemaHash": "73f3902fcc836d6d9a8d1692f7c162939ba9bdb7721e8f38ab6a769b897242e0",
+    "parameters": 1543714304,
+    "base": "8948e45649405ba057c0d470711e9ab8da490a00060da13d9d66ba9b1d0e51de",
+    "perturb11": "f2a84ee0d23af176705d2c526729082bcdcd3cb0d82fd80e94961e51b965b2fc",
+    "restore11": "8948e45649405ba057c0d470711e9ab8da490a00060da13d9d66ba9b1d0e51de",
+    "perturb12": "76657c1d41534d14c5930a2ac1735171ba147f8955e388771aca6c7a8397052f",
+    "restore12": "8948e45649405ba057c0d470711e9ab8da490a00060da13d9d66ba9b1d0e51de",
+    "update30": "d3f8c7a76c4a9dd67187c9e9495d4cfd33e0618ca83314f903ecd7be64af9e74",
+    "seconds": 46.39102119393647,
+    "restoreEqualsBase": true
+   },
+   "esgoc": {
+    "base": "204f7cf2d495294f8fc4b0e71c229eb70ac6a33cd81db3a7a1b32abffe4f26fd",
+    "perturb11": "8ecdadc7d29729d5b628b095612a89b012c7403e8926c54f0fc07ce66eba3ee8",
+    "differAfter1Cycle": 97592231,
+    "differAfter30Cycles": 671167192,
+    "parameters": 1543714304
+   }
+  },
+  "Qwen--Qwen3-0.6B": {
+   "path": "/root/hx/hf/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca",
+   "modelType": "qwen3",
+   "architectures": [
+    "Qwen3ForCausalLM"
+   ],
+   "heteroes": {
+    "schemaHash": "2f56be4f7c231d031d4810e11c19b6e5099994388fecb377ae6326840c3c9b7c",
+    "parameters": 596049920,
+    "base": "eb8914c168c6f02e95914baf67f1ba76ad8678bc0f6dd5195508ffcd8bbfc903",
+    "perturb11": "21a9a0ed6bb085525d138f18998dac0488501d75ac0563d60d881bfeedfef6a0",
+    "restore11": "eb8914c168c6f02e95914baf67f1ba76ad8678bc0f6dd5195508ffcd8bbfc903",
+    "perturb12": "01879f59224eeae90094885a9f93c079f709dd823b4f464c3c1e285c8fb59d95",
+    "restore12": "eb8914c168c6f02e95914baf67f1ba76ad8678bc0f6dd5195508ffcd8bbfc903",
+    "update30": "b2ef18be926f44f4a4dadcff2b398e6faa681b80eff7e9326340b86630877d96",
+    "seconds": 18.554131626151502,
+    "restoreEqualsBase": true
+   },
+   "esgoc": {
+    "base": "3713f4c18955d0297dee4cd6beae6cc50bc67a3a41cd3620357ab0e7a805abbb",
+    "perturb11": "eff678020b00312bf9e604495622fd5b9211656565581479fa4b49fcc38a5bec",
+    "differAfter1Cycle": 38377274,
+    "differAfter30Cycles": 260175034,
+    "parameters": 596049920
+   }
+  },
+  "unsloth--Llama-3.2-1B-Instruct": {
+   "path": "/root/hx/hf/hub/models--unsloth--Llama-3.2-1B-Instruct/snapshots/5a8abab4a5d6f164389b1079fb721cfab8d7126c",
+   "modelType": "llama",
+   "architectures": [
+    "LlamaForCausalLM"
+   ],
+   "heteroes": {
+    "schemaHash": "35b5e15ab55d927959fe28550cfc241873de2a55e5c45a80493b140a0eb3993e",
+    "parameters": 1235814400,
+    "base": "c93ebfb49a39ae28068a585302a60f54bce3ef8f26d43eed399f0cfb33183d28",
+    "perturb11": "4531f77e73f8ffd09d3293bbfbe45e60e9d07c7c2439650cd18acc402f175ea2",
+    "restore11": "c93ebfb49a39ae28068a585302a60f54bce3ef8f26d43eed399f0cfb33183d28",
+    "perturb12": "d055452dfc16c98904ebc4c50d7bd1dd9f84d69e1110e4e9a3e03b02382c07bf",
+    "restore12": "c93ebfb49a39ae28068a585302a60f54bce3ef8f26d43eed399f0cfb33183d28",
+    "update30": "b26ec590776f11a64617d478caa7384aa24cdd75212e8009c8bedfa71d4271c5",
+    "seconds": 40.25772261014208,
+    "restoreEqualsBase": true
+   },
+   "esgoc": {
+    "base": "13fdd11e8eb373c44a2da7f3e485972262240fbfe78dd18858e3d725235b7338",
+    "perturb11": "ffc806daa5e7082b95f1b84dfd95b1ec79dfa50cb48cf2660200050c3985e99a",
+    "differAfter1Cycle": 98390745,
+    "differAfter30Cycles": 578550677,
+    "parameters": 1235814400
+   }
+  },
+  "HuggingFaceTB--SmolLM2-360M-Instruct": {
+   "path": "/root/hx/hf/hub/models--HuggingFaceTB--SmolLM2-360M-Instruct/snapshots/a10cc1512eabd3dde888204e902eca88bddb4951",
+   "modelType": "llama",
+   "architectures": [
+    "LlamaForCausalLM"
+   ],
+   "heteroes": {
+    "schemaHash": "d666a5b09c61148b0340430fc1ef0b380b1da7acc241847ddd5ec276cae31f36",
+    "parameters": 361821120,
+    "base": "676d187bcf3fca78e04351a9ba5d8fe1a545f31f1da5e4d7e15a44612ab54136",
+    "perturb11": "cd891dc05de7be35387bb678a13b0c421d065b0ca670dd201548a90779fbc24f",
+    "restore11": "676d187bcf3fca78e04351a9ba5d8fe1a545f31f1da5e4d7e15a44612ab54136",
+    "perturb12": "a72017b6bed3ecf4fd1a897ccbb9cd285092969ca598f7ce19f9c253d78785d3",
+    "restore12": "676d187bcf3fca78e04351a9ba5d8fe1a545f31f1da5e4d7e15a44612ab54136",
+    "update30": "03c60756d02a465916199c2ab60a65a7e09fa65b589f447d1abdb916af1cfb0d",
+    "seconds": 11.715404135873541,
+    "restoreEqualsBase": true
+   },
+   "esgoc": {
+    "base": "614f05e7f923e51950a4883a8fa7bb04cdc4408bfad7f8e7b6848b1fcbd7415c",
+    "perturb11": "0da265c5a94f42e77e1958c83b2cb3918bf029f81c3a4ba07f2ae67800d8bf0e",
+    "differAfter1Cycle": 6017451,
+    "differAfter30Cycles": 58552924,
+    "parameters": 361821120
+   }
+  },
+  "Qwen--Qwen3.5-4B": {
+   "path": "/root/hx/hf/hub/models--Qwen--Qwen3.5-4B/snapshots/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+   "modelType": "qwen3_5",
+   "architectures": [
+    "Qwen3_5ForConditionalGeneration"
+   ],
+   "heteroes": {
+    "schemaHash": "45b553f8dd83113057a75c3e4163897a93f4ee46ad3700403de2622181c1906f",
+    "parameters": 4205751296,
+    "base": "de3c218a9f31b09a4da80bdd4d7f80847849b1d2315934bdf2f01ec9e46241de",
+    "perturb11": "f0b895bfb5ea1dd60450ac9145e633a9bc62b067628aa1d552b2a5ebfc78166c",
+    "restore11": "de3c218a9f31b09a4da80bdd4d7f80847849b1d2315934bdf2f01ec9e46241de",
+    "perturb12": "0bb0ad597b56f4ecbd089b380b656ac9cbb50ebaeb442cef24d84c2eabd422b8",
+    "restore12": "de3c218a9f31b09a4da80bdd4d7f80847849b1d2315934bdf2f01ec9e46241de",
+    "update30": "41073b0f910179ac89a5a126b30a58c03c75a345365b374ce958308c5edfe8cd",
+    "seconds": 137.12114341603592,
+    "restoreEqualsBase": true
+   },
+   "esgoc": {
+    "error": "OutOfMemoryError('CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a total capacity of 11.59 GiB of which 35.75 MiB is free. Process 4696 has 85.04 MiB memory in use. Process 438650 has 11.31 GiB memory in use. Of the allocated memory 11.07 GiB is allocated by PyTorch, and 19.70 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CU",
+    "trace": "Traceback (most recent call last):\n  File \"/root/hx/work/m1_layer1.py\", line 108, in main\n    entry[part] = fn(path)\n                  ^^^^^^^^\n  File \"/root/hx/work/m1_layer1.py\", line 69, in esgoc_part\n    base = {n: p.detach().clone() for n, p in model.named_parameters()}\n               ^^^^^^^^^^^^^^^^^^\ntorch.OutOfMemoryError: CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a total capacity of 11.59 GiB of which 35.75 MiB is free. Process 4696 has 85.04 MiB memory in use. Process 438650 has 11.31 GiB memory in use. Of the allocated memory 11.07 GiB is allocated by PyTorch, and 19.70 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)\n"
+   }
+  }
+ }
+}

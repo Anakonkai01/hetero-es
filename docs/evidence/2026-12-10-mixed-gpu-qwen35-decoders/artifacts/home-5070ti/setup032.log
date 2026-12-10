@@ -1,0 +1,5 @@
+
+[notice] A new release of pip is available: 25.0.1 -> 26.3
+[notice] To update, run: python3 -m pip install --upgrade pip
+vllm 0.32.0 torch 2.13.0+cu130
+SETUP032-DONE

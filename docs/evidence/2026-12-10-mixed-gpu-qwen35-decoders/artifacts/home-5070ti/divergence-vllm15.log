@@ -1,0 +1,17 @@
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 7061.04it/s]
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 7581.94it/s]
+g0: A 0ac6fb836797 B 195cdf36bc8a  |A-B| 0.1491  moved 2.0309  ratio 0.073  different 50.1%  reward 0.0356/0.0358
+g1: A 5c1c118376a7 B 0b0a0c6649d9  |A-B| 0.2696  moved 2.8720  ratio 0.094  different 69.5%  reward 0.0371/0.0373
+g2: A 81b1b0b5ca76 B 4470bad8870a  |A-B| 0.6319  moved 3.5174  ratio 0.180  different 86.5%  reward 0.0428/0.0427
+g3: A 7ed0962d39d7 B 0e238eba110f  |A-B| 0.7462  moved 4.0615  ratio 0.184  different 88.6%  reward 0.0402/0.0404
+g4: A db9cc49de810 B 0a04e4a9a373  |A-B| 0.8682  moved 4.5410  ratio 0.191  different 90.2%  reward 0.0405/0.0405
+g5: A 267c593f07b6 B 587d37c64c20  |A-B| 1.0208  moved 4.9745  ratio 0.205  different 91.6%  reward 0.0412/0.0418
+g6: A b91e4b28895d B 8c6da41a0903  |A-B| 1.1033  moved 5.3731  ratio 0.205  different 92.2%  reward 0.0452/0.0444
+g7: A f928e18492d5 B 66f52c12681c  |A-B| 1.3030  moved 5.7441  ratio 0.227  different 93.4%  reward 0.0491/0.0485
+g8: A 068108e6f7f1 B b8bf7e43bbbf  |A-B| 1.4893  moved 6.0925  ratio 0.244  different 94.2%  reward 0.0495/0.0481
+g9: A 753ab5a61839 B 3e5b5079dd06  |A-B| 1.7405  moved 6.4222  ratio 0.271  different 95.0%  reward 0.0516/0.0511
+g10: A 0afb711249c7 B 063552ef044b  |A-B| 1.8319  moved 6.7354  ratio 0.272  different 95.3%  reward 0.0484/0.0487
+g11: A 41abce6478e8 B 89918e8872f4  |A-B| 1.9482  moved 7.0349  ratio 0.277  different 95.5%  reward 0.0512/0.0515
+g12: A 8ab951fcbf90 B 57aa3698906f  |A-B| 2.1070  moved 7.3221  ratio 0.288  different 95.9%  reward 0.0527/0.0530
+g13: A fe6fbe046672 B 40394cced48b  |A-B| 2.1828  moved 7.5985  ratio 0.287  different 96.0%  reward 0.0548/0.0545
+g14: A b63cfff64f95 B 3fb051e61ff2  |A-B| 2.3361  moved 7.8652  ratio 0.297  different 96.3%  reward 0.0568/0.0558

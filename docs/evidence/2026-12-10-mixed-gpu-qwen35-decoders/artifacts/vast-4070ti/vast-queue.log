@@ -1,0 +1,17 @@
+== 11:52:48 start a-4070ti
+== 12:41:24 end a-4070ti (process 2381 gone; 555517 bytes)
+== 12:41:24 start a15-4070ti
+== 13:11:03 end a15-4070ti (process 3870 gone)
+== 13:11:03 start sg-Qwen2.5-0.5B-Instruct-4070ti
+== 13:14:04 end sg-Qwen2.5-0.5B-Instruct-4070ti exit 0
+== 13:14:04 start sg-Qwen2.5-1.5B-Instruct-4070ti
+== 13:14:19 end sg-Qwen2.5-1.5B-Instruct-4070ti exit 1
+== 13:14:19 start sg-Qwen3-0.6B-4070ti
+== 13:18:39 end sg-Qwen3-0.6B-4070ti exit 0
+== 13:18:39 start sg-Llama-3.2-1B-Instruct-4070ti
+== 13:20:39 end sg-Llama-3.2-1B-Instruct-4070ti exit 0
+== 13:20:39 start sg-SmolLM2-360M-Instruct-4070ti
+== 13:24:25 end sg-SmolLM2-360M-Instruct-4070ti exit 0
+== 13:24:25 start m1-4070ti
+== 13:30:56 end m1-4070ti exit 0
+== 13:30:56 VAST-QUEUE-DONE

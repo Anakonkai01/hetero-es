@@ -1,0 +1,19 @@
+{
+ "alpha": 0.0005,
+ "coefficientRule": {
+  "eta": 1e-09,
+  "name": "zscore",
+  "version": 1
+ },
+ "formatVersion": 1,
+ "generations": 15,
+ "population": 30,
+ "recipeHash": "c7ede461358d9b3e45e9e71e15ff0121c2bc46dee1ab3c343aa3835b18f60042",
+ "scorer": {
+  "codeSha256": "53cbdd9402c9eacbf7b0bf247481df0ff16d33904c8bd48e3dd0c01ee78908b5",
+  "config": {},
+  "kind": "python",
+  "name": "esgoc-countdown",
+  "version": 1
+ }
+}

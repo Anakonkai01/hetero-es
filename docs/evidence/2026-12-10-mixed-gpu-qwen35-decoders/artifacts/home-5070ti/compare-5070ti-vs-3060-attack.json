@@ -1,0 +1,48 @@
+{
+ "source": "compare-5070ti-vs-3060.json",
+ "honestDiffStd": 0.0010429525396680312,
+ "largestHonestDiff": 0.004399999999999987,
+ "tau": 0.004057085379308641,
+ "signalStd": 0.014087830051344157,
+ "tauOverSignal": 0.2879851165525342,
+ "auditRate": 0.05,
+ "attackerShare": 0.25,
+ "rows": [
+  {
+   "generations": 10,
+   "auditsOfAttacker": 3.75,
+   "hiddenShift": 0.0017445467131027156,
+   "hiddenShiftOverSignal": 0.1238336001175897,
+   "hiddenPushInHonestStd": 0.3998676285585714,
+   "caughtTolerance": 0.0489747125398865,
+   "caughtExactAnyShift": 0.9786562661541225
+  },
+  {
+   "generations": 100,
+   "auditsOfAttacker": 37.5,
+   "hiddenShift": 0.0009128442103444442,
+   "hiddenShiftOverSignal": 0.0647966512243202,
+   "hiddenPushInHonestStd": 0.7149638154361367,
+   "caughtTolerance": 0.04714237789156117,
+   "caughtExactAnyShift": 1.0
+  },
+  {
+   "generations": 500,
+   "auditsOfAttacker": 187.5,
+   "hiddenShift": 0.00042599396482740737,
+   "hiddenShiftOverSignal": 0.030238437238016096,
+   "hiddenPushInHonestStd": 0.7377193460636002,
+   "caughtTolerance": 0.0472045337049154,
+   "caughtExactAnyShift": 1.0
+  },
+  {
+   "generations": 1000,
+   "auditsOfAttacker": 375.0,
+   "hiddenShift": 0.00020285426896543207,
+   "hiddenShiftOverSignal": 0.014399255827626712,
+   "hiddenPushInHonestStd": 0.5568412444368818,
+   "caughtTolerance": 0.04823125686391083,
+   "caughtExactAnyShift": 1.0
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+== 13:33:55 start sg2-gpt2-cpu
+== 13:35:44 end sg2-gpt2-cpu exit 0
+== 13:35:44 start sg2-pythia-160m-cpu
+== 13:37:32 end sg2-pythia-160m-cpu exit 0
+== 13:37:32 start sg2-opt-125m-cpu
+== 13:39:12 end sg2-opt-125m-cpu exit 0
+== 13:39:12 start sg2-phi-1_5-cpu
+== 14:04:17 end sg2-phi-1_5-cpu exit 0
+== 14:04:17 start custom-v2-cpu
+== 14:04:22 end custom-v2-cpu exit 0
+== 14:04:22 SG2-DONE

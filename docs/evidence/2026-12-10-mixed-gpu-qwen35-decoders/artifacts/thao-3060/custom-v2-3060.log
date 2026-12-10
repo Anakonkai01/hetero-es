@@ -1,0 +1,3 @@
+{"model": "ParallelGPT", "update30": "d7d98dce513fcfc7", "restoreOk": true, "strictLogits": "44e41765d6450a5b", "refused": null, "error": null, "plainLogits": "a8fb68c307f5b8fe"}
+{"model": "MixerLM", "update30": "068f3b21e23766fd", "restoreOk": true, "strictLogits": "f8f51f6ef35f8075", "refused": null, "error": null, "plainLogits": "71ca61027d36c410"}
+{"model": "GeluLN", "update30": "9a7ddc01f3838fb6", "restoreOk": true, "strictLogits": "be28cdabd279468c", "refused": null, "error": null, "plainLogits": "eec8c83c2bf31488"}

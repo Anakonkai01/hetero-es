@@ -1,0 +1,5 @@
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 5633.15it/s]
+{"tokens": 32, "text": "To create an equation using the numbers 3, 7, 25, and 50 that equals 81, we need"}
+{"tokens": 5, "text": "4504<|im_end|>"}
+{"tokens": 32, "text": "Reproducible experiments are crucial for ensuring the reliability and trustworth"}
+{"tokens": 32, "text": "Sure, here are three prime numbers greater than 100:\n\n1. 101\n2. 103\n3. 1"}

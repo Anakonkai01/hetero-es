@@ -1,0 +1,11 @@
+== 13:33:55 start sg2-gpt2-5070ti
+== 13:34:36 end sg2-gpt2-5070ti exit 0
+== 13:34:36 start sg2-pythia-160m-5070ti
+== 13:35:25 end sg2-pythia-160m-5070ti exit 0
+== 13:35:25 start sg2-opt-125m-5070ti
+== 13:35:58 end sg2-opt-125m-5070ti exit 0
+== 13:35:58 start sg2-phi-1_5-5070ti
+== 13:37:05 end sg2-phi-1_5-5070ti exit 0
+== 13:37:05 start custom-v2-5070ti
+== 13:37:10 end custom-v2-5070ti exit 0
+== 13:37:10 SG2-DONE

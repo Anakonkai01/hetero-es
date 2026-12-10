@@ -1,0 +1,63 @@
+{
+ "data": {
+  "batch": {
+   "sampler": "epoch-shuffle@1",
+   "seed": 11,
+   "size": 200
+  },
+  "contentHash": "c4647b95e9d6c9046aa8ba5a4c11fa65e40664176ce8305a5f2158e26e08827c",
+  "kind": "dataset",
+  "splitHashes": {
+   "test": "49e938bfdc6e674f41a586bcb335d094c2ac54e2b26fa170d7623f7a55371869",
+   "train": "83958524072151641d048bca1c33c366dc6dd5f2baccabda036448ad73351829",
+   "validation": "f48a5295a4564f03e0d6e5de973773bb79ac46c0b832a3611d84966130f99e91"
+  }
+ },
+ "evaluation": {
+  "chunk": 1,
+  "decoder": "vllm_greedy_experimental",
+  "evalDtype": "float16",
+  "generationConfigSha256": "f3cd514009f4b04932fcb99abbed6c2efa52ce2a68537c38cc86c6b6cb9feb51",
+  "maxNewTokens": 512,
+  "promptFormat": "raw",
+  "systemPrompt": null
+ },
+ "formatVersion": 3,
+ "model": {
+  "dtype": "torch.float16",
+  "files": {
+   "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+   "config.json": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670",
+   "merges.txt": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+   "model.safetensors-00001-of-00002.safetensors": "26a93f066e1916adb13453dae5a0c707c0fbc71299ed98779571a907b8e74c61",
+   "model.safetensors-00002-of-00002.safetensors": "cb544bd9bfae93dc59b0f22b292f5933573854a7f9b97835c67060d7d910e188",
+   "model.safetensors.index.json": "cf3f798ee02ba45f9622aa8892a47369ab667d0afbf154ee7c2212de42e6302d",
+   "preprocessor_config.json": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+   "tokenizer.json": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+   "tokenizer_config.json": "316230d6a809701f4db5ea8f8fc862bc3a6f3229c937c174e674ff3ca0a64ac8",
+   "video_preprocessor_config.json": "7768af27c1fafa9cc9011c1dc20067e03f8915e03b63504550e11d5066986d13",
+   "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+  },
+  "id": "Qwen/Qwen3.5-4B",
+  "revision": "0c3129c0a669beca441f07bfa7bb9e11c7d9ee62",
+  "tokenizerRevision": "0c3129c0a669beca441f07bfa7bb9e11c7d9ee62"
+ },
+ "noise": {
+  "chunkElements": 262144,
+  "engine": "pcg64_u32_to_f16_normal_quantile_v2",
+  "fingerprint": "e80f079ca06fd3e2fcae7b41583aedd8b407e65c196677d5da54c1dc6de02bb4"
+ },
+ "perturbation": {
+  "antithetic": false,
+  "sigma": {
+   "generations": 2,
+   "initial": 0.001,
+   "kind": "constant",
+   "minimum": 0.001
+  }
+ },
+ "schemaHash": "45b553f8dd83113057a75c3e4163897a93f4ee46ad3700403de2622181c1906f",
+ "weightSpace": {
+  "kind": "full"
+ }
+}

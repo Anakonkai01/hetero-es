@@ -1,0 +1,6 @@
+== 17:07:56 coordinator ready http://100.110.165.40:8790 recipe 35bc43fa3c32
+== 17:11:33 coordinator exit 0 wall 221.033552110 s
+(MainProcess pid=11351) INFO 12-09 17:08:13 [jit_monitor.py:84] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(MainProcess pid=11351) INFO 12-09 17:08:14 [core.py:395] init engine (profile, create kv cache, warmup model) took 9.07 s (compilation: 0.14 s)
+(MainProcess pid=11351) INFO 12-09 17:08:14 [hf.py:648] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
+== RUN-DONE vllm-b

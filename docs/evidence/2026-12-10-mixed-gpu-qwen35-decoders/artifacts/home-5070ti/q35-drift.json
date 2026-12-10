@@ -1,0 +1,47 @@
+[
+ {
+  "a": "q35-a:f6ddd6ac0ec9",
+  "b": "q35-b:21aedcd3f7a9",
+  "shaAOk": true,
+  "shaBOk": true,
+  "elements": 4205751296,
+  "fractionDiffering": 0.373,
+  "l2": 0.1927
+ },
+ {
+  "a": "q35-a:84ac69fac4b6",
+  "b": "q35-b:d037d2fd0555",
+  "shaAOk": true,
+  "shaBOk": true,
+  "elements": 4205751296,
+  "fractionDiffering": 0.6699,
+  "l2": 0.4401
+ },
+ {
+  "a": "q35-local-a:a5790c346b36",
+  "b": "q35-a:f6ddd6ac0ec9",
+  "shaAOk": true,
+  "shaBOk": true,
+  "elements": 4205751296,
+  "fractionDiffering": 0.327,
+  "l2": 0.171
+ },
+ {
+  "a": "q35-local-a:4aa242162206",
+  "b": "q35-a:84ac69fac4b6",
+  "shaAOk": true,
+  "shaBOk": true,
+  "elements": 4205751296,
+  "fractionDiffering": 0.7163,
+  "l2": 0.5175
+ },
+ {
+  "a": "q35-local-a:a5790c346b36",
+  "b": "q35-local-a:4aa242162206",
+  "shaAOk": true,
+  "shaBOk": true,
+  "elements": 4205751296,
+  "fractionDiffering": 0.9732,
+  "l2": 5.9222
+ }
+]

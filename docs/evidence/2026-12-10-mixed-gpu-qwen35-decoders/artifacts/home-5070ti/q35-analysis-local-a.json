@@ -1,0 +1,79 @@
+{
+ "run": "q35-local-a",
+ "generations": [
+  {
+   "generation": 0,
+   "parent": "de3c218a9f31",
+   "child": "a5790c346b36",
+   "totalSeconds": 1538.0,
+   "waitCandidatesSeconds": 1252.5,
+   "updateSeconds": 284.6,
+   "publishSeconds": 0.8,
+   "meanReward": 0.24365,
+   "maxReward": 0.60785,
+   "changedWeights": 4093236637,
+   "appliedL2": 5.922079772756116,
+   "generatedTokens": 2789929,
+   "updateRecordBytes": 1852,
+   "workers": {
+    "w5070": {
+     "committed": 30,
+     "attempts": 30,
+     "expiredOrFailed": 0,
+     "busySeconds": 1194.3,
+     "idleTailSeconds": 0.0
+    }
+   }
+  },
+  {
+   "generation": 1,
+   "parent": "a5790c346b36",
+   "child": "4aa242162206",
+   "totalSeconds": 1494.3,
+   "waitCandidatesSeconds": 1230.4,
+   "updateSeconds": 263.3,
+   "publishSeconds": 0.6,
+   "meanReward": 0.26555,
+   "maxReward": 0.57975,
+   "changedWeights": 4093184944,
+   "appliedL2": 5.922175980255509,
+   "generatedTokens": 2787561,
+   "updateRecordBytes": 1888,
+   "workers": {
+    "w5070": {
+     "committed": 30,
+     "attempts": 30,
+     "expiredOrFailed": 0,
+     "busySeconds": 1187.3,
+     "idleTailSeconds": 0.0
+    }
+   }
+  }
+ ],
+ "workers": {
+  "w5070:w5070": {
+   "committedSteps": 60,
+   "medianSeconds": {
+    "perturb": 0.4,
+    "rollout": 37.98,
+    "restore": 1.03,
+    "total": 39.41
+   },
+   "exit": "finished"
+  }
+ },
+ "replays": [
+  {
+   "worker": "w5070",
+   "from": "de3c218a9f31",
+   "to": "a5790c346b36",
+   "verified": true,
+   "applySeconds": 15.6,
+   "checkSeconds": 25.4,
+   "steps": 1
+  }
+ ],
+ "membership": [],
+ "quarantine": [],
+ "allReplaysVerifiedAndOnChain": true
+}

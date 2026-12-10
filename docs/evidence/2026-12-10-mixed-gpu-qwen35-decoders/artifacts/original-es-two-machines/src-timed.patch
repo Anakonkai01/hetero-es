@@ -1,0 +1,56 @@
+--- src/es_at_scale/trainer/es_trainer.py	2026-12-09 16:31:45.005180588 +0700
++++ src-timed/es_at_scale/trainer/es_trainer.py	2026-12-09 18:43:06.074415334 +0700
+@@ -427,6 +427,7 @@
+             for seed in seeds
+         ]
+ 
++        _u0 = time.perf_counter()  # HeteroES experiment B: timing only
+         ray.get(
+             self.engines[0].collective_rpc.remote(
+                 "update_weights_from_seeds",
+@@ -439,6 +440,7 @@
+             )
+         )
+ 
++        _u1 = time.perf_counter()
+         ray.get(
+             [
+                 e.collective_rpc.remote("broadcast_all_weights", args=(0,))
+@@ -446,6 +448,7 @@
+             ]
+         )
+         torch.cuda.synchronize()
++        print(f"[TIMING] update {_u1 - _u0:.3f} s, broadcast {time.perf_counter() - _u1:.3f} s", flush=True)
+ 
+     def _iter_minibatches(self, input_text, target_text, mini_batch_size: int):
+         n = len(input_text)
+@@ -470,6 +473,7 @@
+         # Static batching -- issue exactly one seed per engine per batch in fixed order, then wait
+         for b in range(0, len(seeds), self.n_vllm_engines):
+             engine_batch = seeds[b:b+self.n_vllm_engines]
++            _t0 = time.perf_counter()  # HeteroES experiment B: timing only
+             # 1) Perturb the model weights
+             ray.get([
+                 self.engines[eng_idx].collective_rpc.remote("perturb_self_weights", args=(int(seed), self.sigma, False))
+@@ -481,6 +485,11 @@
+                 self.evaluate_handle(self.engines[eng_idx], input_batch, sampling_params=sampling_params)
+                 for eng_idx, _ in enumerate(engine_batch)
+             ]
++            _t1 = time.perf_counter()  # HeteroES experiment B: when each engine finished generating
++            _done, _pending = {}, list(handles)
++            while _pending:
++                _ready, _pending = ray.wait(_pending, num_returns=1)
++                _done[handles.index(_ready[0])] = time.perf_counter() - _t1
+             # 3) Collect outputs in the same order
+             outputs_per_engine = ray.get(handles)
+             # 4) Restore weights
+@@ -488,6 +497,9 @@
+                 self.engines[eng_idx].collective_rpc.remote("restore_self_weights", args=(int(seed), self.sigma))
+                 for eng_idx, seed in enumerate(engine_batch)
+             ])
++            _t2 = time.perf_counter()
++            print(f"[TIMING] pair {b // self.n_vllm_engines}: perturb {_t1 - _t0:.3f} s, generate "
++                  + ", ".join(f"engine{k} {_done[k]:.3f} s" for k in sorted(_done)) + f", total {_t2 - _t0:.3f} s", flush=True)
+             # 5) Score and record
+             for eng_idx, seed in enumerate(engine_batch):
+                 metrics = self._postprocess_outputs(outputs_per_engine[eng_idx], target_batch)

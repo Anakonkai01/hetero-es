@@ -1,0 +1,8 @@
+generation 0, same parent weights; candidates the 3060 scored in q35-a: [1, 7, 13, 19, 25]
+  c1: 5070 Ti 0.30480  3060 0.31020  diff +0.00540
+  c7: 5070 Ti 0.27545  3060 0.27490  diff -0.00055
+  c13: 5070 Ti 0.17590  3060 0.17075  diff -0.00515
+  c19: 5070 Ti 0.16735  3060 0.17220  diff +0.00485
+  c25: 5070 Ti 0.52475  3060 0.51425  diff -0.01050
+mean |diff| 0.00529; spread (std) of the 30 rewards across candidates 0.16382
+cosine of the two z-score vectors (update directions in coefficient space): 0.99989

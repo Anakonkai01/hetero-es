@@ -1,0 +1,15 @@
+== q35-a
+  g0: de3c218a9f31 -> f6ddd6ac0ec9  1360.3 s  {'5070 Ti': 25, '3060': 5}
+  g1: f6ddd6ac0ec9 -> 84ac69fac4b6  1331.4 s  {'5070 Ti': 25, '3060': 5}
+== q35-b
+  g0: de3c218a9f31 -> 21aedcd3f7a9  1368.4 s  {'5070 Ti': 24, '3060': 6}
+  g1: 21aedcd3f7a9 -> d037d2fd0555  1306.1 s  {'5070 Ti': 24, '3060': 6}
+== q35-local-a
+  g0: de3c218a9f31 -> a5790c346b36  1503.1 s  {'5070 Ti': 30}
+  g1: a5790c346b36 -> 4aa242162206  1495.2 s  {'5070 Ti': 30}
+== q35-a vs q35-b
+  g0: parent same, child DIFFERENT; same GPU model: 19/19 answers same, 19/19 rewards same; different GPU model: 0/11 answers same, 1/11 rewards same
+  g1: parent DIFFERENT, child DIFFERENT; same GPU model: 0/21 answers same, 1/21 rewards same; different GPU model: 0/9 answers same, 0/9 rewards same
+== q35-a vs q35-local-a
+  g0: parent same, child DIFFERENT; same GPU model: 25/25 answers same, 25/25 rewards same; different GPU model: 0/5 answers same, 0/5 rewards same
+  g1: parent DIFFERENT, child DIFFERENT; same GPU model: 0/25 answers same, 3/25 rewards same; different GPU model: 0/5 answers same, 0/5 rewards same

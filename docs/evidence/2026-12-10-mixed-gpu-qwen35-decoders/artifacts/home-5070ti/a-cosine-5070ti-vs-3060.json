@@ -1,0 +1,37 @@
+{
+ "gpu": "NVIDIA GeForce RTX 5070 Ti",
+ "rows": [
+  {
+   "seeds": [
+    0,
+    30
+   ],
+   "weightSpaceCosine": 0.598779613113306,
+   "coefficientCosine": 0.5984609202253406
+  },
+  {
+   "seeds": [
+    30,
+    60
+   ],
+   "weightSpaceCosine": -0.08953801052176882,
+   "coefficientCosine": -0.08954924093268893
+  },
+  {
+   "seeds": [
+    60,
+    90
+   ],
+   "weightSpaceCosine": 0.5933194935285134,
+   "coefficientCosine": 0.5933731459713384
+  },
+  {
+   "seeds": [
+    90,
+    120
+   ],
+   "weightSpaceCosine": 0.5612690263817416,
+   "coefficientCosine": 0.5611947825524832
+  }
+ ]
+}

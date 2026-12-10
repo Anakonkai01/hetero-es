@@ -1,0 +1,122 @@
+{
+ "run": "q35-fault",
+ "generations": [
+  {
+   "generation": 0,
+   "parent": "de3c218a9f31",
+   "child": "313eaa823c9f",
+   "totalSeconds": 1426.6,
+   "waitCandidatesSeconds": 1170.4,
+   "updateSeconds": 255.5,
+   "publishSeconds": 0.6,
+   "meanReward": 0.24471,
+   "maxReward": 0.60785,
+   "changedWeights": 4093234949,
+   "appliedL2": 5.9220824863248325,
+   "generatedTokens": 2790204,
+   "updateRecordBytes": 1891,
+   "workers": {
+    "w3060": {
+     "committed": 5,
+     "attempts": 6,
+     "expiredOrFailed": 1,
+     "busySeconds": 859.5,
+     "idleTailSeconds": 0.0
+    },
+    "w5070": {
+     "committed": 25,
+     "attempts": 25,
+     "expiredOrFailed": 0,
+     "busySeconds": 978.1,
+     "idleTailSeconds": 126.7
+    }
+   }
+  },
+  {
+   "generation": 1,
+   "parent": "313eaa823c9f",
+   "child": "549e169a0b79",
+   "totalSeconds": 1357.1,
+   "waitCandidatesSeconds": 1099.2,
+   "updateSeconds": 257.6,
+   "publishSeconds": 0.3,
+   "meanReward": 0.26429,
+   "maxReward": 0.56915,
+   "changedWeights": 4093183513,
+   "appliedL2": 5.922178646711394,
+   "generatedTokens": 2790423,
+   "updateRecordBytes": 1850,
+   "workers": {
+    "w5070": {
+     "committed": 24,
+     "attempts": 24,
+     "expiredOrFailed": 0,
+     "busySeconds": 943.1,
+     "idleTailSeconds": 128.9
+    },
+    "w3060": {
+     "committed": 6,
+     "attempts": 6,
+     "expiredOrFailed": 0,
+     "busySeconds": 1011.9,
+     "idleTailSeconds": 0.0
+    }
+   }
+  }
+ ],
+ "workers": {
+  "w5070:w5070": {
+   "committedSteps": 49,
+   "medianSeconds": {
+    "perturb": 0.4,
+    "rollout": 37.66,
+    "restore": 1.04,
+    "total": 39.1
+   },
+   "exit": "finished"
+  },
+  "w3060:w3060": {
+   "committedSteps": 3,
+   "medianSeconds": {
+    "perturb": 2.0,
+    "rollout": 172.48,
+    "restore": 1.4,
+    "total": 175.79
+   },
+   "exit": null
+  },
+  "w3060:w3060-restart": {
+   "committedSteps": 8,
+   "medianSeconds": {
+    "perturb": 2.17,
+    "rollout": 165.83,
+    "restore": 1.51,
+    "total": 169.37
+   },
+   "exit": "finished"
+  }
+ },
+ "replays": [
+  {
+   "worker": "w5070",
+   "from": "de3c218a9f31",
+   "to": "313eaa823c9f",
+   "verified": true,
+   "applySeconds": 17.7,
+   "checkSeconds": 8.3,
+   "steps": 1
+  },
+  {
+   "worker": "w3060",
+   "from": "de3c218a9f31",
+   "to": "313eaa823c9f",
+   "verified": true,
+   "applySeconds": 50.7,
+   "checkSeconds": 6.9,
+   "steps": 1
+  }
+ ],
+ "membership": [],
+ "quarantine": [],
+ "allReplaysVerifiedAndOnChain": true
+}

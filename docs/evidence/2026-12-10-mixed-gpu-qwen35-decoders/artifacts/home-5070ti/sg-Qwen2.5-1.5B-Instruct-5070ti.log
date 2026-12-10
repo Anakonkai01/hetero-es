@@ -1,0 +1,5 @@
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:   0%|          | 1/338 [00:03<19:11,  3.42s/it]Loading weights:  51%|█████     | 171/338 [00:03<00:02, 67.42it/s]Loading weights:  72%|███████▏  | 243/338 [00:04<00:01, 73.45it/s]Loading weights:  85%|████████▍ | 286/338 [00:05<00:00, 57.43it/s]Loading weights:  93%|█████████▎| 314/338 [00:06<00:00, 52.04it/s]Loading weights:  99%|█████████▊| 333/338 [00:07<00:00, 46.36it/s]Loading weights: 100%|██████████| 338/338 [00:07<00:00, 47.76it/s]
+{"tokens": 32, "text": "To create an equation using the numbers 3, 7, 25, and 50 that equals 81, we can "}
+{"tokens": 5, "text": "4656<|im_end|>"}
+{"tokens": 32, "text": "Reproducible experiments are crucial because they ensure that research findings "}
+{"tokens": 28, "text": "Three prime numbers greater than 100 are: 101, 103, and 107.<|im_end|>"}

@@ -1,0 +1,29 @@
+{
+ "model": "HuggingFaceTB--SmolLM2-360M-Instruct",
+ "devices": {
+  "5070ti": {
+   "device": "NVIDIA GeForce RTX 5070 Ti",
+   "identity": "strict_generic_spike_v1",
+   "sameTokensAndStepShaAsFirst": true,
+   "steps": 97,
+   "medianSecondsPerDecodeStep": 0.706,
+   "text0": "To create an equation that equals 81, we need to find a comb"
+  },
+  "4070ti": {
+   "device": "NVIDIA GeForce RTX 4070 Ti",
+   "identity": "strict_generic_spike_v1",
+   "sameTokensAndStepShaAsFirst": true,
+   "steps": 97,
+   "medianSecondsPerDecodeStep": 2.268,
+   "text0": "To create an equation that equals 81, we need to find a comb"
+  },
+  "3060": {
+   "device": "NVIDIA GeForce RTX 3060",
+   "identity": "strict_generic_spike_v1",
+   "sameTokensAndStepShaAsFirst": true,
+   "steps": 97,
+   "medianSecondsPerDecodeStep": 1.943,
+   "text0": "To create an equation that equals 81, we need to find a comb"
+  }
+ }
+}

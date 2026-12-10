@@ -1,0 +1,58 @@
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:   0%|          | 1/338 [00:00<04:31,  1.24it/s]Loading weights:  29%|██▉       | 99/338 [00:01<00:01, 128.06it/s]Loading weights:  38%|███▊      | 128/338 [00:01<00:01, 117.54it/s]Loading weights:  44%|████▍     | 148/338 [00:01<00:01, 100.35it/s]Loading weights:  48%|████▊     | 163/338 [00:01<00:01, 96.82it/s] Loading weights:  52%|█████▏    | 176/338 [00:01<00:01, 100.37it/s]Loading weights:  56%|█████▌    | 189/338 [00:02<00:01, 100.92it/s]Loading weights:  59%|█████▉    | 201/338 [00:02<00:01, 92.83it/s] Loading weights:  63%|██████▎   | 212/338 [00:02<00:01, 89.39it/s]Loading weights:  66%|██████▌   | 222/338 [00:02<00:01, 82.66it/s]Loading weights:  68%|██████▊   | 231/338 [00:02<00:01, 81.74it/s]Loading weights:  72%|███████▏  | 243/338 [00:02<00:01, 86.41it/s]Loading weights:  75%|███████▌  | 255/338 [00:02<00:01, 78.84it/s]Loading weights:  79%|███████▉  | 267/338 [00:03<00:00, 83.78it/s]Loading weights:  83%|████████▎ | 279/338 [00:03<00:00, 75.86it/s]Loading weights:  87%|████████▋ | 293/338 [00:03<00:00, 77.77it/s]Loading weights:  90%|█████████ | 305/338 [00:03<00:00, 83.14it/s]Loading weights:  93%|█████████▎| 315/338 [00:03<00:00, 86.69it/s]Loading weights:  97%|█████████▋| 327/338 [00:03<00:00, 91.38it/s]Loading weights: 100%|██████████| 338/338 [00:03<00:00, 90.73it/s]
+[W1209 13:14:18.976966295 CUDACachingAllocator.cpp:3933] memory allocation failed with OOM on device 0 while trying to allocate 100663296 bytes (free: 98304000, total: 12445417472).
+[W1209 13:14:18.989917216 CUDACachingAllocator.cpp:3933] memory allocation failed with OOM on device 0 while trying to allocate 100663296 bytes (free: 108789760, total: 12445417472).
+Traceback (most recent call last):
+  File "/root/hx/work/generic/probe_strict_generic.py", line 96, in <module>
+    main()
+  File "/root/hx/work/generic/probe_strict_generic.py", line 78, in main
+    results.append(decode(model, tokenizer, prompt, args.steps, args.device, mode))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/hx/work/generic/probe_strict_generic.py", line 41, in decode
+    out = model(input_ids=current, past_key_values=cache, use_cache=True)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/hx/venv032/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/hx/venv032/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/hx/venv032/lib/python3.12/site-packages/transformers/utils/generic.py", line 943, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/hx/venv032/lib/python3.12/site-packages/transformers/models/qwen2/modeling_qwen2.py", line 457, in forward
+    logits = self.lm_head(hidden_states[:, slice_indices, :])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/hx/venv032/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/hx/venv032/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/hx/venv032/lib/python3.12/site-packages/torch/nn/modules/linear.py", line 134, in forward
+    return F.linear(input, self.weight, self.bias)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/hx/venv032/lib/python3.12/site-packages/torch/_compile.py", line 54, in inner
+    return disable_fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/hx/venv032/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1446, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/root/hx/work/generic/src/heteroes/strict/generic_mode.py", line 352, in __torch_dispatch__
+    return self._linear(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/hx/work/generic/src/heteroes/strict/generic_mode.py", line 327, in _linear
+    out = exact_mm(flat, weight.t(), self.weights)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/hx/work/generic/src/heteroes/strict/generic_mode.py", line 164, in exact_mm
+    limbs_b, eb = weights.get(b.t())
+                  ^^^^^^^^^^^^^^^^^^
+  File "/root/hx/work/generic/src/heteroes/strict/generic_mode.py", line 149, in get
+    q, e = quantize_last(matrix_t[first : first + 8192])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/hx/work/generic/src/heteroes/strict/generic_mode.py", line 74, in quantize_last
+    return _quantize_fields(*_fields(value))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/hx/work/generic/src/heteroes/strict/generic_mode.py", line 65, in _quantize_fields
+    quantized = torch.where(zero | (shift > 40), torch.zeros_like(quantized), quantized)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 96.00 MiB. GPU 0 has a total capacity of 11.59 GiB of which 103.75 MiB is free. Process 4696 has 85.04 MiB memory in use. Process 434441 has 11.25 GiB memory in use. Of the allocated memory 10.62 GiB is allocated by PyTorch, and 405.04 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)

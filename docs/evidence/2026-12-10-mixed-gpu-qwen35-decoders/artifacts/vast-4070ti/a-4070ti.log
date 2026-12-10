@@ -1,0 +1,282 @@
+INFO 12-09 11:52:52 [__init__.py:216] Automatically detected platform cuda.
+INFO 12-09 11:52:57 [arg_utils.py:504] HF_HUB_OFFLINE is True, replace model_id [Qwen/Qwen2.5-0.5B-Instruct] to model_path [/root/hx/hf/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775]
+INFO 12-09 11:52:57 [arg_utils.py:504] HF_HUB_OFFLINE is True, replace model_id [/root/hx/hf/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775] to model_path [/root/hx/hf/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775]
+INFO 12-09 11:52:57 [utils.py:233] non-default args: {'dtype': 'bfloat16', 'seed': 0, 'enable_prefix_caching': False, 'gpu_memory_utilization': 0.7, 'disable_log_stats': True, 'revision': '7ae557604adf67be50417f59c2c2f167def9a775', 'worker_extension_cls': 'probe_a.NoiseExtensionA', 'model': '/root/hx/hf/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775'}
+INFO 12-09 11:53:06 [model.py:547] Resolved architecture: Qwen2ForCausalLM
+`torch_dtype` is deprecated! Use `dtype` instead!
+INFO 12-09 11:53:06 [model.py:1510] Using max model len 32768
+INFO 12-09 11:53:07 [scheduler.py:205] Chunked prefill is enabled with max_num_batched_tokens=8192.
+INFO 12-09 11:53:08 [core.py:77] Initializing a V1 LLM engine (v0.11.0) with config: model='/root/hx/hf/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775', speculative_config=None, tokenizer='/root/hx/hf/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775', skip_tokenizer_init=False, tokenizer_mode=auto, revision=7ae557604adf67be50417f59c2c2f167def9a775, tokenizer_revision=7ae557604adf67be50417f59c2c2f167def9a775, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=32768, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, disable_custom_all_reduce=False, quantization=None, enforce_eager=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_fallback=False, disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser=''), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None), seed=0, served_model_name=/root/hx/hf/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775, enable_prefix_caching=False, chunked_prefill_enabled=True, pooler_config=None, compilation_config={"level":3,"debug_dump_path":"","cache_dir":"","backend":"","custom_ops":[],"splitting_ops":["vllm.unified_attention","vllm.unified_attention_with_output","vllm.mamba_mixer2","vllm.mamba_mixer","vllm.short_conv","vllm.linear_attention","vllm.plamo2_mamba_mixer","vllm.gdn_attention","vllm.sparse_attn_indexer"],"use_inductor":true,"compile_sizes":[],"inductor_compile_config":{"enable_auto_functionalized_v2":false},"inductor_passes":{},"cudagraph_mode":[2,1],"use_cudagraph":true,"cudagraph_num_of_warmups":1,"cudagraph_capture_sizes":[512,504,496,488,480,472,464,456,448,440,432,424,416,408,400,392,384,376,368,360,352,344,336,328,320,312,304,296,288,280,272,264,256,248,240,232,224,216,208,200,192,184,176,168,160,152,144,136,128,120,112,104,96,88,80,72,64,56,48,40,32,24,16,8,4,2,1],"cudagraph_copy_inputs":false,"full_cuda_graph":false,"use_inductor_graph_partition":false,"pass_config":{},"max_capture_size":512,"local_cache_dir":null}
+INFO 12-09 11:53:09 [worker_base.py:243] Injected <class 'probe_a.NoiseExtensionA'> into <class 'vllm.v1.worker.gpu_worker.Worker'> for extended collective_rpc calls ['_digest', 'probe_perturb', 'probe_perturb_esgoc', 'probe_restore', 'probe_save', 'probe_snapshot', 'probe_update']
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+INFO 12-09 11:53:09 [parallel_state.py:1208] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, TP rank 0, EP rank 0
+WARNING 12-09 11:53:09 [topk_topp_sampler.py:66] FlashInfer is not available. Falling back to the PyTorch-native implementation of top-p & top-k sampling. For the best performance, please install FlashInfer.
+INFO 12-09 11:53:09 [gpu_model_runner.py:2602] Starting to load model /root/hx/hf/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775...
+INFO 12-09 11:53:09 [gpu_model_runner.py:2634] Loading model from scratch...
+INFO 12-09 11:53:10 [cuda.py:366] Using Flash Attention backend on V1 engine.
+Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  2.65it/s]
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  2.64it/s]
+
+INFO 12-09 11:53:10 [default_loader.py:267] Loading weights took 0.38 seconds
+INFO 12-09 11:53:10 [gpu_model_runner.py:2653] Model loading took 0.9269 GiB and 0.590581 seconds
+INFO 12-09 11:53:16 [backends.py:548] Using cache directory: /root/.cache/vllm/torch_compile_cache/39a3b7225e/rank_0_0/backbone for vLLM's torch.compile
+INFO 12-09 11:53:16 [backends.py:559] Dynamo bytecode transform time: 5.19 s
+INFO 12-09 11:53:19 [backends.py:197] Cache the graph for dynamic shape for later use
+[rank0]:W1209 11:53:19.710000 2381 torch/_inductor/utils.py:1436] [0/0] Not enough SMs to use max_autotune_gemm mode
+INFO 12-09 11:53:31 [backends.py:218] Compiling a graph for dynamic shape takes 14.76 s
+INFO 12-09 11:53:38 [monitor.py:34] torch.compile takes 19.95 s in total
+INFO 12-09 11:53:38 [gpu_worker.py:298] Available KV cache memory: 5.75 GiB
+INFO 12-09 11:53:39 [kv_cache_utils.py:1087] GPU KV cache size: 502,400 tokens
+INFO 12-09 11:53:39 [kv_cache_utils.py:1091] Maximum concurrency for 32,768 tokens per request: 15.33x
+Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   0%|          | 0/67 [00:00<?, ?it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   6%|▌         | 4/67 [00:00<00:01, 34.68it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  12%|█▏        | 8/67 [00:00<00:01, 35.98it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  18%|█▊        | 12/67 [00:00<00:01, 36.32it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  24%|██▍       | 16/67 [00:00<00:01, 33.53it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  30%|██▉       | 20/67 [00:00<00:01, 34.82it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  36%|███▌      | 24/67 [00:00<00:01, 35.48it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  42%|████▏     | 28/67 [00:00<00:01, 35.84it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  48%|████▊     | 32/67 [00:00<00:00, 35.78it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  54%|█████▎    | 36/67 [00:01<00:00, 35.36it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  60%|█████▉    | 40/67 [00:01<00:00, 35.45it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  66%|██████▌   | 44/67 [00:01<00:00, 34.61it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  72%|███████▏  | 48/67 [00:01<00:00, 34.78it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  78%|███████▊  | 52/67 [00:01<00:00, 34.86it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  84%|████████▎ | 56/67 [00:01<00:00, 34.05it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  90%|████████▉ | 60/67 [00:01<00:00, 34.00it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  96%|█████████▌| 64/67 [00:01<00:00, 33.27it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE): 100%|██████████| 67/67 [00:01<00:00, 34.00it/s]
+Capturing CUDA graphs (decode, FULL):   0%|          | 0/35 [00:00<?, ?it/s]Capturing CUDA graphs (decode, FULL):   9%|▊         | 3/35 [00:00<00:01, 27.76it/s]Capturing CUDA graphs (decode, FULL):  20%|██        | 7/35 [00:00<00:00, 30.66it/s]Capturing CUDA graphs (decode, FULL):  31%|███▏      | 11/35 [00:00<00:00, 31.55it/s]Capturing CUDA graphs (decode, FULL):  43%|████▎     | 15/35 [00:00<00:00, 31.77it/s]Capturing CUDA graphs (decode, FULL):  54%|█████▍    | 19/35 [00:00<00:00, 32.10it/s]Capturing CUDA graphs (decode, FULL):  66%|██████▌   | 23/35 [00:00<00:00, 32.27it/s]Capturing CUDA graphs (decode, FULL):  77%|███████▋  | 27/35 [00:00<00:00, 32.39it/s]Capturing CUDA graphs (decode, FULL):  89%|████████▊ | 31/35 [00:00<00:00, 32.24it/s]Capturing CUDA graphs (decode, FULL): 100%|██████████| 35/35 [00:01<00:00, 32.21it/s]Capturing CUDA graphs (decode, FULL): 100%|██████████| 35/35 [00:01<00:00, 31.92it/s]
+INFO 12-09 11:53:42 [gpu_model_runner.py:3480] Graph capturing finished in 4 secs, took 0.49 GiB
+INFO 12-09 11:53:42 [core.py:210] init engine (profile, create kv cache, warmup model) took 31.68 seconds
+INFO 12-09 11:53:42 [llm.py:306] Supported_tasks: ('generate',)
+{"mode": "exact", "index": 0, "seed": 95832482, "meanReward": 0.0262, "weightSha": "dd1ec01d32fb", "seconds": 16.0}
+{"mode": "exact", "index": 1, "seed": 831028979, "meanReward": 0.06, "weightSha": "3d560241b698", "seconds": 15.2}
+{"mode": "exact", "index": 2, "seed": 702840816, "meanReward": 0.0537, "weightSha": "96a77286b5d7", "seconds": 15.4}
+{"mode": "exact", "index": 3, "seed": 471242136, "meanReward": 0.0274, "weightSha": "4a7389d0b0aa", "seconds": 15.1}
+{"mode": "exact", "index": 4, "seed": 464946569, "meanReward": 0.02945, "weightSha": "143401f876ef", "seconds": 15.0}
+{"mode": "exact", "index": 5, "seed": 921912496, "meanReward": 0.04185, "weightSha": "64507a3f6c0a", "seconds": 15.5}
+{"mode": "exact", "index": 6, "seed": 92283427, "meanReward": 0.0269, "weightSha": "fadac24d0e05", "seconds": 17.4}
+{"mode": "exact", "index": 7, "seed": 748793219, "meanReward": 0.08445, "weightSha": "b96f973fd61f", "seconds": 15.3}
+{"mode": "exact", "index": 8, "seed": 216326266, "meanReward": 0.047, "weightSha": "fab3a1fe9489", "seconds": 15.2}
+{"mode": "exact", "index": 9, "seed": 101122157, "meanReward": 0.02775, "weightSha": "7514c149749c", "seconds": 15.8}
+{"mode": "exact", "index": 10, "seed": 565302499, "meanReward": 0.01645, "weightSha": "5994d07247ca", "seconds": 15.6}
+{"mode": "exact", "index": 11, "seed": 1047566523, "meanReward": 0.0453, "weightSha": "41caa292b8f0", "seconds": 14.8}
+{"mode": "exact", "index": 12, "seed": 790008092, "meanReward": 0.04725, "weightSha": "ce3858317acd", "seconds": 15.6}
+{"mode": "exact", "index": 13, "seed": 817267531, "meanReward": 0.0497, "weightSha": "6f187a1a8227", "seconds": 15.8}
+{"mode": "exact", "index": 14, "seed": 770385360, "meanReward": 0.0435, "weightSha": "0153b0668f04", "seconds": 15.3}
+{"mode": "exact", "index": 15, "seed": 844030120, "meanReward": 0.0367, "weightSha": "6e38cbb62ad0", "seconds": 15.6}
+{"mode": "exact", "index": 16, "seed": 551072836, "meanReward": 0.01905, "weightSha": "88cec414e201", "seconds": 15.9}
+{"mode": "exact", "index": 17, "seed": 137560965, "meanReward": 0.05475, "weightSha": "7243eeb06443", "seconds": 15.3}
+{"mode": "exact", "index": 18, "seed": 901672795, "meanReward": 0.0537, "weightSha": "a6da073be763", "seconds": 16.0}
+{"mode": "exact", "index": 19, "seed": 483598218, "meanReward": 0.02865, "weightSha": "2445ec23de22", "seconds": 15.3}
+{"mode": "exact", "index": 20, "seed": 537248778, "meanReward": 0.0362, "weightSha": "6146c9841fe3", "seconds": 17.2}
+{"mode": "exact", "index": 21, "seed": 398141346, "meanReward": 0.0577, "weightSha": "f22c89c30ad1", "seconds": 15.3}
+{"mode": "exact", "index": 22, "seed": 196011179, "meanReward": 0.03095, "weightSha": "224966ba0dca", "seconds": 14.6}
+{"mode": "exact", "index": 23, "seed": 995106329, "meanReward": 0.0592, "weightSha": "fa4802a0555e", "seconds": 13.9}
+{"mode": "exact", "index": 24, "seed": 839201665, "meanReward": 0.02215, "weightSha": "a60dd7f6b4f8", "seconds": 17.7}
+{"mode": "exact", "index": 25, "seed": 691344908, "meanReward": 0.0544, "weightSha": "5cce9cbb07c9", "seconds": 14.7}
+{"mode": "exact", "index": 26, "seed": 432089133, "meanReward": 0.04705, "weightSha": "0f143b73ec3a", "seconds": 16.3}
+{"mode": "exact", "index": 27, "seed": 883433555, "meanReward": 0.04065, "weightSha": "2e9f3e18bcc1", "seconds": 17.1}
+{"mode": "exact", "index": 28, "seed": 585650056, "meanReward": 0.0226, "weightSha": "619850eed867", "seconds": 16.1}
+{"mode": "exact", "index": 29, "seed": 476112370, "meanReward": 0.02905, "weightSha": "8704d288b73c", "seconds": 15.9}
+{"mode": "exact", "index": 30, "seed": 18594288, "meanReward": 0.03765, "weightSha": "afcf65f57dd8", "seconds": 14.9}
+{"mode": "exact", "index": 31, "seed": 804256533, "meanReward": 0.05285, "weightSha": "966a0bd8956b", "seconds": 14.1}
+{"mode": "exact", "index": 32, "seed": 135765729, "meanReward": 0.0559, "weightSha": "7ea6257fc5f5", "seconds": 16.3}
+{"mode": "exact", "index": 33, "seed": 280408693, "meanReward": 0.03615, "weightSha": "8b9494a965e5", "seconds": 15.2}
+{"mode": "exact", "index": 34, "seed": 797134561, "meanReward": 0.0431, "weightSha": "54683221671f", "seconds": 15.4}
+{"mode": "exact", "index": 35, "seed": 376416540, "meanReward": 0.05195, "weightSha": "8a19e0edc621", "seconds": 15.9}
+{"mode": "exact", "index": 36, "seed": 872511158, "meanReward": 0.0443, "weightSha": "3c62b5a3b4a3", "seconds": 15.8}
+{"mode": "exact", "index": 37, "seed": 205040560, "meanReward": 0.05375, "weightSha": "5fee12ad6832", "seconds": 16.2}
+{"mode": "exact", "index": 38, "seed": 916626661, "meanReward": 0.0403, "weightSha": "73dc3919bea0", "seconds": 15.1}
+{"mode": "exact", "index": 39, "seed": 376476390, "meanReward": 0.0541, "weightSha": "4f6716a355a6", "seconds": 15.5}
+{"mode": "exact", "index": 40, "seed": 292949288, "meanReward": 0.0145, "weightSha": "fa344532316a", "seconds": 17.3}
+{"mode": "exact", "index": 41, "seed": 27773031, "meanReward": 0.0414, "weightSha": "40b6247cb784", "seconds": 15.1}
+{"mode": "exact", "index": 42, "seed": 681069536, "meanReward": 0.0596, "weightSha": "2261da1cf7a3", "seconds": 14.2}
+{"mode": "exact", "index": 43, "seed": 263021619, "meanReward": 0.05075, "weightSha": "1479cb3ed108", "seconds": 15.1}
+{"mode": "exact", "index": 44, "seed": 919207084, "meanReward": 0.05215, "weightSha": "08966627a71b", "seconds": 15.4}
+{"mode": "exact", "index": 45, "seed": 828708091, "meanReward": 0.04115, "weightSha": "a7cbebe47245", "seconds": 16.8}
+{"mode": "exact", "index": 46, "seed": 686388357, "meanReward": 0.05385, "weightSha": "a9ef12f13bbd", "seconds": 14.7}
+{"mode": "exact", "index": 47, "seed": 739761294, "meanReward": 0.06165, "weightSha": "54fa02294286", "seconds": 14.5}
+{"mode": "exact", "index": 48, "seed": 21653902, "meanReward": 0.05465, "weightSha": "cef9e5493446", "seconds": 15.8}
+{"mode": "exact", "index": 49, "seed": 24538159, "meanReward": 0.02015, "weightSha": "1f31a819eb68", "seconds": 15.0}
+{"mode": "exact", "index": 50, "seed": 389678574, "meanReward": 0.04965, "weightSha": "6f43cf048988", "seconds": 15.3}
+{"mode": "exact", "index": 51, "seed": 911303979, "meanReward": 0.04535, "weightSha": "cc8c6f1066c6", "seconds": 14.8}
+{"mode": "exact", "index": 52, "seed": 81746753, "meanReward": 0.04835, "weightSha": "7184b1004baa", "seconds": 16.1}
+{"mode": "exact", "index": 53, "seed": 897658722, "meanReward": 0.02225, "weightSha": "de000bf48353", "seconds": 15.7}
+{"mode": "exact", "index": 54, "seed": 861794519, "meanReward": 0.02805, "weightSha": "4093124197d6", "seconds": 16.1}
+{"mode": "exact", "index": 55, "seed": 387037215, "meanReward": 0.0259, "weightSha": "e3a395211de9", "seconds": 16.6}
+{"mode": "exact", "index": 56, "seed": 319188306, "meanReward": 0.0491, "weightSha": "70f38f58218c", "seconds": 16.9}
+{"mode": "exact", "index": 57, "seed": 80666077, "meanReward": 0.0318, "weightSha": "d65e6a24651b", "seconds": 15.4}
+{"mode": "exact", "index": 58, "seed": 764228289, "meanReward": 0.04275, "weightSha": "80ebe675e660", "seconds": 16.1}
+{"mode": "exact", "index": 59, "seed": 28887170, "meanReward": 0.0222, "weightSha": "ce7d5b34f5a3", "seconds": 16.3}
+{"mode": "exact", "index": 60, "seed": 1017208029, "meanReward": 0.0157, "weightSha": "c34bdd4735cd", "seconds": 16.2}
+{"mode": "exact", "index": 61, "seed": 107398506, "meanReward": 0.02505, "weightSha": "9a447ec7f439", "seconds": 16.1}
+{"mode": "exact", "index": 62, "seed": 167982275, "meanReward": 0.06515, "weightSha": "9636cf5f55b3", "seconds": 15.7}
+{"mode": "exact", "index": 63, "seed": 240594377, "meanReward": 0.0518, "weightSha": "bcc0583d9c52", "seconds": 15.5}
+{"mode": "exact", "index": 64, "seed": 870660522, "meanReward": 0.0493, "weightSha": "40d77d058f57", "seconds": 15.0}
+{"mode": "exact", "index": 65, "seed": 545031842, "meanReward": 0.04375, "weightSha": "2303346ea316", "seconds": 15.9}
+{"mode": "exact", "index": 66, "seed": 620119954, "meanReward": 0.0412, "weightSha": "dc74f02f9a90", "seconds": 16.0}
+{"mode": "exact", "index": 67, "seed": 773726717, "meanReward": 0.04015, "weightSha": "cd3348989025", "seconds": 15.8}
+{"mode": "exact", "index": 68, "seed": 869072001, "meanReward": 0.04955, "weightSha": "b402ef4f5a49", "seconds": 16.1}
+{"mode": "exact", "index": 69, "seed": 944285083, "meanReward": 0.0465, "weightSha": "02de86b8311b", "seconds": 15.2}
+{"mode": "exact", "index": 70, "seed": 765571640, "meanReward": 0.06445, "weightSha": "8874ba4b7a86", "seconds": 17.3}
+{"mode": "exact", "index": 71, "seed": 790613291, "meanReward": 0.0038, "weightSha": "46c32b41c27e", "seconds": 16.6}
+{"mode": "exact", "index": 72, "seed": 1029316199, "meanReward": 0.0555, "weightSha": "b2f0bfa4d0de", "seconds": 13.7}
+{"mode": "exact", "index": 73, "seed": 60781180, "meanReward": 0.05585, "weightSha": "bae95a5e5f4a", "seconds": 14.1}
+{"mode": "exact", "index": 74, "seed": 521111442, "meanReward": 0.04505, "weightSha": "f5f82272ee8b", "seconds": 15.3}
+{"mode": "exact", "index": 75, "seed": 1020980079, "meanReward": 0.03365, "weightSha": "50d8e7384db0", "seconds": 15.0}
+{"mode": "exact", "index": 76, "seed": 582826432, "meanReward": 0.034, "weightSha": "9e8b7a97357e", "seconds": 15.4}
+{"mode": "exact", "index": 77, "seed": 498825064, "meanReward": 0.02815, "weightSha": "9023c6854d2a", "seconds": 15.7}
+{"mode": "exact", "index": 78, "seed": 952478496, "meanReward": 0.0108, "weightSha": "087d1d3813fb", "seconds": 17.9}
+{"mode": "exact", "index": 79, "seed": 831521056, "meanReward": 0.02265, "weightSha": "33d4203041b8", "seconds": 15.8}
+{"mode": "exact", "index": 80, "seed": 394679978, "meanReward": 0.06325, "weightSha": "2aca922c4534", "seconds": 15.5}
+{"mode": "exact", "index": 81, "seed": 400961332, "meanReward": 0.04575, "weightSha": "397a3c6debbd", "seconds": 16.9}
+{"mode": "exact", "index": 82, "seed": 939995008, "meanReward": 0.0192, "weightSha": "f5ecc2bc912e", "seconds": 15.3}
+{"mode": "exact", "index": 83, "seed": 335080795, "meanReward": 0.02645, "weightSha": "ec67d1c82787", "seconds": 15.7}
+{"mode": "exact", "index": 84, "seed": 951106132, "meanReward": 0.0245, "weightSha": "1f14cf878461", "seconds": 16.3}
+{"mode": "exact", "index": 85, "seed": 168994617, "meanReward": 0.039, "weightSha": "c64b41db96fe", "seconds": 14.5}
+{"mode": "exact", "index": 86, "seed": 629350214, "meanReward": 0.02845, "weightSha": "799f11bc4f40", "seconds": 16.1}
+{"mode": "exact", "index": 87, "seed": 1067844904, "meanReward": 0.0447, "weightSha": "9e13a0804e3d", "seconds": 15.5}
+{"mode": "exact", "index": 88, "seed": 219590220, "meanReward": 0.043, "weightSha": "8c4afa7693db", "seconds": 15.3}
+{"mode": "exact", "index": 89, "seed": 802240563, "meanReward": 0.05235, "weightSha": "97c6b7ab2679", "seconds": 15.6}
+{"mode": "exact", "index": 90, "seed": 203876906, "meanReward": 0.0392, "weightSha": "f5ae5c210bf6", "seconds": 17.0}
+{"mode": "exact", "index": 91, "seed": 366408666, "meanReward": 0.03565, "weightSha": "ec7197648ce8", "seconds": 16.4}
+{"mode": "exact", "index": 92, "seed": 407210190, "meanReward": 0.04335, "weightSha": "6b78a6e56d77", "seconds": 16.4}
+{"mode": "exact", "index": 93, "seed": 242980576, "meanReward": 0.0087, "weightSha": "0fb5d0c8ccc1", "seconds": 16.3}
+{"mode": "exact", "index": 94, "seed": 48470606, "meanReward": 0.0488, "weightSha": "09c8f32d4ba7", "seconds": 15.9}
+{"mode": "exact", "index": 95, "seed": 513328538, "meanReward": 0.04725, "weightSha": "778973f9bf3f", "seconds": 15.0}
+{"mode": "exact", "index": 96, "seed": 723218728, "meanReward": 0.0539, "weightSha": "b58975764d14", "seconds": 15.6}
+{"mode": "exact", "index": 97, "seed": 671034070, "meanReward": 0.05905, "weightSha": "4f7e675f6a2a", "seconds": 14.8}
+{"mode": "exact", "index": 98, "seed": 78412809, "meanReward": 0.0691, "weightSha": "1a9ddb8799cd", "seconds": 15.2}
+{"mode": "exact", "index": 99, "seed": 688912841, "meanReward": 0.03175, "weightSha": "27db1ea1c63b", "seconds": 15.3}
+{"mode": "exact", "index": 100, "seed": 873492485, "meanReward": 0.04075, "weightSha": "c3e0b80fec28", "seconds": 16.8}
+{"mode": "exact", "index": 101, "seed": 953653710, "meanReward": 0.04545, "weightSha": "dddd2652326b", "seconds": 15.1}
+{"mode": "exact", "index": 102, "seed": 998878790, "meanReward": 0.05915, "weightSha": "34428058002e", "seconds": 14.1}
+{"mode": "exact", "index": 103, "seed": 705800349, "meanReward": 0.04685, "weightSha": "5f1c28700488", "seconds": 16.2}
+{"mode": "exact", "index": 104, "seed": 29988269, "meanReward": 0.04645, "weightSha": "8de6b904b488", "seconds": 16.0}
+{"mode": "exact", "index": 105, "seed": 260763638, "meanReward": 0.04615, "weightSha": "131f991852c4", "seconds": 15.6}
+{"mode": "exact", "index": 106, "seed": 981690035, "meanReward": 0.049, "weightSha": "247fc27cc93b", "seconds": 16.1}
+{"mode": "exact", "index": 107, "seed": 288467405, "meanReward": 0.0227, "weightSha": "b8a290976308", "seconds": 15.7}
+{"mode": "exact", "index": 108, "seed": 283174491, "meanReward": 0.0334, "weightSha": "0556b99f8f57", "seconds": 15.1}
+{"mode": "exact", "index": 109, "seed": 468606220, "meanReward": 0.05355, "weightSha": "008a7de93eea", "seconds": 14.8}
+{"mode": "exact", "index": 110, "seed": 338437956, "meanReward": 0.049, "weightSha": "55f309fdca42", "seconds": 15.1}
+{"mode": "exact", "index": 111, "seed": 471537934, "meanReward": 0.0518, "weightSha": "1b8ffa45dc6d", "seconds": 17.7}
+{"mode": "exact", "index": 112, "seed": 858293944, "meanReward": 0.05155, "weightSha": "f02fc5c72d39", "seconds": 14.3}
+{"mode": "exact", "index": 113, "seed": 634181118, "meanReward": 0.0481, "weightSha": "31dc4f5e6666", "seconds": 16.8}
+{"mode": "exact", "index": 114, "seed": 876459418, "meanReward": 0.04415, "weightSha": "b514ae2ff55a", "seconds": 16.4}
+{"mode": "exact", "index": 115, "seed": 362400499, "meanReward": 0.02695, "weightSha": "ce6afe94fa02", "seconds": 15.7}
+{"mode": "exact", "index": 116, "seed": 2225994, "meanReward": 0.0381, "weightSha": "6a6d86cd7c64", "seconds": 16.8}
+{"mode": "exact", "index": 117, "seed": 76426210, "meanReward": 0.0592, "weightSha": "63b97d4f05a9", "seconds": 14.8}
+{"mode": "exact", "index": 118, "seed": 225528340, "meanReward": 0.06105, "weightSha": "c22736ca587b", "seconds": 16.1}
+{"mode": "exact", "index": 119, "seed": 461762418, "meanReward": 0.0349, "weightSha": "68056c103c6d", "seconds": 15.9}
+{"mode": "esgoc", "index": 0, "seed": 95832482, "meanReward": 0.04825, "weightSha": "4738897fd00c", "seconds": 8.4}
+{"mode": "esgoc", "index": 1, "seed": 831028979, "meanReward": 0.05355, "weightSha": "339e266cfba6", "seconds": 7.9}
+{"mode": "esgoc", "index": 2, "seed": 702840816, "meanReward": 0.026, "weightSha": "d5b25029a306", "seconds": 8.5}
+{"mode": "esgoc", "index": 3, "seed": 471242136, "meanReward": 0.0358, "weightSha": "2ebb6f4b65df", "seconds": 7.9}
+{"mode": "esgoc", "index": 4, "seed": 464946569, "meanReward": 0.03475, "weightSha": "dba37ff4c6db", "seconds": 7.7}
+{"mode": "esgoc", "index": 5, "seed": 921912496, "meanReward": 0.03515, "weightSha": "ee99579600d8", "seconds": 7.5}
+{"mode": "esgoc", "index": 6, "seed": 92283427, "meanReward": 0.0474, "weightSha": "909043a67acb", "seconds": 6.7}
+{"mode": "esgoc", "index": 7, "seed": 748793219, "meanReward": 0.04835, "weightSha": "bc7bfab6def6", "seconds": 6.8}
+{"mode": "esgoc", "index": 8, "seed": 216326266, "meanReward": 0.04615, "weightSha": "ce7863013af8", "seconds": 7.5}
+{"mode": "esgoc", "index": 9, "seed": 101122157, "meanReward": 0.05855, "weightSha": "19e2f10fb839", "seconds": 8.3}
+{"mode": "esgoc", "index": 10, "seed": 565302499, "meanReward": 0.05005, "weightSha": "fa9681c26041", "seconds": 6.9}
+{"mode": "esgoc", "index": 11, "seed": 1047566523, "meanReward": 0.06015, "weightSha": "a3e1a214be74", "seconds": 8.2}
+{"mode": "esgoc", "index": 12, "seed": 790008092, "meanReward": 0.0599, "weightSha": "8f1234ced03a", "seconds": 7.6}
+{"mode": "esgoc", "index": 13, "seed": 817267531, "meanReward": 0.06305, "weightSha": "b8d95104de5d", "seconds": 7.1}
+{"mode": "esgoc", "index": 14, "seed": 770385360, "meanReward": 0.0508, "weightSha": "ff607398bc07", "seconds": 6.6}
+{"mode": "esgoc", "index": 15, "seed": 844030120, "meanReward": 0.0331, "weightSha": "1d4acc1f61f3", "seconds": 8.5}
+{"mode": "esgoc", "index": 16, "seed": 551072836, "meanReward": 0.05135, "weightSha": "8be57407b968", "seconds": 7.5}
+{"mode": "esgoc", "index": 17, "seed": 137560965, "meanReward": 0.0599, "weightSha": "df419b901bad", "seconds": 6.7}
+{"mode": "esgoc", "index": 18, "seed": 901672795, "meanReward": 0.06165, "weightSha": "527335c85f49", "seconds": 7.4}
+{"mode": "esgoc", "index": 19, "seed": 483598218, "meanReward": 0.0111, "weightSha": "4ae529f5b80e", "seconds": 8.0}
+{"mode": "esgoc", "index": 20, "seed": 537248778, "meanReward": 0.01245, "weightSha": "eb1353722bb7", "seconds": 8.8}
+{"mode": "esgoc", "index": 21, "seed": 398141346, "meanReward": 0.0248, "weightSha": "de093776d83d", "seconds": 8.0}
+{"mode": "esgoc", "index": 22, "seed": 196011179, "meanReward": 0.0249, "weightSha": "9dc26977843f", "seconds": 8.4}
+{"mode": "esgoc", "index": 23, "seed": 995106329, "meanReward": 0.0513, "weightSha": "dbfb138a43e4", "seconds": 8.3}
+{"mode": "esgoc", "index": 24, "seed": 839201665, "meanReward": 0.0566, "weightSha": "77e926a195bd", "seconds": 7.0}
+{"mode": "esgoc", "index": 25, "seed": 691344908, "meanReward": 0.05125, "weightSha": "5ac22df25d15", "seconds": 8.5}
+{"mode": "esgoc", "index": 26, "seed": 432089133, "meanReward": 0.0426, "weightSha": "019bc0984475", "seconds": 7.6}
+{"mode": "esgoc", "index": 27, "seed": 883433555, "meanReward": 0.02075, "weightSha": "00b98b3d44a6", "seconds": 8.6}
+{"mode": "esgoc", "index": 28, "seed": 585650056, "meanReward": 0.04825, "weightSha": "93753a4e93be", "seconds": 7.1}
+{"mode": "esgoc", "index": 29, "seed": 476112370, "meanReward": 0.0532, "weightSha": "bbf3e3fca6fa", "seconds": 8.5}
+{"mode": "esgoc", "index": 30, "seed": 18594288, "meanReward": 0.0542, "weightSha": "07c7c04800a4", "seconds": 8.3}
+{"mode": "esgoc", "index": 31, "seed": 804256533, "meanReward": 0.0121, "weightSha": "b71908b1d685", "seconds": 8.6}
+{"mode": "esgoc", "index": 32, "seed": 135765729, "meanReward": 0.03995, "weightSha": "cf0ce7f9e698", "seconds": 6.1}
+{"mode": "esgoc", "index": 33, "seed": 280408693, "meanReward": 0.0328, "weightSha": "c671ee52e0e4", "seconds": 8.2}
+{"mode": "esgoc", "index": 34, "seed": 797134561, "meanReward": 0.05005, "weightSha": "046765391ac3", "seconds": 7.9}
+{"mode": "esgoc", "index": 35, "seed": 376416540, "meanReward": 0.01455, "weightSha": "edc9a3ec2a02", "seconds": 8.6}
+{"mode": "esgoc", "index": 36, "seed": 872511158, "meanReward": 0.0444, "weightSha": "553fa674644a", "seconds": 7.6}
+{"mode": "esgoc", "index": 37, "seed": 205040560, "meanReward": 0.0513, "weightSha": "a776864e13a5", "seconds": 7.8}
+{"mode": "esgoc", "index": 38, "seed": 916626661, "meanReward": 0.0463, "weightSha": "aa566b1405c2", "seconds": 7.4}
+{"mode": "esgoc", "index": 39, "seed": 376476390, "meanReward": 0.04665, "weightSha": "eaee163b8962", "seconds": 8.8}
+{"mode": "esgoc", "index": 40, "seed": 292949288, "meanReward": 0.03545, "weightSha": "9de4ce142484", "seconds": 8.0}
+{"mode": "esgoc", "index": 41, "seed": 27773031, "meanReward": 0.08045, "weightSha": "61fa529e33b1", "seconds": 7.7}
+{"mode": "esgoc", "index": 42, "seed": 681069536, "meanReward": 0.04245, "weightSha": "e6e7ed84af82", "seconds": 7.8}
+{"mode": "esgoc", "index": 43, "seed": 263021619, "meanReward": 0.0557, "weightSha": "c7dcaa80e288", "seconds": 6.9}
+{"mode": "esgoc", "index": 44, "seed": 919207084, "meanReward": 0.01935, "weightSha": "484bfd53d4b5", "seconds": 8.3}
+{"mode": "esgoc", "index": 45, "seed": 828708091, "meanReward": 0.0141, "weightSha": "aba5a35e3407", "seconds": 8.0}
+{"mode": "esgoc", "index": 46, "seed": 686388357, "meanReward": 0.06045, "weightSha": "b5b3760559b6", "seconds": 7.6}
+{"mode": "esgoc", "index": 47, "seed": 739761294, "meanReward": 0.03385, "weightSha": "9ed3dd228da8", "seconds": 8.4}
+{"mode": "esgoc", "index": 48, "seed": 21653902, "meanReward": 0.05855, "weightSha": "b62eb53484d7", "seconds": 7.2}
+{"mode": "esgoc", "index": 49, "seed": 24538159, "meanReward": 0.04105, "weightSha": "3f27ad51eaa1", "seconds": 7.8}
+{"mode": "esgoc", "index": 50, "seed": 389678574, "meanReward": 0.0435, "weightSha": "519ef627208e", "seconds": 7.4}
+{"mode": "esgoc", "index": 51, "seed": 911303979, "meanReward": 0.0562, "weightSha": "d7f836e1127c", "seconds": 7.2}
+{"mode": "esgoc", "index": 52, "seed": 81746753, "meanReward": 0.025, "weightSha": "3b92b633492e", "seconds": 8.3}
+{"mode": "esgoc", "index": 53, "seed": 897658722, "meanReward": 0.02395, "weightSha": "76d1c5370e86", "seconds": 8.3}
+{"mode": "esgoc", "index": 54, "seed": 861794519, "meanReward": 0.04285, "weightSha": "59d690d7dca4", "seconds": 7.4}
+{"mode": "esgoc", "index": 55, "seed": 387037215, "meanReward": 0.03545, "weightSha": "004d44412d8a", "seconds": 7.3}
+{"mode": "esgoc", "index": 56, "seed": 319188306, "meanReward": 0.0417, "weightSha": "bb18d462cfa0", "seconds": 8.5}
+{"mode": "esgoc", "index": 57, "seed": 80666077, "meanReward": 0.0686, "weightSha": "f6c8436f9d4f", "seconds": 7.2}
+{"mode": "esgoc", "index": 58, "seed": 764228289, "meanReward": 0.0407, "weightSha": "f91beb50b81f", "seconds": 7.4}
+{"mode": "esgoc", "index": 59, "seed": 28887170, "meanReward": 0.052, "weightSha": "5e47ff72e5bc", "seconds": 7.0}
+{"mode": "esgoc", "index": 60, "seed": 1017208029, "meanReward": 0.0244, "weightSha": "35b6dbb59cd8", "seconds": 8.3}
+{"mode": "esgoc", "index": 61, "seed": 107398506, "meanReward": 0.0442, "weightSha": "1cb987786d9b", "seconds": 8.8}
+{"mode": "esgoc", "index": 62, "seed": 167982275, "meanReward": 0.04835, "weightSha": "7df3e6dbe952", "seconds": 7.8}
+{"mode": "esgoc", "index": 63, "seed": 240594377, "meanReward": 0.05145, "weightSha": "15a4180ecfc3", "seconds": 9.1}
+{"mode": "esgoc", "index": 64, "seed": 870660522, "meanReward": 0.0417, "weightSha": "b7c1ac6dc10d", "seconds": 7.2}
+{"mode": "esgoc", "index": 65, "seed": 545031842, "meanReward": 0.0338, "weightSha": "b8cfe10d9b84", "seconds": 8.4}
+{"mode": "esgoc", "index": 66, "seed": 620119954, "meanReward": 0.0232, "weightSha": "f8ed8d895fe0", "seconds": 8.2}
+{"mode": "esgoc", "index": 67, "seed": 773726717, "meanReward": 0.0286, "weightSha": "b6aae8a023c4", "seconds": 7.7}
+{"mode": "esgoc", "index": 68, "seed": 869072001, "meanReward": 0.0481, "weightSha": "bcaf950e2f68", "seconds": 7.9}
+{"mode": "esgoc", "index": 69, "seed": 944285083, "meanReward": 0.03635, "weightSha": "e33e33caa89c", "seconds": 9.1}
+{"mode": "esgoc", "index": 70, "seed": 765571640, "meanReward": 0.02605, "weightSha": "19a7c2297efd", "seconds": 6.1}
+{"mode": "esgoc", "index": 71, "seed": 790613291, "meanReward": 0.0594, "weightSha": "dd8a332de987", "seconds": 6.8}
+{"mode": "esgoc", "index": 72, "seed": 1029316199, "meanReward": 0.02725, "weightSha": "e669a5ebbf0a", "seconds": 8.1}
+{"mode": "esgoc", "index": 73, "seed": 60781180, "meanReward": 0.0187, "weightSha": "cb4bc9567018", "seconds": 6.3}
+{"mode": "esgoc", "index": 74, "seed": 521111442, "meanReward": 0.0433, "weightSha": "72181cd420d5", "seconds": 7.6}
+{"mode": "esgoc", "index": 75, "seed": 1020980079, "meanReward": 0.04665, "weightSha": "54c03181ac19", "seconds": 7.8}
+{"mode": "esgoc", "index": 76, "seed": 582826432, "meanReward": 0.04335, "weightSha": "248f5f569642", "seconds": 8.4}
+{"mode": "esgoc", "index": 77, "seed": 498825064, "meanReward": 0.0187, "weightSha": "c86026c15c56", "seconds": 8.0}
+{"mode": "esgoc", "index": 78, "seed": 952478496, "meanReward": 0.0443, "weightSha": "beaca70b98f6", "seconds": 7.6}
+{"mode": "esgoc", "index": 79, "seed": 831521056, "meanReward": 0.00875, "weightSha": "c263738caba1", "seconds": 8.7}
+{"mode": "esgoc", "index": 80, "seed": 394679978, "meanReward": 0.05, "weightSha": "0de52e6e6077", "seconds": 7.4}
+{"mode": "esgoc", "index": 81, "seed": 400961332, "meanReward": 0.03515, "weightSha": "ff841081e2e8", "seconds": 8.6}
+{"mode": "esgoc", "index": 82, "seed": 939995008, "meanReward": 0.04065, "weightSha": "6b6abc87e8a5", "seconds": 7.6}
+{"mode": "esgoc", "index": 83, "seed": 335080795, "meanReward": 0.05245, "weightSha": "ee5ecd6e6eb4", "seconds": 7.6}
+{"mode": "esgoc", "index": 84, "seed": 951106132, "meanReward": 0.03705, "weightSha": "4a5f81c46d1e", "seconds": 8.2}
+{"mode": "esgoc", "index": 85, "seed": 168994617, "meanReward": 0.03425, "weightSha": "644981cea045", "seconds": 8.3}
+{"mode": "esgoc", "index": 86, "seed": 629350214, "meanReward": 0.03305, "weightSha": "3ba167340525", "seconds": 8.8}
+{"mode": "esgoc", "index": 87, "seed": 1067844904, "meanReward": 0.0456, "weightSha": "ecd2a259840d", "seconds": 7.9}
+{"mode": "esgoc", "index": 88, "seed": 219590220, "meanReward": 0.0536, "weightSha": "7d3f2d283a18", "seconds": 7.4}
+{"mode": "esgoc", "index": 89, "seed": 802240563, "meanReward": 0.04205, "weightSha": "3e1a88be3c6c", "seconds": 8.5}
+{"mode": "esgoc", "index": 90, "seed": 203876906, "meanReward": 0.008, "weightSha": "a8ba960ec62b", "seconds": 8.4}
+{"mode": "esgoc", "index": 91, "seed": 366408666, "meanReward": 0.0508, "weightSha": "cd54b8678b00", "seconds": 9.1}
+{"mode": "esgoc", "index": 92, "seed": 407210190, "meanReward": 0.02215, "weightSha": "23119b275b92", "seconds": 7.8}
+{"mode": "esgoc", "index": 93, "seed": 242980576, "meanReward": 0.05505, "weightSha": "ca2817ba76e6", "seconds": 8.0}
+{"mode": "esgoc", "index": 94, "seed": 48470606, "meanReward": 0.06195, "weightSha": "83004c8b5df4", "seconds": 8.5}
+{"mode": "esgoc", "index": 95, "seed": 513328538, "meanReward": 0.04715, "weightSha": "e329c2e28f1a", "seconds": 7.6}
+{"mode": "esgoc", "index": 96, "seed": 723218728, "meanReward": 0.0443, "weightSha": "1ef0d76111ea", "seconds": 8.3}
+{"mode": "esgoc", "index": 97, "seed": 671034070, "meanReward": 0.0529, "weightSha": "1a7571dda580", "seconds": 8.3}
+{"mode": "esgoc", "index": 98, "seed": 78412809, "meanReward": 0.04695, "weightSha": "b174d1af9da7", "seconds": 7.8}
+{"mode": "esgoc", "index": 99, "seed": 688912841, "meanReward": 0.0319, "weightSha": "954eaa28e806", "seconds": 7.8}
+{"mode": "esgoc", "index": 100, "seed": 873492485, "meanReward": 0.0427, "weightSha": "b14630aac60e", "seconds": 8.1}
+{"mode": "esgoc", "index": 101, "seed": 953653710, "meanReward": 0.0553, "weightSha": "9f3bb8e6c270", "seconds": 8.4}
+{"mode": "esgoc", "index": 102, "seed": 998878790, "meanReward": 0.06835, "weightSha": "5ea091802cf9", "seconds": 7.5}
+{"mode": "esgoc", "index": 103, "seed": 705800349, "meanReward": 0.0335, "weightSha": "d02f9c689f1b", "seconds": 7.7}
+{"mode": "esgoc", "index": 104, "seed": 29988269, "meanReward": 0.0243, "weightSha": "22f0fc33afab", "seconds": 8.6}
+{"mode": "esgoc", "index": 105, "seed": 260763638, "meanReward": 0.0497, "weightSha": "61fd83240db9", "seconds": 7.0}
+{"mode": "esgoc", "index": 106, "seed": 981690035, "meanReward": 0.05035, "weightSha": "309c8eb51f35", "seconds": 8.3}
+{"mode": "esgoc", "index": 107, "seed": 288467405, "meanReward": 0.0519, "weightSha": "950ba8563e14", "seconds": 8.4}
+{"mode": "esgoc", "index": 108, "seed": 283174491, "meanReward": 0.05435, "weightSha": "7532ab87b4c0", "seconds": 8.3}
+{"mode": "esgoc", "index": 109, "seed": 468606220, "meanReward": 0.05555, "weightSha": "2bb8f9bba2c5", "seconds": 9.2}
+{"mode": "esgoc", "index": 110, "seed": 338437956, "meanReward": 0.04855, "weightSha": "75fe4cfb0c54", "seconds": 6.6}
+{"mode": "esgoc", "index": 111, "seed": 471537934, "meanReward": 0.0413, "weightSha": "cc0c993ea8d9", "seconds": 7.6}
+{"mode": "esgoc", "index": 112, "seed": 858293944, "meanReward": 0.0564, "weightSha": "7fa28eafcd59", "seconds": 8.6}
+{"mode": "esgoc", "index": 113, "seed": 634181118, "meanReward": 0.0557, "weightSha": "e1f26bc79c08", "seconds": 6.0}
+{"mode": "esgoc", "index": 114, "seed": 876459418, "meanReward": 0.04245, "weightSha": "6b973f344b83", "seconds": 7.3}
+{"mode": "esgoc", "index": 115, "seed": 362400499, "meanReward": 0.04115, "weightSha": "80135ceda42d", "seconds": 7.5}
+{"mode": "esgoc", "index": 116, "seed": 2225994, "meanReward": 0.06085, "weightSha": "ebcc520f5db7", "seconds": 8.6}
+{"mode": "esgoc", "index": 117, "seed": 76426210, "meanReward": 0.04865, "weightSha": "88bdc70b1e91", "seconds": 8.0}
+{"mode": "esgoc", "index": 118, "seed": 225528340, "meanReward": 0.0318, "weightSha": "ddb163858c48", "seconds": 8.5}
+{"mode": "esgoc", "index": 119, "seed": 461762418, "meanReward": 0.03065, "weightSha": "cbfd1ad510be", "seconds": 7.9}
+[rank0]:[W1209 12:41:22.065321272 ProcessGroupNCCL.cpp:1538] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())

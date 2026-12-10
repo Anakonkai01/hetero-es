@@ -1,0 +1,4 @@
+esgoc seeds 0-30: update cosine with the real noise 0.5988 (coefficient space 0.5985)
+esgoc seeds 30-60: update cosine with the real noise -0.0895 (coefficient space -0.0895)
+esgoc seeds 60-90: update cosine with the real noise 0.5933 (coefficient space 0.5934)
+esgoc seeds 90-120: update cosine with the real noise 0.5613 (coefficient space 0.5612)

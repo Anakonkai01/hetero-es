@@ -1,0 +1,5 @@
+q35-local-a vs q35-a: 5 candidates scored on another GPU model [1, 7, 13, 19, 25]; mean |reward diff| 0.00529 (max 0.01050); reward std across candidates 0.16382; same-GPU candidates equal: 25/25; z-score cosine 0.99989
+q35-a vs q35-b: 11 candidates scored on another GPU model [0, 1, 5, 7, 10, 13, 16, 19, 22, 25, 27]; mean |reward diff| 0.00434 (max 0.01050); reward std across candidates 0.16330; same-GPU candidates equal: 19/19; z-score cosine 0.99983
+q35-local-a vs q35-b: 6 candidates scored on another GPU model [0, 5, 10, 16, 22, 27]; mean |reward diff| 0.00354 (max 0.00550); reward std across candidates 0.16382; same-GPU candidates equal: 24/24; z-score cosine 0.99993
+q35-local-a vs q35-fault: 5 candidates scored on another GPU model [0, 5, 11, 23, 28]; mean |reward diff| 0.00844 (max 0.03150); reward std across candidates 0.16382; same-GPU candidates equal: 25/25; z-score cosine 0.99937
+q35-a vs q35-fault: 10 candidates scored on another GPU model [0, 1, 5, 7, 11, 13, 19, 23, 25, 28]; mean |reward diff| 0.00687 (max 0.03150); reward std across candidates 0.16330; same-GPU candidates equal: 20/20; z-score cosine 0.99926

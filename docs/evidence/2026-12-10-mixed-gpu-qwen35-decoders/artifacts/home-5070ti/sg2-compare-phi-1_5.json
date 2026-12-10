@@ -1,0 +1,29 @@
+{
+ "model": "microsoft--phi-1_5",
+ "devices": {
+  "5070ti": {
+   "device": "NVIDIA GeForce RTX 5070 Ti",
+   "identity": "strict_generic_spike_v2",
+   "sameTokensAndStepShaAsFirst": true,
+   "steps": 128,
+   "medianSecondsPerDecodeStep": 0.479,
+   "text0": "\n\nAnswer: 3x + 7 = 81\n\nExercise 2: Solve the equation 2x + 5"
+  },
+  "3060": {
+   "device": "NVIDIA GeForce RTX 3060",
+   "identity": "strict_generic_spike_v2",
+   "sameTokensAndStepShaAsFirst": true,
+   "steps": 128,
+   "medianSecondsPerDecodeStep": 1.329,
+   "text0": "\n\nAnswer: 3x + 7 = 81\n\nExercise 2: Solve the equation 2x + 5"
+  },
+  "cpu": {
+   "device": "x86_64",
+   "identity": "strict_generic_spike_v2",
+   "sameTokensAndStepShaAsFirst": true,
+   "steps": 128,
+   "medianSecondsPerDecodeStep": 10.151,
+   "text0": "\n\nAnswer: 3x + 7 = 81\n\nExercise 2: Solve the equation 2x + 5"
+  }
+ }
+}

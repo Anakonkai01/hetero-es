@@ -1,0 +1,22 @@
+======== Autoscaler status: 2026-12-10 12:50:09.652606 ========
+Node status
+---------------------------------------------------------------
+Active:
+ 1 node_46e64e02f78374e7b9b348a4a999013b3d395b962d8b81f79a976cbc
+Pending:
+ (no pending nodes)
+Recent failures:
+ (no failures)
+
+Resources
+---------------------------------------------------------------
+Total Usage:
+ 0.0/8.0 CPU
+ 0.0/1.0 GPU (0.0 used of 1.0 reserved in placement groups)
+ 0B/19.52GiB memory
+ 0B/8.36GiB object_store_memory
+
+From request_resources:
+ (none)
+Pending Demands:
+ {'GPU': 1.0} * 1 (PACK): 1+ pending placement groups

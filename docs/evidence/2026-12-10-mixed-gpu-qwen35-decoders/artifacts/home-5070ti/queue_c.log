@@ -1,0 +1,6 @@
+== 18:41:00 start vllm15-a (both)
+== 18:58:41 end vllm15-a: == 18:58:10 coordinator exit 0 wall 1030.084118338 s
+== 18:58:41 start vllm15-b (both)
+== 19:16:13 end vllm15-b: == 19:15:42 coordinator exit 0 wall 1021.088987592 s
+== 19:17:34 divergence exit 0
+== 19:17:34 QC-DONE

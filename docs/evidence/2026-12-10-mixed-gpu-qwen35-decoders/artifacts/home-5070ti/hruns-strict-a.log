@@ -1,0 +1,4 @@
+== 17:22:07 coordinator ready http://100.110.165.40:8790 recipe 39cd8e3f6282
+== 17:37:07 coordinator exit 0 wall 904.017506318 s
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  86%|████████▌ | 250/290 [00:00<00:00, 2499.78it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 2545.73it/s]
+== RUN-DONE strict-a

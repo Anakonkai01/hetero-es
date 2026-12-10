@@ -1,0 +1,6 @@
+== 18:18:23 coordinator ready http://100.110.165.40:8791 recipe a2b5f08adc59 (startup 55.029043990 s)
+== 19:04:59 coordinator exit 0 wall 2851.771537459 s
+(MainProcess pid=33045) INFO 12-10 18:31:48 [jit_monitor.py:84] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(MainProcess pid=33045) INFO 12-10 18:31:49 [core.py:395] init engine (profile, create kv cache, warmup model) took 9.16 s (compilation: 0.38 s)
+(MainProcess pid=33045) INFO 12-10 18:31:49 [hf.py:648] Detected the chat template content format to be 'openai'. You can set `--chat-template-content-format` to override this.
+== RUN-DONE q35-fault

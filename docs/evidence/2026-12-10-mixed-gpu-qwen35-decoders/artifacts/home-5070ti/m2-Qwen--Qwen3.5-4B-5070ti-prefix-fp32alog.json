@@ -1,0 +1,8 @@
+{
+ "path": "/home/pc5070ti/.cache/huggingface/hub/models--Qwen--Qwen3.5-4B/snapshots/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+ "gpu": "NVIDIA GeForce RTX 5070 Ti",
+ "gpuMemoryUtilization": 0.85,
+ "ok": false,
+ "error": "UnsupportedVllmModel('vLLM parameter model.layers.0.linear_attn.A_log is not contiguous FP16')",
+ "trace": "Traceback (most recent call last):\n  File \"/home/pc5070ti/heteroes-experiments/vllm-reward-noise-20261209/m2_vllm_attach.py\", line 32, in main\n    model, tokenizer = vllm_backend.load(path, gpu_memory_utilization=memory)\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/pc5070ti/projects/heteroes-vllm/runtime/src/heteroes/eval/vllm_backend.py\", line 163, in load\n    model = attach(skeleton, vllm_model, llm)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/pc5070ti/projects/heteroes-vllm/runtime/src/heteroes/eval/vllm_backend.py\", line 95, in attach\n    views = _row_views(vllm_model, hf_params)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/pc5070ti/projects/heteroes-vllm/runtime/src/heteroes/eval/vllm_backend.py\", line 72, in _row_views\n    raise UnsupportedVllmModel(f\"vLLM parameter {name} is not contiguous FP16\")\nheteroes.eval.vllm_backend.UnsupportedVllmModel: vLLM parameter model.layers.0.linear_attn.A_log is not contiguous FP16\n"
+}

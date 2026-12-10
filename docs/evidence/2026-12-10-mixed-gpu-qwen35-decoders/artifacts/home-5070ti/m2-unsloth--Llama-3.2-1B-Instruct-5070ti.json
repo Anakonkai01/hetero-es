@@ -1,0 +1,13 @@
+{
+ "path": "/home/pc5070ti/.cache/huggingface/hub/models--unsloth--Llama-3.2-1B-Instruct/snapshots/5a8abab4a5d6f164389b1079fb721cfab8d7126c",
+ "gpu": "NVIDIA GeForce RTX 5070 Ti",
+ "loadSeconds": 36.41531087000112,
+ "schemaSame": true,
+ "parameters": 1235814400,
+ "baseShaVllm": "c93ebfb49a39ae28068a585302a60f54bce3ef8f26d43eed399f0cfb33183d28",
+ "baseShaHf": "c93ebfb49a39ae28068a585302a60f54bce3ef8f26d43eed399f0cfb33183d28",
+ "perturbedShaVllm": "6d220df2285950df6712a434535e7a2829d325366c4083a99417c75384be1dc2",
+ "perturbedShaHf": "6d220df2285950df6712a434535e7a2829d325366c4083a99417c75384be1dc2",
+ "answersChangedWithWeights": true,
+ "ok": true
+}

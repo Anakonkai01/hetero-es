@@ -1,0 +1,29 @@
+{
+ "model": "unsloth--Llama-3.2-1B-Instruct",
+ "devices": {
+  "5070ti": {
+   "device": "NVIDIA GeForce RTX 5070 Ti",
+   "identity": "strict_generic_spike_v1",
+   "sameTokensAndStepShaAsFirst": true,
+   "steps": 92,
+   "medianSecondsPerDecodeStep": 0.355,
+   "text0": "To create an equation that equals 81 using the numbers 3, 7,"
+  },
+  "4070ti": {
+   "device": "NVIDIA GeForce RTX 4070 Ti",
+   "identity": "strict_generic_spike_v1",
+   "sameTokensAndStepShaAsFirst": true,
+   "steps": 92,
+   "medianSecondsPerDecodeStep": 1.166,
+   "text0": "To create an equation that equals 81 using the numbers 3, 7,"
+  },
+  "3060": {
+   "device": "NVIDIA GeForce RTX 3060",
+   "identity": "strict_generic_spike_v1",
+   "sameTokensAndStepShaAsFirst": false,
+   "steps": 92,
+   "medianSecondsPerDecodeStep": 1.012,
+   "text0": "To create an equation that equals 81 using the numbers 3, 7,"
+  }
+ }
+}

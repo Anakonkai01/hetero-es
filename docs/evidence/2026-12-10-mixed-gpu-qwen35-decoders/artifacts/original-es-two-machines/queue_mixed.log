@@ -1,0 +1,10 @@
+== 17:38:13 start mixed-a
+exit=1 wall=2439.783691516 s
+[36m(RayWorkerWrapper pid=956736)[0m INFO 12-09 17:46:45 [gpu_model_runner.py:3480] Graph capturing finished in 1 secs, took 0.32 GiB
+[36m(RayWorkerWrapper pid=13721, ip=100.92.20.58)[0m INFO 12-09 17:47:08 [gpu_model_runner.py:3480] Graph capturing finished in 3 secs, took 0.48 GiB
+=== Epoch 1; Iteration 1 finished in 441.9739410877228 ===
+=== Epoch 2; Iteration 2 finished in 438.3130955696106 ===
+=== Epoch 3; Iteration 3 finished in 457.0674021244049 ===
+=== Epoch 4; Iteration 4 finished in 567.4731833934784 ===
+== 18:18:57 end mixed-a exit 0
+== 18:18:57 QMIXED-DONE

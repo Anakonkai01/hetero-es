@@ -1,0 +1,13 @@
+{
+ "path": "/home/pc5070ti/.cache/huggingface/hub/models--Qwen--Qwen2.5-1.5B-Instruct/snapshots/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+ "gpu": "NVIDIA GeForce RTX 5070 Ti",
+ "loadSeconds": 107.83128299599775,
+ "schemaSame": true,
+ "parameters": 1543714304,
+ "baseShaVllm": "8948e45649405ba057c0d470711e9ab8da490a00060da13d9d66ba9b1d0e51de",
+ "baseShaHf": "8948e45649405ba057c0d470711e9ab8da490a00060da13d9d66ba9b1d0e51de",
+ "perturbedShaVllm": "71cf481a4d0aafc31e541cce71faa567ef2fa4a9a450eb8d5276fd3536ed95c8",
+ "perturbedShaHf": "71cf481a4d0aafc31e541cce71faa567ef2fa4a9a450eb8d5276fd3536ed95c8",
+ "answersChangedWithWeights": true,
+ "ok": true
+}

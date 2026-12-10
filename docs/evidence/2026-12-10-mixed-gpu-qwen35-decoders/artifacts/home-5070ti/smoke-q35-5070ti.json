@@ -1,0 +1,15 @@
+{
+ "gpu": "NVIDIA GeForce RTX 5070 Ti",
+ "loadSeconds": 34.93040536300032,
+ "promptTokensMean": 120.57,
+ "snapshotSeconds": 2.235823631999665,
+ "perturbSeconds": 0.4601672849994429,
+ "generateSeconds": 40.54159740799969,
+ "answerTokens": 95446,
+ "restoreSeconds": 1.2921439980000287,
+ "generate2Seconds": 40.12383805599984,
+ "sameAnswersTwiceOnBase": true,
+ "answersDifferPerturbedVsBase": 200,
+ "sample": "\nI need to create an equation using the numbers [44, 19, 35] that equals 98. Each number can only be used once, and I can use basic arithmetic operations (+, -, *, /).\n\nLet me think about different combinations:\n\n1. First, let me check if there's a simple addition: 44 + 19 + 35 = 98\n   Let me verify",
+ "peakGpuGiB": 12.347294807434082
+}

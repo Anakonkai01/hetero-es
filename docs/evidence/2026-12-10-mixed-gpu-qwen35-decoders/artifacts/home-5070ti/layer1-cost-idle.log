@@ -1,0 +1,20 @@
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 7651.77it/s]
+{
+ "device": "NVIDIA GeForce RTX 5070 Ti",
+ "torch": "2.13.0+cu132",
+ "parameters": 494032768,
+ "candidatesTimed": 5,
+ "population": 30,
+ "heteroes": {
+  "perturbSeconds": 0.08665069899871014,
+  "restoreAndCheckSeconds": 0.13725539799997932,
+  "updateSeconds": 2.1092337510017387,
+  "snapshotSeconds": 0.2632314580005186,
+  "snapshotBytesCpu": 988065536
+ },
+ "esgoc": {
+  "perturbSeconds": 0.005654016000335105,
+  "restoreSeconds": 0.005656014000123832,
+  "updateSeconds": 0.41524424599992926
+ }
+}

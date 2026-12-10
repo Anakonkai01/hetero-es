@@ -1,0 +1,76 @@
+{
+ "a": "NVIDIA GeForce RTX 5070 Ti",
+ "b": "NVIDIA GeForce RTX 3060",
+ "smA": 70,
+ "smB": 28,
+ "seeds": {
+  "12345": {
+   "tensors": 170,
+   "tensorsIdentical": 73,
+   "elements": 494032768,
+   "elementsInIdenticalTensors": 71552,
+   "largestIdenticalTensor": 1152,
+   "smallestDifferentTensor": 802816,
+   "samples": {
+    "model.embed_tokens.weight": {
+     "compared": 8388608,
+     "equalFraction": 0.0060329437255859375,
+     "firstDifferentIndex": 43008,
+     "correlation": 0.005236677825450897
+    },
+    "model.layers.0.self_attn.qkv_proj.weight": {
+     "compared": 1032192,
+     "equalFraction": 0.0425279401242733,
+     "firstDifferentIndex": 43008,
+     "correlation": 0.04281800612807274
+    },
+    "model.layers.0.mlp.down_proj.weight": {
+     "compared": 4358144,
+     "equalFraction": 0.010770410299301147,
+     "firstDifferentIndex": 43008,
+     "correlation": 0.010083300061523914
+    },
+    "model.layers.0.input_layernorm.weight": {
+     "compared": 896,
+     "equalFraction": 1.0,
+     "firstDifferentIndex": null,
+     "correlation": 1.0
+    }
+   }
+  },
+  "987654321": {
+   "tensors": 170,
+   "tensorsIdentical": 73,
+   "elements": 494032768,
+   "elementsInIdenticalTensors": 71552,
+   "largestIdenticalTensor": 1152,
+   "smallestDifferentTensor": 802816,
+   "samples": {
+    "model.embed_tokens.weight": {
+     "compared": 8388608,
+     "equalFraction": 0.006028652191162109,
+     "firstDifferentIndex": 43008,
+     "correlation": 0.0056207007728517056
+    },
+    "model.layers.0.self_attn.qkv_proj.weight": {
+     "compared": 1032192,
+     "equalFraction": 0.0425269715487957,
+     "firstDifferentIndex": 43008,
+     "correlation": 0.043309058994054794
+    },
+    "model.layers.0.mlp.down_proj.weight": {
+     "compared": 4358144,
+     "equalFraction": 0.010769722051918507,
+     "firstDifferentIndex": 43008,
+     "correlation": 0.010429883375763893
+    },
+    "model.layers.0.input_layernorm.weight": {
+     "compared": 896,
+     "equalFraction": 1.0,
+     "firstDifferentIndex": null,
+     "correlation": 0.9999998807907104
+    }
+   }
+  }
+ }
+}

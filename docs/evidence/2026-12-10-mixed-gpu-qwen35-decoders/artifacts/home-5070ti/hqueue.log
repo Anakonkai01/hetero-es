@@ -1,0 +1,9 @@
+== 17:07:52 start vllm-b (both)
+== 17:12:04 end vllm-b: == 17:11:33 coordinator exit 0 wall 221.033552110 s
+== 17:12:04 start vllm-local-a (local)
+== 17:17:02 end vllm-local-a: == 17:16:32 coordinator exit 0 wall 267.772112812 s
+== 17:17:02 start vllm-local-b (local)
+== 17:22:03 end vllm-local-b: == 17:21:33 coordinator exit 0 wall 271.126689821 s
+== 17:22:03 start strict-a (both)
+== 17:37:38 end strict-a: == 17:37:07 coordinator exit 0 wall 904.017506318 s
+== 17:37:38 HQUEUE-DONE

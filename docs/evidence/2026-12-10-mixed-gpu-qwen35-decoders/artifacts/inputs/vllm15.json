@@ -1,0 +1,47 @@
+{
+  "model": {
+    "path": "pinned-model",
+    "id": "Qwen/Qwen2.5-0.5B-Instruct"
+  },
+  "data": {
+    "promptField": "prompt",
+    "batchSize": 200,
+    "batchSeed": 11,
+    "splitSeed": 42,
+    "sampler": "epoch-shuffle@1",
+    "splits": {
+      "train": "train.jsonl",
+      "validation": "validation.jsonl",
+      "test": "test.jsonl"
+    }
+  },
+  "weightSpace": {
+    "kind": "full"
+  },
+  "noiseEngine": "cpu",
+  "sigma": {
+    "kind": "constant",
+    "initial": 0.001,
+    "minimum": 0.001
+  },
+  "antithetic": false,
+  "maxNewTokens": 512,
+  "systemPrompt": null,
+  "promptFormat": "raw",
+  "evalDtype": "float16",
+  "evalChunk": 1,
+  "decoder": "vllm_greedy_experimental",
+  "population": 30,
+  "auditRate": 0.0,
+  "generations": 15,
+  "alpha": 0.0005,
+  "coefficientRule": "zscore@1",
+  "candidateSeedNamespace": "esgoc-countdown-20261203",
+  "scorer": {
+    "kind": "python",
+    "name": "esgoc-countdown",
+    "version": 1,
+    "path": "reward_esgoc.py",
+    "function": "esgoc_countdown"
+  }
+}

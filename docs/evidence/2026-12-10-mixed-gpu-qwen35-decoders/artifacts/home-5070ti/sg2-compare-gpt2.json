@@ -1,0 +1,29 @@
+{
+ "model": "openai-community--gpt2",
+ "devices": {
+  "5070ti": {
+   "device": "NVIDIA GeForce RTX 5070 Ti",
+   "identity": "strict_generic_spike_v2",
+   "sameTokensAndStepShaAsFirst": true,
+   "steps": 128,
+   "medianSecondsPerDecodeStep": 0.288,
+   "text0": "\n\nThe first thing to note is that the number of times you ha"
+  },
+  "3060": {
+   "device": "NVIDIA GeForce RTX 3060",
+   "identity": "strict_generic_spike_v2",
+   "sameTokensAndStepShaAsFirst": true,
+   "steps": 128,
+   "medianSecondsPerDecodeStep": 0.877,
+   "text0": "\n\nThe first thing to note is that the number of times you ha"
+  },
+  "cpu": {
+   "device": "x86_64",
+   "identity": "strict_generic_spike_v2",
+   "sameTokensAndStepShaAsFirst": true,
+   "steps": 128,
+   "medianSecondsPerDecodeStep": 0.749,
+   "text0": "\n\nThe first thing to note is that the number of times you ha"
+  }
+ }
+}

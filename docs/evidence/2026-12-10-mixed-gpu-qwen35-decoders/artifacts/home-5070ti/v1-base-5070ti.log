@@ -1,0 +1,70 @@
+INFO 12-09 15:12:25 [__init__.py:216] Automatically detected platform cuda.
+INFO 12-09 15:12:26 [arg_utils.py:504] HF_HUB_OFFLINE is True, replace model_id [Qwen/Qwen2.5-0.5B-Instruct] to model_path [/home/pc5070ti/.cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775]
+INFO 12-09 15:12:26 [arg_utils.py:504] HF_HUB_OFFLINE is True, replace model_id [/home/pc5070ti/.cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775] to model_path [/home/pc5070ti/.cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775]
+INFO 12-09 15:12:26 [utils.py:233] non-default args: {'dtype': 'float16', 'seed': 0, 'enable_prefix_caching': False, 'gpu_memory_utilization': 0.7, 'disable_log_stats': True, 'revision': '7ae557604adf67be50417f59c2c2f167def9a775', 'worker_extension_cls': 'probe_vllm_rewards.NoiseExtension', 'model': '/home/pc5070ti/.cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775'}
+INFO 12-09 15:12:26 [model.py:547] Resolved architecture: Qwen2ForCausalLM
+`torch_dtype` is deprecated! Use `dtype` instead!
+WARNING 12-09 15:12:26 [model.py:1733] Casting torch.bfloat16 to torch.float16.
+INFO 12-09 15:12:26 [model.py:1510] Using max model len 32768
+INFO 12-09 15:12:26 [scheduler.py:205] Chunked prefill is enabled with max_num_batched_tokens=8192.
+[1;36m(EngineCore_DP0 pid=364141)[0;0m INFO 12-09 15:12:26 [core.py:644] Waiting for init message from front-end.
+[1;36m(EngineCore_DP0 pid=364141)[0;0m INFO 12-09 15:12:26 [core.py:77] Initializing a V1 LLM engine (v0.11.0) with config: model='/home/pc5070ti/.cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775', speculative_config=None, tokenizer='/home/pc5070ti/.cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775', skip_tokenizer_init=False, tokenizer_mode=auto, revision=7ae557604adf67be50417f59c2c2f167def9a775, tokenizer_revision=7ae557604adf67be50417f59c2c2f167def9a775, trust_remote_code=False, dtype=torch.float16, max_seq_len=32768, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, disable_custom_all_reduce=False, quantization=None, enforce_eager=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_fallback=False, disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser=''), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None), seed=0, served_model_name=/home/pc5070ti/.cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775, enable_prefix_caching=False, chunked_prefill_enabled=True, pooler_config=None, compilation_config={"level":3,"debug_dump_path":"","cache_dir":"","backend":"","custom_ops":[],"splitting_ops":["vllm.unified_attention","vllm.unified_attention_with_output","vllm.mamba_mixer2","vllm.mamba_mixer","vllm.short_conv","vllm.linear_attention","vllm.plamo2_mamba_mixer","vllm.gdn_attention","vllm.sparse_attn_indexer"],"use_inductor":true,"compile_sizes":[],"inductor_compile_config":{"enable_auto_functionalized_v2":false},"inductor_passes":{},"cudagraph_mode":[2,1],"use_cudagraph":true,"cudagraph_num_of_warmups":1,"cudagraph_capture_sizes":[512,504,496,488,480,472,464,456,448,440,432,424,416,408,400,392,384,376,368,360,352,344,336,328,320,312,304,296,288,280,272,264,256,248,240,232,224,216,208,200,192,184,176,168,160,152,144,136,128,120,112,104,96,88,80,72,64,56,48,40,32,24,16,8,4,2,1],"cudagraph_copy_inputs":false,"full_cuda_graph":false,"use_inductor_graph_partition":false,"pass_config":{},"max_capture_size":512,"local_cache_dir":null}
+[1;36m(EngineCore_DP0 pid=364141)[0;0m INFO 12-09 15:12:27 [worker_base.py:243] Injected <class 'probe_vllm_rewards.NoiseExtension'> into <class 'vllm.v1.worker.gpu_worker.Worker'> for extended collective_rpc calls ['_digest', 'probe_perturb', 'probe_restore', 'probe_save', 'probe_snapshot', 'probe_update']
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[1;36m(EngineCore_DP0 pid=364141)[0;0m INFO 12-09 15:12:27 [parallel_state.py:1208] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, TP rank 0, EP rank 0
+[1;36m(EngineCore_DP0 pid=364141)[0;0m WARNING 12-09 15:12:27 [topk_topp_sampler.py:66] FlashInfer is not available. Falling back to the PyTorch-native implementation of top-p & top-k sampling. For the best performance, please install FlashInfer.
+[1;36m(EngineCore_DP0 pid=364141)[0;0m INFO 12-09 15:12:27 [gpu_model_runner.py:2602] Starting to load model /home/pc5070ti/.cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775...
+[1;36m(EngineCore_DP0 pid=364141)[0;0m INFO 12-09 15:12:27 [gpu_model_runner.py:2634] Loading model from scratch...
+[1;36m(EngineCore_DP0 pid=364141)[0;0m INFO 12-09 15:12:27 [cuda.py:366] Using Flash Attention backend on V1 engine.
+[1;36m(EngineCore_DP0 pid=364141)[0;0m Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+[1;36m(EngineCore_DP0 pid=364141)[0;0m Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00, 10.13it/s]
+[1;36m(EngineCore_DP0 pid=364141)[0;0m 
+[1;36m(EngineCore_DP0 pid=364141)[0;0m INFO 12-09 15:12:27 [default_loader.py:267] Loading weights took 0.11 seconds
+[1;36m(EngineCore_DP0 pid=364141)[0;0m INFO 12-09 15:12:28 [gpu_model_runner.py:2653] Model loading took 0.9269 GiB and 0.173649 seconds
+[1;36m(EngineCore_DP0 pid=364141)[0;0m INFO 12-09 15:12:29 [backends.py:548] Using cache directory: /home/pc5070ti/.cache/vllm/torch_compile_cache/358e7e3908/rank_0_0/backbone for vLLM's torch.compile
+[1;36m(EngineCore_DP0 pid=364141)[0;0m INFO 12-09 15:12:29 [backends.py:559] Dynamo bytecode transform time: 1.70 s
+[1;36m(EngineCore_DP0 pid=364141)[0;0m INFO 12-09 15:12:30 [backends.py:164] Directly load the compiled graph(s) for dynamic shape from the cache, took 0.542 s
+[1;36m(EngineCore_DP0 pid=364141)[0;0m INFO 12-09 15:12:30 [monitor.py:34] torch.compile takes 1.70 s in total
+[1;36m(EngineCore_DP0 pid=364141)[0;0m INFO 12-09 15:12:31 [gpu_worker.py:298] Available KV cache memory: 8.42 GiB
+[1;36m(EngineCore_DP0 pid=364141)[0;0m INFO 12-09 15:12:31 [kv_cache_utils.py:1087] GPU KV cache size: 736,128 tokens
+[1;36m(EngineCore_DP0 pid=364141)[0;0m INFO 12-09 15:12:31 [kv_cache_utils.py:1091] Maximum concurrency for 32,768 tokens per request: 22.46x
+[1;36m(EngineCore_DP0 pid=364141)[0;0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   0%|          | 0/67 [00:00<?, ?it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  12%|█▏        | 8/67 [00:00<00:00, 78.27it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  25%|██▌       | 17/67 [00:00<00:00, 81.21it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  39%|███▉      | 26/67 [00:00<00:00, 83.68it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  52%|█████▏    | 35/67 [00:00<00:00, 85.54it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  66%|██████▌   | 44/67 [00:00<00:00, 84.54it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  81%|████████  | 54/67 [00:00<00:00, 86.85it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  94%|█████████▍| 63/67 [00:00<00:00, 87.00it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE): 100%|██████████| 67/67 [00:00<00:00, 83.44it/s]
+[1;36m(EngineCore_DP0 pid=364141)[0;0m Capturing CUDA graphs (decode, FULL):   0%|          | 0/35 [00:00<?, ?it/s]Capturing CUDA graphs (decode, FULL):  23%|██▎       | 8/35 [00:00<00:00, 73.85it/s]Capturing CUDA graphs (decode, FULL):  57%|█████▋    | 20/35 [00:00<00:00, 96.38it/s]Capturing CUDA graphs (decode, FULL):  91%|█████████▏| 32/35 [00:00<00:00, 102.98it/s]Capturing CUDA graphs (decode, FULL): 100%|██████████| 35/35 [00:00<00:00, 100.19it/s]
+[1;36m(EngineCore_DP0 pid=364141)[0;0m INFO 12-09 15:12:32 [gpu_model_runner.py:3480] Graph capturing finished in 1 secs, took 0.32 GiB
+[1;36m(EngineCore_DP0 pid=364141)[0;0m INFO 12-09 15:12:32 [core.py:210] init engine (profile, create kv cache, warmup model) took 4.65 seconds
+INFO 12-09 15:12:33 [llm.py:306] Supported_tasks: ['generate']
+{"generation": 0, "candidate": 0, "meanReward": 0.0228, "weightSha": "01872a2f6629", "generateSeconds": 4.5}
+{"generation": 0, "candidate": 1, "meanReward": 0.012, "weightSha": "d4bbd867a3a7", "generateSeconds": 4.6}
+{"generation": 0, "candidate": 2, "meanReward": 0.0012, "weightSha": "34d8a4f4ee98", "generateSeconds": 4.6}
+{"generation": 0, "candidate": 3, "meanReward": 0.0, "weightSha": "907e411f8532", "generateSeconds": 1.2}
+{"generation": 0, "candidate": 4, "meanReward": 0.088, "weightSha": "b34e40a442ae", "generateSeconds": 2.0}
+{"generation": 0, "candidate": 5, "meanReward": 0.0592, "weightSha": "7b038a894771", "generateSeconds": 3.5}
+{"generation": 0, "candidate": 6, "meanReward": 0.0076, "weightSha": "3d76228e83a5", "generateSeconds": 4.5}
+{"generation": 0, "candidate": 7, "meanReward": 0.0816, "weightSha": "62e614b38abc", "generateSeconds": 2.5}
+{"generation": 0, "candidate": 8, "meanReward": 0.0172, "weightSha": "1bb70867aa7a", "generateSeconds": 4.2}
+{"generation": 0, "candidate": 9, "meanReward": 0.0188, "weightSha": "206e39dbf82f", "generateSeconds": 4.5}
+{"generation": 0, "candidate": 10, "meanReward": 0.0024, "weightSha": "133f1fdc5f91", "generateSeconds": 4.1}
+{"generation": 0, "candidate": 11, "meanReward": 0.0332, "weightSha": "171210f0fc57", "generateSeconds": 3.8}
+{"generation": 0, "candidate": 12, "meanReward": 0.004, "weightSha": "002cd2a79fc6", "generateSeconds": 4.3}
+{"generation": 0, "candidate": 13, "meanReward": 0.0068, "weightSha": "0661135bfeba", "generateSeconds": 4.6}
+{"generation": 0, "candidate": 14, "meanReward": 0.0096, "weightSha": "d23f9000a8b8", "generateSeconds": 4.3}
+{"generation": 0, "candidate": 15, "meanReward": 0.0068, "weightSha": "6f50aa68f3b9", "generateSeconds": 4.6}
+{"generation": 0, "candidate": 16, "meanReward": 0.0, "weightSha": "9b0c732d88ae", "generateSeconds": 2.0}
+{"generation": 0, "candidate": 17, "meanReward": 0.004, "weightSha": "03df79d2a27d", "generateSeconds": 4.0}
+{"generation": 0, "candidate": 18, "meanReward": 0.0, "weightSha": "a3428fd05096", "generateSeconds": 1.8}
+{"generation": 0, "candidate": 19, "meanReward": 0.0104, "weightSha": "cb02f049f716", "generateSeconds": 4.5}
+{"generation": 0, "candidate": 20, "meanReward": 0.0152, "weightSha": "9a42b32e7590", "generateSeconds": 4.6}
+{"generation": 0, "candidate": 21, "meanReward": 0.0132, "weightSha": "1688399525d1", "generateSeconds": 4.7}
+{"generation": 0, "candidate": 22, "meanReward": 0.0004, "weightSha": "69fe1880b9ef", "generateSeconds": 4.5}
+{"generation": 0, "candidate": 23, "meanReward": 0.0088, "weightSha": "9db2387998da", "generateSeconds": 4.6}
+{"generation": 0, "candidate": 24, "meanReward": 0.0004, "weightSha": "3df5e30d5da8", "generateSeconds": 4.6}
+{"generation": 0, "candidate": 25, "meanReward": 0.0032, "weightSha": "2b5732657486", "generateSeconds": 4.7}
+{"generation": 0, "candidate": 26, "meanReward": 0.018, "weightSha": "b131aa202226", "generateSeconds": 4.4}
+{"generation": 0, "candidate": 27, "meanReward": 0.0072, "weightSha": "50d78d88e2b1", "generateSeconds": 4.7}
+{"generation": 0, "candidate": 28, "meanReward": 0.0092, "weightSha": "1450581f2c6d", "generateSeconds": 4.6}
+{"generation": 0, "candidate": 29, "meanReward": 0.0044, "weightSha": "1b30bd657628", "generateSeconds": 4.6}

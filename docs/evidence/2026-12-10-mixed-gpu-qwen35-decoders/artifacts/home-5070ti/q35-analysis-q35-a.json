@@ -1,0 +1,112 @@
+{
+ "run": "q35-a",
+ "generations": [
+  {
+   "generation": 0,
+   "parent": "de3c218a9f31",
+   "child": "f6ddd6ac0ec9",
+   "totalSeconds": 1381.9,
+   "waitCandidatesSeconds": 1064.7,
+   "updateSeconds": 317.0,
+   "publishSeconds": 0.1,
+   "meanReward": 0.24345,
+   "maxReward": 0.60785,
+   "changedWeights": 4093237206,
+   "appliedL2": 5.922081701314487,
+   "generatedTokens": 2790321,
+   "updateRecordBytes": 1901,
+   "workers": {
+    "w5070": {
+     "committed": 25,
+     "attempts": 25,
+     "expiredOrFailed": 0,
+     "busySeconds": 995.9,
+     "idleTailSeconds": 0.0
+    },
+    "w3060": {
+     "committed": 5,
+     "attempts": 5,
+     "expiredOrFailed": 0,
+     "busySeconds": 963.4,
+     "idleTailSeconds": 0.2
+    }
+   }
+  },
+  {
+   "generation": 1,
+   "parent": "f6ddd6ac0ec9",
+   "child": "84ac69fac4b6",
+   "totalSeconds": 1330.2,
+   "waitCandidatesSeconds": 1055.4,
+   "updateSeconds": 273.8,
+   "publishSeconds": 1.0,
+   "meanReward": 0.26125,
+   "maxReward": 0.5586,
+   "changedWeights": 4093175822,
+   "appliedL2": 5.922180748808165,
+   "generatedTokens": 2788463,
+   "updateRecordBytes": 1856,
+   "workers": {
+    "w5070": {
+     "committed": 25,
+     "attempts": 25,
+     "expiredOrFailed": 0,
+     "busySeconds": 980.9,
+     "idleTailSeconds": 31.3
+    },
+    "w3060": {
+     "committed": 5,
+     "attempts": 5,
+     "expiredOrFailed": 0,
+     "busySeconds": 996.6,
+     "idleTailSeconds": 0.0
+    }
+   }
+  }
+ ],
+ "workers": {
+  "w5070:w5070": {
+   "committedSteps": 50,
+   "medianSeconds": {
+    "perturb": 0.4,
+    "rollout": 37.88,
+    "restore": 1.03,
+    "total": 39.31
+   },
+   "exit": "finished"
+  },
+  "w3060:w3060": {
+   "committedSteps": 10,
+   "medianSeconds": {
+    "perturb": 1.99,
+    "rollout": 193.72,
+    "restore": 1.42,
+    "total": 197.07
+   },
+   "exit": "finished"
+  }
+ },
+ "replays": [
+  {
+   "worker": "w5070",
+   "from": "de3c218a9f31",
+   "to": "f6ddd6ac0ec9",
+   "verified": true,
+   "applySeconds": 15.2,
+   "checkSeconds": 26.4,
+   "steps": 1
+  },
+  {
+   "worker": "w3060",
+   "from": "de3c218a9f31",
+   "to": "f6ddd6ac0ec9",
+   "verified": true,
+   "applySeconds": 50.6,
+   "checkSeconds": 7.0,
+   "steps": 1
+  }
+ ],
+ "membership": [],
+ "quarantine": [],
+ "allReplaysVerifiedAndOnChain": true
+}

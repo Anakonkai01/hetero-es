@@ -1,0 +1,10 @@
+Fetching 14 files:   0%|          | 0/14 [00:00<?, ?it/s]Fetching 14 files:   7%|▋         | 1/14 [00:00<00:03,  3.60it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 14 files:  57%|█████▋    | 8/14 [00:00<00:00, 15.65it/s]Fetching 14 files: 100%|██████████| 14/14 [00:15<00:00,  1.37s/it]Fetching 14 files: 100%|██████████| 14/14 [00:15<00:00,  1.13s/it]
+openai-community/gpt2 /home/thao_nguyen/vllm-probe-20261209/hf/hub/models--openai-community--gpt2/snapshots/607a30d783dfa663caf39e06633721c8d4cfcd7e
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files:  20%|██        | 1/5 [00:00<00:01,  3.32it/s]Fetching 5 files: 100%|██████████| 5/5 [00:13<00:00,  2.93s/it]Fetching 5 files: 100%|██████████| 5/5 [00:13<00:00,  2.77s/it]
+EleutherAI/pythia-160m /home/thao_nguyen/vllm-probe-20261209/hf/hub/models--EleutherAI--pythia-160m/snapshots/50f5173d932e8e61f858120bcb800b97af589f46
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files:  17%|█▋        | 1/6 [00:00<00:01,  3.01it/s]Fetching 6 files:  83%|████████▎ | 5/6 [00:00<00:00, 14.06it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 13.36it/s]
+facebook/opt-125m /home/thao_nguyen/vllm-probe-20261209/hf/hub/models--facebook--opt-125m/snapshots/27dcfa74d334bc871f3234de431e71c6eeba5dd6
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files:  11%|█         | 1/9 [00:00<00:02,  3.43it/s]Fetching 9 files:  89%|████████▉ | 8/9 [00:00<00:00, 15.29it/s]Fetching 9 files:  89%|████████▉ | 8/9 [00:18<00:00, 15.29it/s]Fetching 9 files: 100%|██████████| 9/9 [01:38<00:00, 15.35s/it]Fetching 9 files: 100%|██████████| 9/9 [01:38<00:00, 10.92s/it]
+microsoft/phi-1_5 /home/thao_nguyen/vllm-probe-20261209/hf/hub/models--microsoft--phi-1_5/snapshots/77aa61eeac94fbf33d492b9f2744c98b42d5b5eb
+/home/thao_nguyen/vllm-probe-20261209/hf/hub/models--facebook--opt-125m/snapshots/27dcfa74d334bc871f3234de431e71c6eeba5dd6/pytorch_model.bin
