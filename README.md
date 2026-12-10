@@ -6,6 +6,9 @@ applies reproducible updates and supports replay across qualified devices. Both 
 
 ## Start here
 
+- Course reports, version 2 (2026-12-10): [Vietnamese PDF](https://github.com/Anakonkai01/hetero-es/blob/evidence-archive/docs/evidence/2026-12-10-final-report-v2/HeteroES-Bao-cao-cuoi-ki-v2-20261210.pdf),
+  [English PDF](https://github.com/Anakonkai01/hetero-es/blob/evidence-archive/docs/evidence/2026-12-10-final-report-v2/HeteroES-Final-Report-EN-v2-20261210.pdf)
+  and [their evidence](https://github.com/Anakonkai01/hetero-es/blob/evidence-archive/docs/evidence/2026-12-10-mixed-gpu-qwen35-decoders/README.md)
 - [Documentation map](docs/README.md) (what to read, where)
 - [Current state, decisions and handoff](docs/HANDOFF.md)
 - [Contributor and agent rules](AGENTS.md)
