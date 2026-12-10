@@ -9,6 +9,10 @@ rewards. This module changes only the scoring layer:
   vLLM's own tensors: q/k/v and gate/up are row ranges of vLLM's fused tensors.
 - The repo's perturb_model_, restore_from_snapshot_, apply_coefficients_ and tensors_sha256 therefore run unchanged.
   They give the same bits as on the Hugging Face model: tests/eval/test_vllm_backend.py checks the hashes.
+- Exception, MIRRORS: a small vLLM tensor kept wider than FP16 on purpose (Qwen3.5's linear-attention A_log is FP32,
+  768 numbers in the 4B model) cannot be viewed as FP16. Its Hugging Face parameter is then an FP16 tensor of its own,
+  and sync_mirrors writes it, widened (exact), into vLLM's tensor. generate_ids syncs before every call, so vLLM
+  computes with the same value a fresh load of the FP16 weights would give. Large, BF16 or fused tensors are refused.
 
 What this does NOT give: vLLM's kernels are not bit-exact across GPU models, and on one GPU they depend on how requests
 are batched. A run with this decoder is faster, but it is not reproducible and its text audits cannot be exact. The
@@ -31,6 +35,10 @@ class UnsupportedVllmModel(ValueError):
     """The vLLM model cannot be exposed under the Hugging Face schema: refused before any weight is touched."""
 
 
+MIRROR_LIMIT = 1 << 16  # elements: a mirror is copied before every generate call, so only small tensors qualify
+_WIDER = (torch.float32, torch.float64)  # hold every FP16 value exactly
+
+
 def _hf_skeleton(path):
     """The Hugging Face model of `path` on the meta device (no memory), FP16, with its generation config."""
     from transformers import AutoConfig, AutoModelForCausalLM, GenerationConfig
@@ -46,12 +54,14 @@ def _hf_skeleton(path):
 
 
 def _row_views(vllm_model, hf_params):
-    """{Hugging Face name: view of a vLLM tensor}. Every vLLM parameter must be covered exactly, every HF one once."""
+    """({Hugging Face name: view of a vLLM tensor}, {Hugging Face name: wider vLLM tensor to mirror}).
+
+    Every vLLM parameter must be covered exactly, every HF one once."""
     packed = dict(getattr(vllm_model, "packed_modules_mapping", None) or {})
     # vLLM runs the language part of a multimodal checkpoint (Qwen3.5) as `language_model.*`; the causal LM has no prefix
     wrapper = "language_model."
     unwrap = not any(n.startswith(wrapper) for n in hf_params)
-    views = {}
+    views, mirrors = {}, {}
     for vllm_name, tensor in vllm_model.named_parameters():
         name = vllm_name[len(wrapper) :] if unwrap and vllm_name.startswith(wrapper) else vllm_name
         parts = None
@@ -69,17 +79,32 @@ def _row_views(vllm_model, hf_params):
                 f"vLLM parameter {name} {tuple(tensor.shape)} is not the rows of {[tuple(hf_params[n].shape) for n in names]}"
             )
         if tensor.dtype != torch.float16 or not tensor.is_contiguous():
-            raise UnsupportedVllmModel(f"vLLM parameter {name} is not contiguous FP16")
+            if parts is None and tensor.dtype in _WIDER and tensor.numel() <= MIRROR_LIMIT and tensor.is_contiguous():
+                if name in views or name in mirrors:
+                    raise UnsupportedVllmModel(f"{name} is covered twice")
+                mirrors[name] = tensor.data
+                continue
+            raise UnsupportedVllmModel(
+                f"vLLM parameter {name} {tensor.dtype} {tuple(tensor.shape)} is not contiguous FP16 and cannot be "
+                f"mirrored (only unfused tensors of at most {MIRROR_LIMIT} elements wider than FP16)"
+            )
         start = 0
         for n, count in zip(names, rows, strict=True):
-            if n in views:
+            if n in views or n in mirrors:
                 raise UnsupportedVllmModel(f"{n} is covered twice")
             views[n] = tensor.data.narrow(0, start, count)
             start += count
-    uncovered = sorted(set(hf_params) - set(views))
+    uncovered = sorted(set(hf_params) - set(views) - set(mirrors))
     if uncovered:
         raise UnsupportedVllmModel(f"Hugging Face parameters without a vLLM tensor: {uncovered[:3]}")
-    return views
+    return views, mirrors
+
+
+def sync_mirrors(model):
+    """Write every mirrored FP16 parameter into vLLM's own wider tensor (FP16 -> FP32 is exact). Idempotent."""
+    with torch.no_grad():
+        for source, target in getattr(model, "heteroes_vllm_mirrors", ()):
+            target.copy_(source)
 
 
 def attach(skeleton, vllm_model, llm=None):
@@ -92,12 +117,21 @@ def attach(skeleton, vllm_model, llm=None):
     expected = build_parameter_schema(skeleton)
     groups = find_alias_groups(skeleton)
     hf_params = dict(skeleton.named_parameters())  # one name per tied group: the canonical one
-    views = _row_views(vllm_model, hf_params)
-    replaced = {}
+    views, mirrors = _row_views(vllm_model, hf_params)
+    replaced, pairs = {}, []
     for name, view in views.items():
         module_name, _, leaf = name.rpartition(".")
         module = skeleton.get_submodule(module_name)
         replaced[name] = module._parameters[leaf] = torch.nn.Parameter(view, requires_grad=False)
+    for name, wide in mirrors.items():  # the FP16 value is the model; vLLM gets it widened, from now on
+        source = wide.to(torch.float16).contiguous()
+        if hf_params[name].shape != wide.shape:
+            raise UnsupportedVllmModel(f"vLLM parameter {name} {tuple(wide.shape)} is not {tuple(hf_params[name].shape)}")
+        module_name, _, leaf = name.rpartition(".")
+        replaced[name] = skeleton.get_submodule(module_name)._parameters[leaf] = torch.nn.Parameter(
+            source, requires_grad=False
+        )
+        pairs.append((source, wide))
     for group in groups:  # tied weights stay one object: the alias names point at the canonical view
         canonical = next(n for n in group if n in replaced)
         for alias in group:
@@ -107,6 +141,8 @@ def attach(skeleton, vllm_model, llm=None):
     if actual.hash != expected.hash:
         raise UnsupportedVllmModel(f"the attached model has schema {actual.hash[:12]}, not {expected.hash[:12]}")
     skeleton.heteroes_vllm = llm
+    skeleton.heteroes_vllm_mirrors = tuple(pairs)
+    sync_mirrors(skeleton)
     return skeleton
 
 
@@ -195,5 +231,6 @@ def generate_ids(model, prompt_ids, max_new_tokens):
         stop_token_ids=eos_ids,
         detokenize=False,
     )
+    sync_mirrors(model)  # the weight layer changed FP16 values since the last call: vLLM must see them
     outputs = llm.generate([TokensPrompt(prompt_token_ids=list(ids)) for ids in prompt_ids], params, use_tqdm=False)
     return [list(output.outputs[0].token_ids) for output in outputs]

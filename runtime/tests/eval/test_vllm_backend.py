@@ -60,8 +60,10 @@ def _set(root, name, tensor):
     module.register_parameter(leaf, torch.nn.Parameter(tensor, requires_grad=False))
 
 
-def fake_vllm(hf, drop=(), extra_row=None, dtype=torch.float16):
-    """A module with vLLM's layout for the same weights: fused q/k/v and gate/up, the tied head not repeated."""
+def fake_vllm(hf, drop=(), extra_row=None, dtype=torch.float16, wide=(), wide_dtype=torch.float32):
+    """A module with vLLM's layout for the same weights: fused q/k/v and gate/up, the tied head not repeated.
+
+    Tensors named in `wide` are kept in `wide_dtype`, as vLLM keeps Qwen3.5's A_log in FP32."""
     params = dict(hf.named_parameters())
     root = torch.nn.Module()
     root.packed_modules_mapping = PACKED
@@ -77,7 +79,8 @@ def fake_vllm(hf, drop=(), extra_row=None, dtype=torch.float16):
     for target, parts in names:
         if target in drop:
             continue
-        tensor = torch.cat([params[p].detach().clone() for p in parts]).to(dtype).contiguous()
+        tensor = torch.cat([params[p].detach().clone() for p in parts]).to(wide_dtype if target in wide else dtype)
+        tensor = tensor.contiguous()
         if target == extra_row:
             tensor = torch.cat([tensor, tensor[:1]])
         _set(root, target, tensor)
@@ -136,13 +139,84 @@ def test_the_weight_layer_gives_the_same_bits_through_the_views(tiny):
     [
         ({"drop": ("model.layers.1.self_attn.o_proj.weight",)}, "without a vLLM tensor"),
         ({"extra_row": "model.layers.0.mlp.gate_up_proj.weight"}, "is not the rows of"),
-        ({"dtype": torch.float32}, "contiguous FP16"),
+        ({"dtype": torch.float32}, "contiguous FP16"),  # large FP32 matrices: not mirrored
+        ({"wide": ("model.norm.weight",), "wide_dtype": torch.bfloat16}, "cannot be mirrored"),  # FP16 -> BF16 loses
+        ({"wide": ("model.layers.0.self_attn.qkv_proj.weight",)}, "cannot be mirrored"),  # fused rows: no mirror
     ],
 )
 def test_a_layout_that_is_not_exactly_the_hugging_face_one_is_refused(tiny, fake, message):
     path, hf = tiny
     with pytest.raises(vllm_backend.UnsupportedVllmModel, match=message):
         attached(path, hf, **fake)
+
+
+def test_a_small_wider_vllm_tensor_is_an_exact_mirror(tiny):
+    """vLLM keeps some small tensors in FP32 (Qwen3.5's A_log): the FP16 value stays the model, vLLM gets it widened."""
+    path, hf = tiny
+    wide = ("model.norm.weight", "model.layers.0.input_layernorm.weight")
+    model, vllm_model = attached(path, hf, wide=wide)
+    vllm = dict(vllm_model.named_parameters())
+    params = dict(model.named_parameters())
+    for name in wide:
+        assert params[name].dtype == torch.float16 and vllm[name].dtype == torch.float32
+        assert params[name].data_ptr() != vllm[name].data_ptr()  # its own tensor, not a view
+        assert torch.equal(vllm[name], params[name].float())
+    schema, reference = build_parameter_schema(model), build_parameter_schema(hf)
+    assert schema.hash == reference.hash and weights_hash(model) == weights_hash(hf)
+    parent, base = take_snapshot(model, schema), {name: params[name].detach().clone() for name in wide}
+    perturb_model_(model, schema, 777, 0.05, engine=ENGINE_V2)
+    perturb_model_(hf, reference, 777, 0.05, engine=ENGINE_V2)
+    assert weights_hash(model) == weights_hash(hf)
+    # Premise: before the sync vLLM still holds the old value, so a missing sync would be visible here.
+    assert not any(torch.equal(vllm[name], params[name].float()) for name in wide)
+    vllm_backend.sync_mirrors(model)
+    assert all(torch.equal(vllm[name], params[name].float()) for name in wide)
+    restore_from_snapshot_(model, schema, parent)
+    vllm_backend.sync_mirrors(model)
+    assert all(torch.equal(vllm[name], base[name].float()) for name in wide)
+
+
+def test_only_small_tensors_are_mirrored(tiny, monkeypatch):
+    """A mirror is copied before every generate call: past MIRROR_LIMIT elements it is refused, not copied."""
+    path, hf = tiny
+    monkeypatch.setattr(vllm_backend, "MIRROR_LIMIT", 31)  # model.norm.weight has 32
+    with pytest.raises(vllm_backend.UnsupportedVllmModel, match="cannot be mirrored"):
+        attached(path, hf, wide=("model.norm.weight",))
+    monkeypatch.setattr(vllm_backend, "MIRROR_LIMIT", 32)
+    attached(path, hf, wide=("model.norm.weight",))
+
+
+def test_attach_starts_vllm_from_the_fp16_value(tiny):
+    """A checkpoint value that FP16 cannot hold is rounded once, as the Hugging Face FP16 load rounds it."""
+    path, hf = tiny
+    vllm_model = fake_vllm(hf, wide=("model.norm.weight",))
+    vllm_model.model.norm.weight.data[:3] = torch.tensor([0.1, 1 / 3, 1e-7])  # not FP16 values
+    model = vllm_backend.attach(vllm_backend._hf_skeleton(path), vllm_model)
+    expected = torch.tensor([0.1, 1 / 3, 1e-7]).to(torch.float16)
+    assert torch.equal(model.model.norm.weight[:3], expected)
+    assert torch.equal(vllm_model.model.norm.weight[:3], expected.float())
+
+
+def test_generate_ids_syncs_the_mirrors_before_vllm_runs(tiny, monkeypatch):
+    import sys
+    import types
+
+    path, hf = tiny
+    model, vllm_model = attached(path, hf, wide=("model.norm.weight",))
+    seen = []
+
+    class FakeLlm:
+        def generate(self, prompts, params, use_tqdm=False):
+            seen.append(vllm_model.model.norm.weight.detach().clone())
+            return [types.SimpleNamespace(outputs=[types.SimpleNamespace(token_ids=[5])]) for _ in prompts]
+
+    monkeypatch.setitem(sys.modules, "vllm", types.SimpleNamespace(SamplingParams=lambda **kwargs: kwargs))
+    monkeypatch.setitem(sys.modules, "vllm.inputs", types.SimpleNamespace(TokensPrompt=lambda **kwargs: kwargs))
+    model.heteroes_vllm = FakeLlm()
+    schema = build_parameter_schema(model)
+    perturb_model_(model, schema, 99, 0.05, engine=ENGINE_V2)
+    assert vllm_backend.generate_ids(model, [[3, 4]], 4) == [[5]]
+    assert torch.equal(seen[-1], model.model.norm.weight.float())
 
 
 def test_a_language_model_wrapper_prefix_maps_to_the_causal_lm_names(tiny):
