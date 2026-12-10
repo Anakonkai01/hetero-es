@@ -18,6 +18,7 @@ dependency.
 
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 
@@ -47,8 +48,12 @@ def _hf_skeleton(path):
 def _row_views(vllm_model, hf_params):
     """{Hugging Face name: view of a vLLM tensor}. Every vLLM parameter must be covered exactly, every HF one once."""
     packed = dict(getattr(vllm_model, "packed_modules_mapping", None) or {})
+    # vLLM runs the language part of a multimodal checkpoint (Qwen3.5) as `language_model.*`; the causal LM has no prefix
+    wrapper = "language_model."
+    unwrap = not any(n.startswith(wrapper) for n in hf_params)
     views = {}
-    for name, tensor in vllm_model.named_parameters():
+    for vllm_name, tensor in vllm_model.named_parameters():
+        name = vllm_name[len(wrapper) :] if unwrap and vllm_name.startswith(wrapper) else vllm_name
         parts = None
         for fused, pieces in packed.items():
             if f".{fused}." in name:
@@ -57,7 +62,7 @@ def _row_views(vllm_model, hf_params):
         names = parts or [name]
         missing = [n for n in names if n not in hf_params]
         if missing:
-            raise UnsupportedVllmModel(f"vLLM parameter {name} has no Hugging Face counterpart {missing}")
+            raise UnsupportedVllmModel(f"vLLM parameter {vllm_name} has no Hugging Face counterpart {missing}")
         rows = [hf_params[n].shape[0] for n in names]
         if sum(rows) != tensor.shape[0] or any(hf_params[n].shape[1:] != tensor.shape[1:] for n in names):
             raise UnsupportedVllmModel(
@@ -105,8 +110,25 @@ def attach(skeleton, vllm_model, llm=None):
     return skeleton
 
 
-def load(path, device="cuda", *, gpu_memory_utilization=None, enforce_eager=False):
-    """(model, tokenizer): vLLM in this process holding `path` in FP16, seen through the Hugging Face names."""
+def _multimodal(path):
+    """True when the checkpoint also carries a vision or audio tower (its config.json names one)."""
+    try:
+        config = json.loads((Path(path) / "config.json").read_text())
+    except (OSError, ValueError):
+        return False
+    return any(config.get(key) is not None for key in ("vision_config", "audio_config"))
+
+
+def load(path, device="cuda", *, gpu_memory_utilization=None, enforce_eager=False, max_model_len=None,
+         max_num_seqs=None):
+    """(model, tokenizer): vLLM in this process holding `path` in FP16, seen through the Hugging Face names.
+
+    max_model_len (or HETEROES_VLLM_MAX_MODEL_LEN) caps the context vLLM reserves KV cache for. Unset, vLLM takes the
+    model's own maximum, which for long-context models does not fit beside the weights (Qwen3.5-4B: 262,144 tokens,
+    8 GiB of KV cache on a 16 GB card). max_num_seqs (or HETEROES_VLLM_MAX_NUM_SEQS) caps the sequences vLLM runs at
+    once; hybrid models need one state block per sequence (Qwen3.5-4B: 129 fit beside the weights at 0.85, vLLM's
+    default is 256). Both only change capacity, and both stay vLLM's defaults unless asked.
+    """
     if device != "cuda" and not str(device).startswith("cuda"):
         raise UnsupportedVllmModel("the vLLM decoder needs an NVIDIA GPU")
     os.environ["VLLM_ENABLE_V1_MULTIPROCESSING"] = "0"  # the engine in this process, so its tensors can be viewed
@@ -119,6 +141,13 @@ def load(path, device="cuda", *, gpu_memory_utilization=None, enforce_eager=Fals
     path = str(Path(path))
     skeleton = _hf_skeleton(path)
     utilization = float(os.environ.get("HETEROES_VLLM_GPU_MEMORY", gpu_memory_utilization or 0.6))
+    extra = {}
+    for name, value in (("max_model_len", max_model_len), ("max_num_seqs", max_num_seqs)):
+        value = os.environ.get(f"HETEROES_VLLM_{name.upper()}", value)
+        if value is not None:
+            extra[name] = int(value)
+    if _multimodal(path):  # the decoder is a causal LM: vLLM then skips the tower (attach still checks every tensor)
+        extra["language_model_only"] = True
     llm = LLM(
         model=path,
         tokenizer=path,
@@ -128,6 +157,7 @@ def load(path, device="cuda", *, gpu_memory_utilization=None, enforce_eager=Fals
         gpu_memory_utilization=utilization,
         enforce_eager=enforce_eager,
         trust_remote_code=False,
+        **extra,
     )
     vllm_model = llm.collective_rpc(lambda worker: worker.model_runner.model)[0]
     model = attach(skeleton, vllm_model, llm)

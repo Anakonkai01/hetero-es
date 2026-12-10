@@ -145,6 +145,23 @@ def test_a_layout_that_is_not_exactly_the_hugging_face_one_is_refused(tiny, fake
         attached(path, hf, **fake)
 
 
+def test_a_language_model_wrapper_prefix_maps_to_the_causal_lm_names(tiny):
+    """vLLM runs Qwen3.5's language part as `language_model.*`: the same tensors, one prefix more."""
+    path, hf = tiny
+    flat = fake_vllm(hf)
+    wrapped = torch.nn.Module()
+    wrapped.packed_modules_mapping = PACKED
+    wrapped.add_module("language_model", flat)
+    model = vllm_backend.attach(vllm_backend._hf_skeleton(path), wrapped)
+    assert weights_hash(model) == weights_hash(hf)
+    # Premise and limit: only that one prefix, and only when the Hugging Face names lack it.
+    other = torch.nn.Module()
+    other.packed_modules_mapping = PACKED
+    other.add_module("text_model", fake_vllm(hf))
+    with pytest.raises(vllm_backend.UnsupportedVllmModel, match="text_model"):
+        vllm_backend.attach(vllm_backend._hf_skeleton(path), other)
+
+
 def test_an_unknown_vllm_parameter_is_refused(tiny):
     path, hf = tiny
     vllm_model = fake_vllm(hf)
@@ -203,6 +220,67 @@ gpu = pytest.mark.skipif(
     or importlib.util.find_spec("vllm") is None,
     reason="GPU opt-in, needs vLLM",
 )
+
+
+class _Stop(Exception):
+    pass
+
+
+@pytest.mark.parametrize("name", ["max_model_len", "max_num_seqs"])
+@pytest.mark.parametrize("argument, environment, expected", [
+    (None, None, None),  # unset: vLLM's own default, as before
+    (4096, None, 4096),
+    (None, "2048", 2048),
+    (4096, "2048", 2048),  # the environment wins, as for the GPU memory share
+])
+def test_capacity_limits_reach_vllm_only_when_asked(monkeypatch, name, argument, environment, expected):
+    import sys
+    import types
+
+    seen = {}
+
+    def fake_llm(**kwargs):
+        seen.update(kwargs)
+        raise _Stop
+
+    monkeypatch.setitem(sys.modules, "vllm", types.SimpleNamespace(LLM=fake_llm))
+    monkeypatch.setattr(vllm_backend, "_hf_skeleton", lambda path: None)
+    for other in ("max_model_len", "max_num_seqs"):
+        monkeypatch.delenv(f"HETEROES_VLLM_{other.upper()}", raising=False)
+    if environment is not None:
+        monkeypatch.setenv(f"HETEROES_VLLM_{name.upper()}", environment)
+    with pytest.raises(_Stop):
+        vllm_backend.load("/nonexistent", **{name: argument})
+    assert seen.get(name) == expected and (name in seen) == (expected is not None)
+    other = "max_num_seqs" if name == "max_model_len" else "max_model_len"
+    assert other not in seen
+
+
+@pytest.mark.parametrize("config, expected", [
+    ({"model_type": "qwen2"}, False),
+    ({"model_type": "qwen3_5", "vision_config": {"depth": 2}}, True),
+    ({"model_type": "x", "audio_config": {"layers": 1}}, True),
+    ({"model_type": "x", "vision_config": None}, False),
+    (None, False),  # no config.json
+])
+def test_only_multimodal_checkpoints_load_language_model_only(monkeypatch, tmp_path, config, expected):
+    import json
+    import sys
+    import types
+
+    seen = {}
+
+    def fake_llm(**kwargs):
+        seen.update(kwargs)
+        raise _Stop
+
+    if config is not None:
+        (tmp_path / "config.json").write_text(json.dumps(config))
+    monkeypatch.setitem(sys.modules, "vllm", types.SimpleNamespace(LLM=fake_llm))
+    monkeypatch.setattr(vllm_backend, "_hf_skeleton", lambda path: None)
+    with pytest.raises(_Stop):
+        vllm_backend.load(tmp_path)
+    assert seen.get("language_model_only", False) is expected
 
 
 @gpu
