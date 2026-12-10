@@ -26,10 +26,12 @@ PROMPTS = [
 ]
 
 
-def decode(model, tokenizer, prompt, steps, device, mode):
+def decode(model, tokenizer, prompt, steps, device, mode, date_string=None):
     if tokenizer.chat_template:
         messages = [{"role": "user", "content": prompt}]
         kwargs = {"enable_thinking": False} if "qwen3" in model.config.model_type else {}
+        if date_string:  # Llama 3.x templates write today's date into the prompt: pin it to compare across days
+            kwargs["date_string"] = date_string
         text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True, **kwargs)
     else:  # base models (GPT-2, Pythia, OPT, Phi-1.5): the prompt as plain text
         text = prompt
@@ -52,7 +54,8 @@ def decode(model, tokenizer, prompt, steps, device, mode):
             if token == tokenizer.eos_token_id:
                 break
             current = torch.tensor([[token]], device=device)
-    return {"promptTokens": int(ids.shape[1]), "tokens": tokens, "logitSha256": hashes,
+    return {"promptTokens": int(ids.shape[1]), "promptSha256": hashlib.sha256(ids.cpu().numpy().tobytes()).hexdigest(),
+            "tokens": tokens, "logitSha256": hashes,
             "text": tokenizer.decode(tokens), "secondsPerStep": seconds}
 
 
@@ -64,6 +67,7 @@ def main():
     parser.add_argument("--prompts", type=int, default=len(PROMPTS))
     parser.add_argument("--plain", action="store_true", help="run plain HF float32 eager (no mode) for comparison")
     parser.add_argument("--out", required=True)
+    parser.add_argument("--date-string", default=None, help='date for chat templates that print one, e.g. "09 Dec 2026"')
     args = parser.parse_args()
     if args.device != "cpu" and os.environ.get("HETEROES_GPU_ACCEPTANCE") != "1":
         raise SystemExit("GPU probe needs HETEROES_GPU_ACCEPTANCE=1")
@@ -78,7 +82,7 @@ def main():
     results = []
     started = time.perf_counter()
     for prompt in PROMPTS[: args.prompts]:
-        results.append(decode(model, tokenizer, prompt, args.steps, args.device, mode))
+        results.append(decode(model, tokenizer, prompt, args.steps, args.device, mode, args.date_string))
         print(json.dumps({"tokens": len(results[-1]["tokens"]), "text": results[-1]["text"][:80]}), flush=True)
     receipt = {
         "model": args.model,
