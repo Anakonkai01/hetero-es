@@ -27,7 +27,7 @@ A queue hold does not stop reconciliation of already admitted work. Device contr
 
 The systemd user unit supervises this deployed copy. The owner performs unit-level operations when needed.
 Use the deployed clone for service operations and plan any source rollout separately. The last published installer line
-is r10. [Release and rollback record](../RELEASE-NOTES-2026-10-28.md).
+is r10. [Release and rollback record](https://github.com/Anakonkai01/hetero-es/blob/evidence-archive/docs/archive/main-cleanup-2026-12-12/RELEASE-NOTES-2026-10-28.md).
 
 ## Isolated development lab
 

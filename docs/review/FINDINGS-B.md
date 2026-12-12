@@ -63,5 +63,5 @@ Regression `test_late_periodic_twin_never_replaces_the_verified_final_point` cov
 on the previous code (the pre-fix code is the killed mutant). Backend: SQLite 690 passed; PostgreSQL 716 passed
 (`scripts/check-backend-postgres.sh`, without the optional MinIO matrix).
 The captured H4 check verified matching content and reported `projectionIsFinal: false` for this point ID.
-The fix is on `411a0a3a`. The [B-022 source report](../acceptance/STATUS-src-89176a3d.md) tracks the pending three-host
+The fix is on `411a0a3a`. The [B-022 source report](https://github.com/Anakonkai01/hetero-es/blob/evidence-archive/docs/archive/main-cleanup-2026-12-12/acceptance/STATUS-src-89176a3d.md) tracks the pending three-host
 acceptance.

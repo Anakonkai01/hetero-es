@@ -8,9 +8,8 @@ Xem [trạng thái và phiên bản](HANDOFF.md) trước khi làm việc với 
 | --- | --- |
 | [HANDOFF.md](HANDOFF.md) | Nhánh mã nguồn, biên bản nghiệm thu theo phiên bản, tình trạng lab và việc còn mở. |
 | [REVIEW-GUIDE.md](REVIEW-GUIDE.md) | Hướng dẫn cho người review: thứ tự đọc, bản đồ module, bất biến không được phá. |
-| [REVIEW-PLAN.md](REVIEW-PLAN.md) | Kế hoạch review tháng 10. Kết quả nằm trong [review/](review). |
-| [RELEASE-NOTES-2026-10-28.md](RELEASE-NOTES-2026-10-28.md) | Ghi chú bản phát hành đã deploy. |
-| [acceptance/](acceptance/README.md) | Biên bản M0–M6 cho nguồn B-021 và báo cáo riêng của B-022. |
+| [review/](review) | Kết quả review tháng 10 (FINDINGS-A, FINDINGS-B). |
+| [acceptance/](acceptance/README.md) | Biên bản nghiệm thu M0–M6 của cây nguồn cuối kỳ `src-e1f1527a…` (37/37 cặp). |
 
 ## 2. Hướng dẫn dùng và vận hành — [guides/](guides)
 
@@ -46,4 +45,4 @@ Xem [trạng thái và phiên bản](HANDOFF.md) trước khi làm việc với 
 - [RUNTIME-TODO.md](RUNTIME-TODO.md) lưu backlog nghiên cứu đầu tháng 10. Việc đang mở được ghi trong [HANDOFF.md](HANDOFF.md).
 - [EVIDENCE-INDEX.md](EVIDENCE-INDEX.md): mục lục chứng cứ, sinh tự động từ nhánh `evidence-archive` bằng `scripts/build-evidence-index.py`. Đừng sửa tay.
 
-Bản thân chứng cứ (hàng nghìn file) không nằm trên `main` mà ở nhánh `evidence-archive`.
+Bản thân chứng cứ (hàng nghìn file) không nằm trên `main` mà ở nhánh `evidence-archive`. Các file cũ gỡ khỏi `main` ngày 12/12/2026 (kế hoạch review tháng 10, ghi chú phát hành 28/10, biên bản nghiệm thu của các cây nguồn cũ) nằm ở [đây](https://github.com/Anakonkai01/hetero-es/blob/evidence-archive/docs/archive/main-cleanup-2026-12-12/README.md).

@@ -1,7 +1,8 @@
 # AGENTS.md — HeteroES
 
 One repository: numerical runtime in `runtime/`; CPU product, web/apps and operations at the root. Both original histories
-and `archive/runtime/*` / `archive/product/*` branches are retained. Read `docs/HANDOFF.md` first, then the relevant module
+are kept in `main`'s history. Since 2026-12-12 GitHub has only two branches, `main` and `evidence-archive`; two
+unmerged old branches are kept as `archive/*` tags. Read `docs/HANDOFF.md` first, then the relevant module
 and `runtime/docs/numerical-contract.md` for numerical work. Evidence, raw runtime artifacts and historical agent/session
 files live on the branch `evidence-archive` (index: `docs/EVIDENCE-INDEX.md`); this file contains the current common rules.
 

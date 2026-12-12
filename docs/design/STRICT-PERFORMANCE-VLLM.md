@@ -6,7 +6,7 @@ optimizing a single Qwen checkpoint. The repository was inspected at
 2026-10-24. The installed comparison package is vLLM 0.32.0; exact selected source hashes are in the benchmark
 receipts. Each section records a dated stage of the investigation. The October 28 release notes record the later
 B22 result of about 73% of vLLM on the compared 5070 Ti workload, below the 80% target. The B-021 acceptance report
-records throughput floors and parity by GPU and OS. [Release notes](../RELEASE-NOTES-2026-10-28.md) ·
+records throughput floors and parity by GPU and OS. [Release notes](https://github.com/Anakonkai01/hetero-es/blob/evidence-archive/docs/archive/main-cleanup-2026-12-12/RELEASE-NOTES-2026-10-28.md) ·
 [Acceptance report](../acceptance/STATUS.md).
 
 ## What the source actually does
