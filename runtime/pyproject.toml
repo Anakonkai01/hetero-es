@@ -16,6 +16,8 @@ heteroes = "heteroes.v3.__main__:main"
 test = ["pytest", "hypothesis", "simpy", "matplotlib", "ipython"]
 # The LoRA weight space of Recipe v3 (ADR-008). The packaged Worker pins are kept in its own profiles.
 lora = ["peft==0.21.2"]
+# The demo notebook (docs/guides/demo-vi.md) with the default vLLM decoder: the versions it was run with on 2026-12-12.
+demo = ["vllm==0.32.0", "torch==2.13.0", "transformers==5.19.0", "matplotlib", "jupyterlab", "ipywidgets"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

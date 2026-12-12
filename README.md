@@ -10,6 +10,18 @@ decoder for CPU runs. Native Windows workers can use strict or Hugging Face. See
 [decoder decision](runtime/docs/adr/ADR-015-vllm-default-decoder.md) and
 [RTX 5070 Ti measurements](https://github.com/Anakonkai01/hetero-es/blob/evidence-archive/docs/evidence/2026-12-12-vllm-default/README.md).
 
+## Try it in about 20 minutes
+
+Train Qwen2.5-0.5B-Instruct with ES on your own NVIDIA GPU (Linux or WSL2, driver 580 or newer, about 25 GB free).
+Test accuracy on a multiplication task rose from 31% to 53% after six generations (about two minutes) on an RTX 5070 Ti.
+Step-by-step guide in Vietnamese, with the expected output of every step: [docs/guides/demo-vi.md](docs/guides/demo-vi.md).
+
+```bash
+git clone --depth 1 https://github.com/Anakonkai01/hetero-es.git && cd hetero-es
+uv venv -p 3.12 .venv-demo && uv pip install -p .venv-demo -e "runtime[demo]"
+.venv-demo/bin/jupyter lab runtime/notebooks/demo.ipynb   # Run -> Run All Cells, about 5 minutes
+```
+
 ## Start here
 
 - Course reports, version 2 (2026-12-10): [Vietnamese PDF](https://github.com/Anakonkai01/hetero-es/blob/evidence-archive/docs/evidence/2026-12-10-final-report-v2/HeteroES-Bao-cao-cuoi-ki-v2-20261210.pdf),
@@ -73,6 +85,6 @@ hidden in blame with `git blame --ignore-revs-file .git-blame-ignore-revs <file>
 
 ## Live lab
 
-The public lab is installed at `~/.local/share/heteroes-lab/app` at `10457f9a`, with its own backend environment.
+The public lab is installed at `~/.local/share/heteroes-lab/app` at `29b5ae08`, with its own backend environment.
 The last published installer line is r10. See the [current status](docs/HANDOFF.md#phiên-bản-và-trạng-thái) and
 [workstation guide](docs/guides/local-lab-operations.md) before connecting or operating the service.

@@ -72,6 +72,32 @@ def test_a_continued_run_starts_from_the_source_weights_with_new_settings(assets
     assert chained["lineage"]["weightsSha256"] == final_child(second)
 
 
+def tensor_names(directory):
+    from safetensors import safe_open
+
+    names = set()
+    for path in sorted(directory.glob("*.safetensors")):
+        with safe_open(str(path), "pt") as handle:
+            names.update(handle.keys())
+    return names
+
+
+def test_a_derived_model_keeps_the_tensor_names_of_its_base(assets, first_run, tmp_path):  # noqa: F811
+    # The tiny model ties its output head to the embedding, like Qwen2.5-0.5B. Hugging Face saves the tied tensor once,
+    # as the embedding; vLLM loads a tied model only from that name (under `lm_head.weight` its embedding stays unloaded
+    # and the decoder refuses the model), so the derived file must name its tensors exactly as the base does
+    derived = derive.derive_model(assets / "model", derive.local_source(first_run), tmp_path / "derived")["path"]
+    base_names = tensor_names(assets / "model")
+    assert "model.embed_tokens.weight" in base_names and "lm_head.weight" not in base_names
+    assert tensor_names(tmp_path / "derived") == base_names
+    chained_run = tmp_path / "second"
+    changed = config_for(assets, generations=1)
+    changed["model"] = {"path": derived, "id": "tiny/qwen2+continued"}
+    run_local(changed, chained_run, workers=1, timeout_seconds=30)
+    derive.derive_model(tmp_path / "derived", derive.local_source(chained_run), tmp_path / "derived-2")
+    assert tensor_names(tmp_path / "derived-2") == base_names  # a derived base is followed as well
+
+
 def test_derivation_refuses_another_base_model(assets, first_run, tmp_path):  # noqa: F811
     other = tmp_path / "other"
     shutil.copytree(assets / "model", other)

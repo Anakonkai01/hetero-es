@@ -44,6 +44,15 @@ Checked on the project workstation on 2026-12-12. See the [documentation map](RE
 
 ## Cập nhật 12/12/2026
 
+- Tối 12/12: notebook demo `runtime/notebooks/demo.ipynb` chạy lại được với vLLM mặc định, và có kịch bản cho người
+  mới ([demo-vi.md](guides/demo-vi.md), README có mục "Try it"). Lỗi tìm ra khi chạy: `continue_from`/`derive` ghi
+  tensor dùng chung của Qwen2.5-0.5B dưới tên `lm_head.weight` (cách của `safetensors.save_model`), vLLM không nạp
+  embedding từ tên đó nên bộ giải mã từ chối mô hình nối tiếp. Nay `derive` ghi đúng tên như mô hình gốc, có kiểm thử.
+  Extra `runtime[demo]` ghim vLLM 0.32.0, PyTorch 2.13.0, Transformers 5.19.0 (đã dry-run). Trên RTX 5070 Ti, notebook
+  chạy 4–5 phút. Hai lần chạy trùng cả 9 mã băm. Tập test: số câu đúng tăng 31,3% → 52,7% sau 6 thế hệ. Mỗi lần chạy
+  ghi khoảng 9 GB.
+  Lần chạy cuối có trước khi hạ log vLLM xuống ERROR và thêm `ipywidgets`; sau thay đổi này notebook chưa chạy lại.
+  Bằng chứng riêng ở `~/heteroes-experiments/newcomer-demo-20261212/`.
 - Bản lab `29b5ae08` đã triển khai khi hàng đợi rảnh, cả ba dịch vụ hoạt động. Worker Linux bản
   `20261212-ed7162c6` lưu ở `~/.local/share/heteroes-lab/builds/20261212-ed7162c6/cli`. Đã kiểm tra mã
   băm bộ cài và gói tải công khai. Windows vẫn giữ bộ cài trước.

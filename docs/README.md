@@ -15,6 +15,7 @@ Xem [trạng thái và phiên bản](HANDOFF.md) trước khi làm việc với 
 
 | File | Là gì |
 | --- | --- |
+| [demo-vi.md](guides/demo-vi.md) | Người mới: tự cài và chạy một thí nghiệm ES trên GPU của mình trong khoảng 20 phút. |
 | [quickstart-vi.md](guides/quickstart-vi.md) | Dùng bộ cài đã công bố gần nhất, dòng r10. |
 | [server-desktop-guide.md](guides/server-desktop-guide.md) | Ứng dụng Server (Electron). |
 | [worker-desktop-guide.md](guides/worker-desktop-guide.md) | Ứng dụng Worker (Electron). |

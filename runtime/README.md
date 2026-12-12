@@ -8,6 +8,7 @@ device admission and telemetry.
 
 | Workflow | Guide |
 | --- | --- |
+| First try: the demo notebook, from install to a trained checkpoint | [Vietnamese demo guide](../docs/guides/demo-vi.md) |
 | Run Recipe v3 locally or on standalone worker processes | [Recipe v3 CLI and Python SDK](docs/v3-local-runs.md) |
 | Submit to a workspace on a managed lab | [SDK guide](../docs/design/plan-sdk-lab-bridge.md) and [researcher notebook](notebooks/researcher.ipynb) |
 | Use a CPU coordinator with qualified GPU workers | [CPU coordinator](docs/cpu-coordinator.md) |

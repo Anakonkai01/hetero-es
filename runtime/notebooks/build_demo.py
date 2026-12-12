@@ -28,10 +28,15 @@ Notebook này đi qua toàn bộ một thí nghiệm như người nghiên cứu
 Bài toán: phép nhân (ba chữ số × một chữ số, hai chữ số × hai chữ số), mô hình phải trả lời **chỉ một con số trong
 `\\boxed{}`** với tối đa 24 token. Mô hình Qwen2.5-0.5B-Instruct ban đầu thường trả lời dài dòng hoặc sai định dạng.
 
-Chạy bằng kernel có PyTorch (ví dụ kernel `ai`). Mặc định notebook chạy trên máy này; mục 9 gửi cùng thí nghiệm lên lab."""),
+Cần một GPU NVIDIA và kernel Python đã cài theo [kịch bản demo](../../docs/guides/demo-vi.md) (PyTorch, vLLM). Mặc
+định notebook chạy trên máy này; mục 9 gửi cùng thí nghiệm lên lab."""),
     md("""## 1. Chuẩn bị
 
-`GENERATIONS` là số thế hệ của lượt chạy đầu. 20 thế hệ mất khoảng 8 phút trên RTX 5070 Ti."""),
+`GENERATIONS` là số thế hệ của lượt chạy đầu. Với bộ giải mã vLLM, mỗi thế hệ mất khoảng 17 giây trên RTX 5070 Ti;
+cả notebook chạy khoảng 5 phút. Tăng `GENERATIONS` (ví dụ 20) để thấy reward tăng rõ hơn.
+
+Bộ giải mã (`DECODER`) mặc định là vLLM: nhanh, câu trả lời giống nhau trên cùng loại GPU. Máy chưa cài vLLM thì
+notebook dùng `hf_generate` của Hugging Face, chậm hơn. Dù chọn bộ nào, trọng số sau mỗi thế hệ vẫn giống nhau từng bit."""),
     code("""import json
 import sys
 from pathlib import Path
@@ -41,13 +46,24 @@ SRC = (Path.cwd() / ".." / "src").resolve()
 if SRC.is_dir() and str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
+import importlib.metadata
+import os
+
 import torch
 
+os.environ.setdefault("VLLM_LOGGING_LEVEL", "ERROR")  # vLLM logs its start-up and the expected BF16 -> FP16 cast
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"  # the coordinator goes to the GPU when there is one
-WORK = Path.home() / "heteroes-demo"
-WORK.mkdir(exist_ok=True)
-GENERATIONS = 20
-print("Thiết bị:", DEVICE, torch.cuda.get_device_name(0) if DEVICE == "cuda" else "")
+try:
+    VLLM = importlib.metadata.version("vllm")
+except importlib.metadata.PackageNotFoundError:
+    VLLM = None
+DECODER = "vllm_greedy_v1" if DEVICE == "cuda" and VLLM else "hf_generate"
+WORK = Path(os.environ.get("HETEROES_DEMO_DIR", Path.home() / "heteroes-demo"))
+WORK.mkdir(parents=True, exist_ok=True)
+GENERATIONS = 6
+RUN_B_GENERATIONS = 3
+print("Thiết bị:", DEVICE, torch.cuda.get_device_name(0) if DEVICE == "cuda" else "(không có GPU: sẽ rất chậm)")
+print("PyTorch", torch.__version__, "| vLLM", VLLM or "chưa cài", "| bộ giải mã:", DECODER)
 print("Thư mục làm việc:", WORK)"""),
     md("""## 2. Dữ liệu
 
@@ -142,6 +158,7 @@ args = ESConfig(
     alpha=0.0005,
     batch_size=32,
     max_new_tokens=24,
+    decoder=DECODER,
 )
 trainer = ESTrainer(args, scorer=SCORER)
 config = trainer.config()
@@ -207,19 +224,19 @@ from heteroes.sdk import continue_from
 AFTER_A = WORK / (RUN_A.name + "-model")
 continue_from(RUN_A, MODEL, AFTER_A)
 lineage = json.loads((AFTER_A / "heteroes-lineage.json").read_text())
-print("nguồn:", lineage["source"], "| trọng số", lineage["weightsSha256"][:16], "…")
 
 args_b = ESConfig(**{**args.__dict__, "model_path": str(AFTER_A), "model_id": PINNED_MODEL_ID + "+run-a",
-                     "alpha": args.alpha / 2, "generations": 10})
+                     "alpha": args.alpha / 2, "generations": RUN_B_GENERATIONS})
 RUN_B = WORK / RUN_A.name.replace("run-a", "run-b")
 history.clear()
 ESTrainer(args_b, scorer=SCORER).train(RUN_B, device=DEVICE, log=show)
 
 with sqlite3.connect(RUN_B / "ledger.sqlite") as db:
     parent = db.execute("SELECT parent_weights_sha256 FROM generation WHERE generation = 0").fetchone()[0]
+print("mô hình mới lấy từ:", lineage["source"], "| trọng số", lineage["weightsSha256"][:16], "…")
 print("thế hệ 0 của run B bắt đầu từ", parent[:16], "… =", "ĐÚNG" if parent == lineage["weightsSha256"] else "SAI",
       "trọng số cuối của run A")
-table(evaluate(RUN_B, AFTER_A, [-1, 9], "test", device=DEVICE))"""),
+table(evaluate(RUN_B, AFTER_A, [-1, RUN_B_GENERATIONS - 1], "test", device=DEVICE))"""),
     md("""## 9. Gửi cùng thí nghiệm lên lab (tùy chọn)
 
 Trên lab, GPU của các thành viên làm worker, lab xếp hàng, chọn máy, audit chéo và lưu điểm phục hồi. Đặt
@@ -243,9 +260,9 @@ if RUN_ON_LAB:
 - Mọi checkpoint được tái dựng từ ledger trước khi đánh giá, nên con số trên tập test gắn với đúng chuỗi cập nhật đã ghi.
 - Một run đã xong có thể được nối tiếp với tham số mới mà vẫn kiểm chứng được nguồn gốc trọng số.
 
-Kết quả của notebook phụ thuộc phiên bản PyTorch của kernel: cùng cấu hình chạy với hai phiên bản PyTorch khác nhau có
-thể cho câu trả lời lệch nhau khi dùng decoder thường. Bộ suy luận nghiêm ngặt (`decoder="strict_b22_v1"`) cho cùng
-câu trả lời trên mọi GPU đã nghiệm thu."""),
+Với vLLM hoặc `hf_generate`, câu trả lời (và vì thế reward) có thể lệch khi đổi loại GPU hay phiên bản
+PyTorch/vLLM; chuỗi trọng số dựng lại từ ledger vẫn giống nhau từng bit. Bộ suy luận nghiêm ngặt
+(`decoder="strict_b22_v1"`, chậm hơn) cho cùng câu trả lời trên mọi GPU đã nghiệm thu."""),
 ]
 
 notebook = nbf.v4.new_notebook(cells=cells)

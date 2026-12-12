@@ -138,13 +138,38 @@ def _sha256(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def _tensors_named_like(model, base_path, base_files):
+    """
+    The model's tensors to write, a tied group (one storage under several names) once, under the name the base
+    checkpoint uses for it. vLLM loads a tied model only from that name: from `lm_head.weight` its embedding stays
+    unloaded and the decoder refuses the model. A group the base does not name keeps its first name in sorted order.
+    """
+    from safetensors import safe_open
+
+    base_names = set()
+    for name in base_files:
+        if name.endswith(".safetensors"):
+            with safe_open(str(base_path / name), "pt") as handle:
+                base_names.update(handle.keys())
+    groups = {}
+    for name, tensor in model.state_dict().items():
+        key = (tensor.untyped_storage().data_ptr(), tensor.storage_offset(), tuple(tensor.shape), tensor.stride())
+        groups.setdefault(key, []).append((name, tensor))
+    tensors = {}
+    for members in groups.values():
+        named = [(n, t) for n, t in members if n in base_names] or [min(members, key=lambda member: member[0])]
+        for index, (name, tensor) in enumerate(named):  # a base that stores a tied tensor twice gets two copies
+            tensors[name] = tensor.contiguous() if index == 0 else tensor.clone().contiguous()
+    return tensors
+
+
 def derive_model(base_path, source, out):
     """
     Write the derived model directory `out` (must not exist) from the base model of the source run and the source
     weights; returns {"path", "files", "lineage"}. The base directory must be exactly the run's pinned model files.
     """
     import torch
-    from safetensors.torch import save_model
+    from safetensors.torch import save_file
 
     from heteroes.eval.candidate import model_weights_sha256
     from heteroes.model.weights_io import load_weights_
@@ -192,7 +217,11 @@ def derive_model(base_path, source, out):
             (staging / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(base_path / name, staging / name)
         with torch.no_grad():
-            save_model(model, str(staging / "model.safetensors"), metadata={"format": "pt"})
+            save_file(
+                _tensors_named_like(model, base_path, base_files),
+                str(staging / "model.safetensors"),
+                metadata={"format": "pt"},
+            )
         (staging / LINEAGE_FILE).write_text(json.dumps(lineage, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         del model
         files = file_manifest(staging)
