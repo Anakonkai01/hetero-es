@@ -97,7 +97,7 @@ export function RuntimeConfiguration({
     suggestCoordinator(
       cap.data?.coordinatorDevices ?? [],
       defaultCoordinator,
-      version === 3 && decoder === 'strict_b22_v1',
+      version === 3 && (decoder === 'strict_b22_v1' || decoder === 'vllm_greedy_v1'),
     );
   const [modelId, setModelId] = useState(initial?.modelArtifactId ?? '');
   const [datasetId, setDatasetId] = useState(initial?.datasetIds?.[0] ?? '');
@@ -178,8 +178,10 @@ export function RuntimeConfiguration({
           sigma,
           decodeEngine: decoder,
           ...(continuation ? { continueFrom: { runId: continuation.runId, pointId: continuation.pointId } } : {}),
-          // the strict decoder reads the live FP16 weights; other runs keep their documents without the field
-          ...(version === 3 && decoder === 'strict_b22_v1' ? { evalDtype: 'float16' } : {}),
+          // the strict and vLLM decoders read the live FP16 weights; other runs keep their documents without the field
+          ...(version === 3 && (decoder === 'strict_b22_v1' || decoder === 'vllm_greedy_v1')
+            ? { evalDtype: 'float16' }
+            : {}),
           coordinatorDeviceId: coordinator,
           backupPolicy: { interval, retain },
           workerIds: selected,
@@ -221,8 +223,8 @@ export function RuntimeConfiguration({
                 onChange={(e) => {
                   const next = Number(e.target.value);
                   setVersion(next);
-                  // ADR-013: a new Recipe v3 run defaults to the strict decoder; saved runs keep their own
-                  setDecoder(next === 3 ? 'strict_b22_v1' : 'hf_generate');
+                  // ADR-015: a new Recipe v3 run defaults to the vLLM decoder; saved runs keep their own
+                  setDecoder(next === 3 ? 'vllm_greedy_v1' : 'hf_generate');
                 }}
               >
                 <option value={1}>{t('Built-in workload · Recipe v1')}</option>
@@ -476,20 +478,29 @@ export function RuntimeConfiguration({
               <label className="fg">
                 {t('Decoder')}
                 <select className="sel" value={decoder} onChange={(e) => setDecoder(e.target.value)}>
-                  <option>{t('hf_generate')}</option>
-                  {(version === 3 || (version === 1 && task !== 'arith16')) && <option>{t('hf_compact')}</option>}
-                  {version === 3 && (
-                    <option value="hf_fp32_cpu_guard_v1">{t('FP32 with CPU reference (experimental)')}</option>
-                  )}
+                  {version === 3 && <option value="vllm_greedy_v1">{t('vLLM (default, fastest)')}</option>}
                   {version === 3 && <option value="strict_b22_v1">{t('Strict FP16, bit-exact on every GPU')}</option>}
+                  {(version === 3 || (version === 1 && task !== 'arith16')) && <option>{t('hf_compact')}</option>}
+                  <option>{t('hf_generate')}</option>
                 </select>
               </label>
-              {decoder === 'hf_fp32_cpu_guard_v1' && (
-                <p className="hint">
-                  {t('Near-tied tokens use extra CPU RAM. Large models may exceed the reference memory limit.')}
-                </p>
-              )}
-              {decoder === 'strict_b22_v1' ? (
+              {decoder === 'vllm_greedy_v1' ? (
+                <>
+                  <p className="hint">
+                    {t('FP16 evaluation of the live weights with vLLM · canonical CPU noise · exact worker restore.')}
+                  </p>
+                  <p className="hint">
+                    {t(
+                      'Every selected device needs vLLM on Linux or WSL2 (refresh its self-test after installing it).',
+                    )}
+                  </p>
+                  <p className="hint">
+                    {t(
+                      'Answers are exact only between GPUs of the same model, and audits pair those GPUs only. Choose the strict decoder when every GPU must give the same answers.',
+                    )}
+                  </p>
+                </>
+              ) : decoder === 'strict_b22_v1' ? (
                 <>
                   <p className="hint">
                     {t('FP16 evaluation of the live weights · canonical CPU noise · exact worker restore.')}

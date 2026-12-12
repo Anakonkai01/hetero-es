@@ -279,9 +279,16 @@ try {
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await page.getByText('Advanced settings', { exact: true }).click();
   const decoder = page.getByLabel(/^Decoder/);
-  assert.equal(await decoder.inputValue(), 'strict_b22_v1'); // ADR-013: the default of a new Recipe v3 run
-  results.strictDecoderIsTheV3Default = true;
-  assert.ok((await decoder.locator('option').evaluateAll((o) => o.map((x) => x.value))).includes('strict_b22_v1'));
+  assert.equal(await decoder.inputValue(), 'vllm_greedy_v1'); // ADR-015: the default of a new Recipe v3 run
+  results.vllmDecoderIsTheV3Default = true;
+  // the others stay selectable; the CPU-reference decoder is gone
+  assert.deepEqual(await decoder.locator('option').evaluateAll((o) => o.map((x) => x.value)), [
+    'vllm_greedy_v1',
+    'strict_b22_v1',
+    'hf_compact',
+    'hf_generate',
+  ]);
+  await page.getByText('Every selected device needs vLLM on Linux or WSL2').waitFor();
   await decoder.selectOption('strict_b22_v1');
   await page.getByText('Every selected device needs the model check for the strict decoder').waitFor();
   await page.getByText('Sharing a GPU with the coordinator requires a model qualification').waitFor();

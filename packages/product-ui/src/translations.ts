@@ -1435,7 +1435,17 @@ export const translations: Record<string, string> = {
   HeteroES: 'HeteroES',
   hf_generate: 'hf_generate',
   hf_compact: 'hf_compact',
-  'FP32 with CPU reference (experimental)': 'FP32 với tham chiếu CPU (thử nghiệm)',
+  'vLLM (default, fastest)': 'vLLM (mặc định, nhanh nhất)',
+  'FP16 evaluation of the live weights with vLLM · canonical CPU noise · exact worker restore.':
+    'Đánh giá FP16 trên trọng số đang chạy bằng vLLM · nhiễu chuẩn từ CPU · khôi phục trọng số chính xác.',
+  'Every selected device needs vLLM on Linux or WSL2 (refresh its self-test after installing it).':
+    'Mỗi thiết bị được chọn cần có vLLM trên Linux hoặc WSL2 (chạy lại self-test sau khi cài).',
+  'Answers are exact only between GPUs of the same model, and audits pair those GPUs only. Choose the strict decoder when every GPU must give the same answers.':
+    'Câu trả lời chỉ giống hệt giữa các GPU cùng loại, và audit chỉ ghép các GPU đó. Chọn decoder nghiêm ngặt khi mọi GPU phải cho cùng câu trả lời.',
+  'A vLLM run needs a GPU coordinator: its validation and test use vLLM':
+    'Lượt chạy vLLM cần coordinator có GPU: phần kiểm định và kiểm tra dùng vLLM',
+  'Every selected device needs vLLM on Linux or WSL2: install it and refresh the self-test, or choose the strict or a Hugging Face decoder':
+    'Mỗi thiết bị được chọn cần có vLLM trên Linux hoặc WSL2: hãy cài rồi chạy lại self-test, hoặc chọn decoder nghiêm ngặt hay decoder Hugging Face',
   'Strict FP16, bit-exact on every GPU': 'FP16 nghiêm ngặt, kết quả giống hệt trên mọi GPU',
   'FP16 evaluation of the live weights · canonical CPU noise · exact worker restore.':
     'Đánh giá FP16 trên trọng số đang chạy · nhiễu chuẩn từ CPU · khôi phục trọng số chính xác.',
@@ -1445,8 +1455,6 @@ export const translations: Record<string, string> = {
   'Strict decoder (FP16, bit-exact)': 'Decoder nghiêm ngặt (FP16, giống hệt từng bit)',
   'Check compatibility for the strict decoder': 'Kiểm tra tương thích cho decoder nghiêm ngặt',
   'strict decoder': 'decoder nghiêm ngặt',
-  'Near-tied tokens use extra CPU RAM. Large models may exceed the reference memory limit.':
-    'Token sát điểm cần thêm RAM trên CPU. Model lớn có thể vượt giới hạn bộ nhớ tham chiếu.',
   'The coordinator started this experiment': 'Coordinator đã bắt đầu thí nghiệm này',
   'Generation {generation} opened with {candidates} candidates': 'Thế hệ {generation} mở với {candidates} candidate',
   'All candidates of generation {generation} are scored': 'Đã chấm xong mọi candidate của thế hệ {generation}',
