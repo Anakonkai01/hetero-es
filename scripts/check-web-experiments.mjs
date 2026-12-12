@@ -289,7 +289,32 @@ try {
     'hf_generate',
   ]);
   await page.getByText('Every selected device needs vLLM on Linux or WSL2').waitFor();
+  await page.getByLabel('Weight space').selectOption('full');
+  const chunk = page.getByLabel('Prompts per generation call');
+  assert.equal(await chunk.count(), 0);
+  await decoder.selectOption('hf_compact');
+  await chunk.selectOption('32');
+  await decoder.selectOption('vllm_greedy_v1');
+  assert.equal(await chunk.count(), 0);
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  const vllmRequest = page.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith('/api/v1/experiments'));
+  await page.getByRole('button', { name: 'Save draft', exact: true }).click();
+  const vllmBody = (await vllmRequest).postDataJSON();
+  assert.equal(vllmBody.decodeEngine, 'vllm_greedy_v1');
+  assert.equal(vllmBody.evalDtype, 'float16');
+  assert.equal(vllmBody.evalChunk, null);
+  await page.getByText('Every selected device needs vLLM on Linux or WSL2: install it', { exact: false }).waitFor();
+  errors.splice(
+    errors.findIndex((e) => /status of 422/.test(e)),
+    1,
+  );
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await page.getByText('Advanced settings', { exact: true }).click();
   await decoder.selectOption('strict_b22_v1');
+  await page.getByLabel('Weight space').selectOption('lora');
+  await page.getByLabel('LoRA rank', { exact: true }).fill('4');
   await page.getByText('Every selected device needs the model check for the strict decoder').waitFor();
   await page.getByText('Sharing a GPU with the coordinator requires a model qualification').waitFor();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();

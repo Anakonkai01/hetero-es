@@ -1438,10 +1438,10 @@ export const translations: Record<string, string> = {
   'vLLM (default, fastest)': 'vLLM (mặc định, nhanh nhất)',
   'FP16 evaluation of the live weights with vLLM · canonical CPU noise · exact worker restore.':
     'Đánh giá FP16 trên trọng số đang chạy bằng vLLM · nhiễu chuẩn từ CPU · khôi phục trọng số chính xác.',
-  'Every selected device needs vLLM on Linux or WSL2 (refresh its self-test after installing it).':
-    'Mỗi thiết bị được chọn cần có vLLM trên Linux hoặc WSL2 (chạy lại self-test sau khi cài).',
-  'Answers are exact only between GPUs of the same model, and audits pair those GPUs only. Choose the strict decoder when every GPU must give the same answers.':
-    'Câu trả lời chỉ giống hệt giữa các GPU cùng loại, và audit chỉ ghép các GPU đó. Chọn decoder nghiêm ngặt khi mọi GPU phải cho cùng câu trả lời.',
+  'Every selected device needs vLLM on Linux or WSL2 (refresh its self-test after installing it). For LoRA, choose a different decoder.':
+    'Mỗi thiết bị được chọn cần có vLLM trên Linux hoặc WSL2 (chạy lại self-test sau khi cài). Với LoRA, hãy chọn bộ giải mã khác.',
+  'vLLM batches prompts automatically. Audits require matching GPU models, software versions and engine settings. Choose the strict decoder for audits across GPU models.':
+    'vLLM tự chia lô câu hỏi. Chỉ chấm lại giữa các máy cùng loại GPU, phiên bản phần mềm và cấu hình vLLM. Chọn bộ nghiêm ngặt để kiểm tra chéo giữa các loại GPU.',
   'A vLLM run needs a GPU coordinator: its validation and test use vLLM':
     'Lượt chạy vLLM cần coordinator có GPU: phần kiểm định và kiểm tra dùng vLLM',
   'Every selected device needs vLLM on Linux or WSL2: install it and refresh the self-test, or choose the strict or a Hugging Face decoder':

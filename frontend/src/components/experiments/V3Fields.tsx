@@ -64,11 +64,13 @@ export function V3Fields({
   onChange,
   alpha,
   lockWeightSpace = false,
+  automaticBatching = false,
 }: {
   value: V3Settings;
   onChange: (value: V3Settings) => void;
   alpha: number;
   lockWeightSpace?: boolean;
+  automaticBatching?: boolean;
 }) {
   const { t } = useProduct();
   const set = (patch: Partial<V3Settings>) => onChange({ ...value, ...patch });
@@ -274,20 +276,22 @@ export function V3Fields({
           </label>
         </>
       )}
-      <label className="fg">
-        {t('Prompts per generation call')}
-        <select
-          className="sel"
-          value={value.evalChunk ?? 16}
-          onChange={(e) => set({ evalChunk: Number(e.target.value) === 16 ? null : Number(e.target.value) })}
-        >
-          {[16, 32, 64].map((chunk) => (
-            <option key={chunk} value={chunk}>
-              {chunk}
-            </option>
-          ))}
-        </select>
-      </label>
+      {!automaticBatching && (
+        <label className="fg">
+          {t('Prompts per generation call')}
+          <select
+            className="sel"
+            value={value.evalChunk ?? 16}
+            onChange={(e) => set({ evalChunk: Number(e.target.value) === 16 ? null : Number(e.target.value) })}
+          >
+            {[16, 32, 64].map((chunk) => (
+              <option key={chunk} value={chunk}>
+                {chunk}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <label className="fg">
         {t('Scorer')}
         <select

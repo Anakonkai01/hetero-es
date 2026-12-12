@@ -57,7 +57,9 @@ export function RuntimeConfiguration({
   const [candidates, setCandidates] = useState(initial?.candidatesPerGeneration ?? 8);
   const [alpha, setAlpha] = useState(initial?.alpha ?? 0.001);
   const [sigma, setSigma] = useState(initial?.sigma ?? 0.001);
-  const [decoder, setDecoder] = useState(initial?.decodeEngine ?? 'hf_generate');
+  const [decoder, setDecoder] = useState(
+    initial?.decodeEngine ?? (initial?.recipeVersion === 3 ? 'vllm_greedy_v1' : 'hf_generate'),
+  );
   const [selected, setSelected] = useState<string[]>(initial?.workerIds ?? []);
   const [coordinatorChoice, setCoordinator] = useState(initial?.coordinatorDeviceId);
   const [interval, setInterval] = useState(initial?.backupPolicy?.interval ?? 1);
@@ -168,7 +170,12 @@ export function RuntimeConfiguration({
                 maxNewTokens: maxTokens,
                 validationInterval,
                 ...(version === 3 && !('error' in watchdog)
-                  ? { ...v3, auditRate: auditPercent / 100, ...watchdog }
+                  ? {
+                      ...v3,
+                      evalChunk: decoder === 'vllm_greedy_v1' ? null : v3.evalChunk,
+                      auditRate: auditPercent / 100,
+                      ...watchdog,
+                    }
                   : {}),
               }
             : {}),
@@ -369,7 +376,13 @@ export function RuntimeConfiguration({
             </div>
           )}
           {version === 3 && (
-            <V3Fields value={v3} onChange={setV3} alpha={alpha} lockWeightSpace={Boolean(continuation)} />
+            <V3Fields
+              automaticBatching={decoder === 'vllm_greedy_v1'}
+              value={v3}
+              onChange={setV3}
+              alpha={alpha}
+              lockWeightSpace={Boolean(continuation)}
+            />
           )}
           {version === 3 && (
             <label className="fg">
@@ -491,12 +504,12 @@ export function RuntimeConfiguration({
                   </p>
                   <p className="hint">
                     {t(
-                      'Every selected device needs vLLM on Linux or WSL2 (refresh its self-test after installing it).',
+                      'Every selected device needs vLLM on Linux or WSL2 (refresh its self-test after installing it). For LoRA, choose a different decoder.',
                     )}
                   </p>
                   <p className="hint">
                     {t(
-                      'Answers are exact only between GPUs of the same model, and audits pair those GPUs only. Choose the strict decoder when every GPU must give the same answers.',
+                      'vLLM batches prompts automatically. Audits require matching GPU models, software versions and engine settings. Choose the strict decoder for audits across GPU models.',
                     )}
                   </p>
                 </>
