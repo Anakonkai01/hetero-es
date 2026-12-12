@@ -1,6 +1,6 @@
 # Workstation lab operations
 
-The public lab is installed at `~/.local/share/heteroes-lab/app` at `10457f9a`. It uses its own
+The public lab is installed at `~/.local/share/heteroes-lab/app` at `29b5ae08` (2026-12-12). It uses its own
 `~/.local/share/heteroes-lab/venv-backend` and combined SQLite/filesystem deployment. Caddy and Cloudflare expose the
 CPU API/web and compute control when the lab is healthy. Private configuration lives at `~/.config/heteroes-m2`.
 
@@ -26,8 +26,7 @@ unsafe restarts with live work/reservations, and requires review before dispatch
 A queue hold does not stop reconciliation of already admitted work. Device contribution is boot-scoped and starts OFF.
 
 The systemd user unit supervises this deployed copy. The owner performs unit-level operations when needed.
-Use the deployed clone for service operations and plan any source rollout separately. The last published installer line
-is r10. [Release and rollback record](https://github.com/Anakonkai01/hetero-es/blob/evidence-archive/docs/archive/main-cleanup-2026-12-12/RELEASE-NOTES-2026-10-28.md).
+Use the deployed clone for service operations and plan any source rollout separately. See [current installers](../HANDOFF.md) for the Linux and Windows build identifiers. [Release and rollback record](https://github.com/Anakonkai01/hetero-es/blob/evidence-archive/docs/archive/main-cleanup-2026-12-12/RELEASE-NOTES-2026-10-28.md).
 
 ## Isolated development lab
 
