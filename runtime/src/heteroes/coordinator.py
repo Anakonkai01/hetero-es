@@ -24,6 +24,7 @@ import time
 import math
 from pathlib import Path
 
+from heteroes.catalog import VLLM_DECODER
 from heteroes.dispatch import Greedy
 from heteroes.es.cuda_ops import apply_coefficients_cuda_
 from heteroes.es.update import NonFiniteUpdateError, apply_coefficients_
@@ -583,6 +584,7 @@ class Coordinator:
                 guard=self._audit_guard,
                 log=lambda event: self.log(**event),
                 cancel_requested=self._cancel_requested,
+                match_scoring_class=self.recipe.to_dict()["evaluation"]["decoder"] == VLLM_DECODER,
             )
         self._api = api
         self.server.set_generation(api, self._job(generation, policy))
@@ -702,7 +704,9 @@ class Coordinator:
             if api.fatal_error:
                 raise CoordinatorError(api.fatal_error)
             # nobody who could audit has asked for work for a while: the timeout would only keep every GPU waiting
-            idle = self._monotonic() - started >= AUDITOR_IDLE_SECONDS and not api.auditable(AUDITOR_IDLE_SECONDS)
+            idle = (
+                self._monotonic() - started >= AUDITOR_IDLE_SECONDS and not api.auditable(AUDITOR_IDLE_SECONDS)
+            ) or getattr(api, "unpairable", lambda: False)()
             if len(api.available_workers) < 2 or idle or self._monotonic() >= deadline:
                 reason = "insufficient_workers" if len(api.available_workers) < 2 or idle else "timeout"
                 api.close_drain(reason)

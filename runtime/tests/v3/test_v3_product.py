@@ -97,7 +97,7 @@ def wait_for(predicate, process, timeout=60):
         {"kind": "lora", "rank": 2, "alpha": 4, "targetModules": ["q_proj", "v_proj"]},
     ],
 )
-@pytest.mark.parametrize("decoder", ["hf_generate", "hf_fp32_cpu_guard_v1"])
+@pytest.mark.parametrize("decoder", ["hf_generate", "hf_compact"])
 def test_managed_runner_and_worker_cli_commit_texts(product_assets, tmp_path, space, decoder):
     run_product(
         product_config(

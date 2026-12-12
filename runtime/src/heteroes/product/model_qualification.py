@@ -31,12 +31,15 @@ OBSERVATION_KEYS = {
 
 
 STRICT_DECODER = "strict_b22_v1"  # heteroes.catalog.STRICT_B22_DECODER, kept literal: the CPU lab imports this module
+VLLM_DECODER = "vllm_greedy_v1"  # heteroes.catalog.VLLM_DECODER, literal for the same reason
 
 
 def qualification_key(engine, decoder=None):
-    """The lab's key for a device's qualified models: the noise engine, plus the decoder for the strict identity."""
-    if decoder not in (None, "hf_generate", STRICT_DECODER):
-        raise ValueError("Qualification decoders are hf_generate and strict_b22_v1")
+    """The lab's key for a device's qualified models: the noise engine, plus the decoder for the strict identity.
+    The vLLM decoder (ADR-015) shares the engine's key: what must agree across devices is the weight layer, which that
+    qualification proves; its answers are only required to agree within one scoring class (the run's audits)."""
+    if decoder not in (None, "hf_generate", STRICT_DECODER, VLLM_DECODER):
+        raise ValueError("Qualification decoders are hf_generate, strict_b22_v1 and vllm_greedy_v1")
     return f"{engine}+{STRICT_DECODER}" if decoder == STRICT_DECODER else engine
 
 

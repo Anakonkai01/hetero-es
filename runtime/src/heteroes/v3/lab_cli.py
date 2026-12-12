@@ -75,17 +75,36 @@ def _code(config, role):
     }
 
 
+def decoder_of(spec):
+    """The decoder a specification asks for: the vLLM decoder unless it names another (ADR-015)."""
+    from heteroes.catalog import DEFAULT_V3_DECODER
+
+    return spec.get("decoder", DEFAULT_V3_DECODER)
+
+
+def _live_fp16(decoder):
+    from heteroes.catalog import STRICT_B22_DECODER, VLLM_DECODER
+
+    return decoder in (STRICT_B22_DECODER, VLLM_DECODER)  # they read the live FP16 weights
+
+
 def _managed_choices(spec):
     from heteroes.v3.options import validate_audit_rate
 
     validate_audit_rate(spec.get("auditRate", 0.05))
-    if spec.get("decoder") == "strict_int8_lora_v1":
+    from heteroes.catalog import V3_DECODE_ENGINES
+
+    decoder = decoder_of(spec)
+    if decoder == "strict_int8_lora_v1":
         raise ValueError("The lab does not offer strict_int8_lora_v1 yet: run it standalone or with the SDK")
-    if spec.get("decoder") == "vllm_greedy_experimental":
-        raise ValueError("The lab does not offer the experimental vLLM decoder: run it standalone on Linux")
-    dtype = "float16" if spec.get("decoder") == "strict_b22_v1" else "float32"  # the strict decoder reads FP16
-    if spec.get("evalDtype", "float32") != dtype or spec.get("noiseEngine", "cpu") != "cpu":
-        raise ValueError("The managed lab uses FP32 evaluation (FP16 for strict_b22_v1) and canonical CPU noise")
+    if decoder not in V3_DECODE_ENGINES:
+        raise ValueError(f"Unknown decoder {decoder!r}: choose one of {', '.join(V3_DECODE_ENGINES)}")
+    dtype = "float16" if _live_fp16(decoder) else "float32"
+    if spec.get("evalDtype", dtype) != dtype or spec.get("noiseEngine", "cpu") != "cpu":
+        raise ValueError(
+            "The managed lab uses FP16 evaluation for the vLLM and strict decoders, FP32 for the Hugging Face ones, "
+            "and canonical CPU noise"
+        )
 
 
 def managed_configuration(spec, coordinator, workers, model, dataset):
@@ -149,9 +168,9 @@ def managed_configuration(spec, coordinator, workers, model, dataset):
         "antithetic": spec.get("antithetic", False),
         "maxNewTokens": spec.get("maxNewTokens", 256),
         "systemPrompt": spec.get("systemPrompt"),
-        "decodeEngine": spec.get("decoder", "hf_generate"),
-        # only a strict run carries evalDtype (FP16, ADR-013): earlier managed documents stay unchanged
-        **({"evalDtype": spec.get("evalDtype")} if spec.get("decoder") == "strict_b22_v1" else {}),
+        "decodeEngine": decoder_of(spec),
+        # only a vLLM or strict run carries evalDtype (FP16): earlier managed documents stay unchanged
+        **({"evalDtype": "float16"} if _live_fp16(decoder_of(spec)) else {}),
         "scorer": scorer,
         "coefficientRule": rule,
         "alphaSchedule": schedule["kind"],

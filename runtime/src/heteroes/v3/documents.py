@@ -14,7 +14,6 @@ import numpy as np
 
 from heteroes.canonical import canonical_json_hash
 from heteroes.catalog import (
-    CPU_GUARD_DECODER,
     STRICT_DECODERS,
     STRICT_INT8_LORA_DECODER,
     V3_DECODE_ENGINES,
@@ -130,8 +129,6 @@ def validate_recipe(doc, *, translated=False):
     validate_prompt_format(evaluation.get("promptFormat"), evaluation["systemPrompt"])
     if evaluation["evalDtype"] not in EVAL_DTYPES or evaluation["decoder"] not in V3_DECODE_ENGINES:
         raise ValueError("unknown evaluation precision or decoder")
-    if evaluation["decoder"] == CPU_GUARD_DECODER and evaluation["evalDtype"] != "float32":
-        raise ValueError("The CPU-guard decoder requires FP32 evaluation")
     if evaluation["decoder"] in STRICT_DECODERS and evaluation["evalDtype"] != "float16":
         raise ValueError("The strict decoder reads the live weights: it requires FP16 evaluation")
     if evaluation["decoder"] == VLLM_DECODER and evaluation["evalDtype"] != "float16":
@@ -171,7 +168,7 @@ def validate_recipe(doc, *, translated=False):
     if not isinstance(data, dict) or data.get("kind") not in ("builtin", "dataset"):
         raise ValueError("data is a builtin workload or an imported dataset")
     if data["kind"] == "builtin":
-        if evaluation["decoder"] in (CPU_GUARD_DECODER, VLLM_DECODER):
+        if evaluation["decoder"] == VLLM_DECODER:
             raise ValueError(f"The {evaluation['decoder']} decoder requires a dataset workload")
         _keys("data", data, {"kind", "name", "hash"})
         if data["name"] not in WORKLOAD_NAMES:

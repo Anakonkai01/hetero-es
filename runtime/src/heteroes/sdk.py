@@ -63,9 +63,10 @@ class ESConfig:
     split_seed: int = 42
     max_new_tokens: int = 256
     system_prompt: str | None = None
-    eval_dtype: str = "float32"
+    eval_dtype: str | None = None  # absent: FP16 for the vLLM and strict decoders, FP32 for the Hugging Face ones
     eval_chunk: int | None = None  # prompts per generate() call, fixed in the recipe (FP32: 16, 32 or 64); None: 16
-    decoder: str = "hf_generate"
+    # ADR-015: vLLM by default (Linux/WSL2 and an NVIDIA GPU); "strict_b22_v1", "hf_compact" or "hf_generate" otherwise
+    decoder: str = "vllm_greedy_v1"
     noise_engine: str = "cpu"
     weight_space: dict = field(default_factory=lambda: {"kind": "full"})
     coefficient_rule: str = "zscore@1"  # or "centered-rank@1"; a Python rule is ESTrainer(coefficient_func=...)
@@ -92,6 +93,11 @@ class ESConfig:
         from heteroes.v3.options import validate_audit_rate
 
         self.audit_rate = validate_audit_rate(self.audit_rate)
+        if self.eval_dtype is None:
+            from heteroes.catalog import STRICT_DECODERS, VLLM_DECODER
+
+            live = self.decoder == VLLM_DECODER or self.decoder in STRICT_DECODERS  # they read the live FP16 weights
+            self.eval_dtype = "float16" if live else "float32"
         if self.model is not None:
             self.model_path, self.model_id = self.model.path, self.model.id
         if self.dataset is not None:
@@ -259,9 +265,14 @@ class ESTrainer:
         """Run on a shared lab: returns a `heteroes.sdk_lab.Run` at once (watch(), results(), cancel())."""
         return lab.submit(self, coordinator, workers, name=name, directory=directory, qualify=qualify, log=log)
 
-    def train(self, out_dir, device="cpu", workers=1, log=None, timeout_seconds=None):
-        """Run every generation; returns their summaries. The run directory keeps recipe, plan, dataset, ledger and weights."""
+    def train(self, out_dir, device=None, workers=1, log=None, timeout_seconds=None):
+        """Run every generation; returns their summaries. The run directory keeps recipe, plan, dataset, ledger and weights.
+        `device` absent: the GPU for the vLLM and strict decoders, the CPU for the Hugging Face ones."""
+        from heteroes.catalog import DECODE_ENGINES
         from heteroes.v3.local import run_local
+
+        if device is None:
+            device = "cpu" if self.args.decoder in DECODE_ENGINES else "cuda"
 
         return run_local(
             self.config(), out_dir, device=device, workers=workers, log=log, timeout_seconds=timeout_seconds

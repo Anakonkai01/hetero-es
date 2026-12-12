@@ -50,6 +50,8 @@ class SelfTest(FiniteStrict):
     recipeVersions: list[Literal[1, 2, 3]] = Field(default_factory=lambda: [1], max_length=3)
     qualifiedModelHashes: list[str] = Field(default_factory=list, max_length=20)
     qualifiedModelsByNoiseEngine: dict[str, list[str]] | None = None
+    # ADR-015: the vLLM installed beside the runtime (Linux and WSL2 only); a device without it cannot run the vLLM decoder
+    vllmVersion: str | None = Field(default=None, min_length=1, max_length=40, pattern=r"^[0-9A-Za-z.+_-]+$")
 
     @field_validator("qualifiedModelsByNoiseEngine")
     @classmethod
@@ -112,6 +114,8 @@ class SelfTest(FiniteStrict):
             return self
         if self.vramTotalMb < 1:
             raise ValueError("GPU profiles require VRAM")
+        if self.vllmVersion is not None and self.platform != "linux":
+            raise ValueError("vLLM runs on Linux and WSL2 only")
         if any(not re.fullmatch("[a-f0-9]{64}", h) for h in self.qualifiedModelHashes):
             raise ValueError("Invalid model qualification hash")
         if 3 in self.recipeVersions and self.recipeVersions != [3]:

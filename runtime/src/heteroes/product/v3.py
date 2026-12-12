@@ -21,10 +21,13 @@ def update_options(config):
 
 
 def strict_options(config):
-    """strict_b22_v1 reads the live FP16 weights and may batch any chunk (ADR-013). Only a strict run carries these
-    keys into its documents, so the documents of every earlier managed run keep their bytes."""
-    from heteroes.catalog import STRICT_B22_DECODER
+    """strict_b22_v1 (ADR-013) and the vLLM decoder (ADR-015) read the live FP16 weights; the strict one may batch any
+    chunk. Only such a run carries these keys into its documents, so the documents of every earlier managed run keep
+    their bytes."""
+    from heteroes.catalog import STRICT_B22_DECODER, VLLM_DECODER
 
+    if config["decodeEngine"] == VLLM_DECODER:
+        return {"evalDtype": "float16"}
     if config["decodeEngine"] != STRICT_B22_DECODER:
         return {}
     return {"evalDtype": "float16"} | ({"evalChunks": config["evalChunks"]} if config.get("evalChunks") else {})
@@ -62,7 +65,15 @@ def prepare_run(config, root, device, *, declared=None, client=None, cache=None)
     if {k: dataset[k] for k in ("contentHash", "splitHashes")} != config["datasetIdentity"]:
         raise ValueError("Frozen dataset identity mismatch")
     manifest = config["modelManifest"]
-    model, tokenizer = load(config["modelPath"], manifest["files"], device)
+    # the vLLM decoder (ADR-015): workers score with it, and the coordinator validates and tests with it, so both hold
+    # the model inside a vLLM engine; the coordinator's engine is small enough for a worker's beside it
+    model, tokenizer = load(
+        config["modelPath"],
+        manifest["files"],
+        device,
+        config["decodeEngine"],
+        role="worker" if declared is not None else "coordinator",
+    )
     space = dict(config["weightSpace"])
     adapter_sha = None
     if space["kind"] == "lora":

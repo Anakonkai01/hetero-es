@@ -132,6 +132,29 @@ def strict_layout(body, coordinator, workers, coordinator_memory=None):
     return None
 
 
+VLLM_DECODER = "vllm_greedy_v1"  # heteroes.catalog.VLLM_DECODER (ADR-015)
+
+
+def vllm_layout(body, coordinator, workers):
+    """
+    Why a vLLM run cannot use these devices, or None (ADR-015). Workers score with vLLM, and the coordinator validates
+    and tests with it, so every selected device needs vLLM beside its runtime (Linux or WSL2, reported by its self-test)
+    and the coordinator needs a GPU.
+    """
+    if body.get("decodeEngine") != VLLM_DECODER or coordinator is None:
+        return None
+    from heteroes.product.cpu_coordinator import coordinator_only
+
+    if coordinator_only(coordinator["selfTest"]):
+        return "A vLLM run needs a GPU coordinator: its validation and test use vLLM"
+    if any(d and not d["selfTest"].get("vllmVersion") for d in [coordinator, *workers]):
+        return (
+            "Every selected device needs vLLM on Linux or WSL2: install it and refresh the self-test, or choose the "
+            "strict or a Hugging Face decoder"
+        )
+    return None
+
+
 def noise_qualification(profile, engine):
     """Legacy reports prove v1 only; connectivity never proves engine support."""
     from heteroes.noise.contracts import ENGINE_VERSION, CPU_NOISE_FINGERPRINTS

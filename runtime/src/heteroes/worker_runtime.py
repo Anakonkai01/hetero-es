@@ -388,6 +388,7 @@ class WorkerRuntime:
                     len(getattr(self.executor, "allowed_chunks", ())) > 1
                 ):  # ADR-010: audits it can run (it may drop after OOM)
                     self._worker.client.max_chunk = self.executor.chunk
+                self._worker.client.scoring_class = getattr(self.executor, "scoring_class", None)
                 start = self._timer()
                 step = self._worker.step(job.get("generation"))
                 seconds = self._timer() - start

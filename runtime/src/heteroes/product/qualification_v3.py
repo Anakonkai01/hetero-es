@@ -27,6 +27,17 @@ ADAPTER_FILE = "reference-v3-adapter.bin"
 ADAPTER_SPACE = {"kind": "lora", "rank": 4, "alpha": 8, "targetModules": ["q_proj", "v_proj"]}
 
 
+def vllm_version():
+    """The vLLM installed beside this runtime on Linux (WSL2 included), else None: a device offers the vLLM decoder
+    (ADR-015) only with it. Not imported, only looked up, so a device without a GPU answers quickly."""
+    if not sys.platform.startswith("linux"):
+        return None
+    try:
+        return importlib.metadata.version("vllm")
+    except importlib.metadata.PackageNotFoundError:
+        return None
+
+
 def reference_rows():
     pairs = [(17 + 7 * i, 23 + 11 * i) for i in range(20)]
     return [{"prompt": f"Compute {a} * {b}. Reply with only the integer.", "answer": a * b} for a, b in pairs]
@@ -289,6 +300,7 @@ def qualify(model_path, reference, reference_dir, device="cuda", emit=lambda eve
         "noiseVersion": reference["cells"]["full"]["recipe"]["noise"]["engine"],
         "supportedNoiseEngines": supported_noise_engines,
         "platform": "windows" if sys.platform == "win32" else "linux",
+        **({"vllmVersion": version} if (version := vllm_version()) else {}),
         "runtimeProfile": PROFILE,
         "recipeVersions": [3],
         "qualifiedModelHashes": [evidence["full"]["modelManifestHash"]],

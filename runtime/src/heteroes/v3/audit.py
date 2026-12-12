@@ -166,6 +166,7 @@ class AuditAPI:
         guard=None,
         log=lambda event: None,
         cancel_requested=lambda: False,
+        match_scoring_class=False,
     ):
         selected_for_audit("validate", rate)
         if (
@@ -196,6 +197,10 @@ class AuditAPI:
         )
         self._seen, self._leases, self._requests = set(), self.guard.audit_leases, OrderedDict()
         self._asked = {}  # worker -> the last time it asked for work in this generation (see `auditable`)
+        # ADR-015 (vLLM decoder): an audit pairs two workers only when both reported the same scoring class, since only
+        # then are their answers expected to be equal; a worker that reported none is never paired
+        self.match_scoring_class = match_scoring_class
+        self._classes = {}  # worker -> the scoring class of its last lease in this generation
         self._activity = 0  # audit leases, heartbeats, results and failures (see WorkerAPI.activity)
         self._lock = self.guard.audit_lock
         self.cancel_requested = cancel_requested
@@ -287,7 +292,27 @@ class AuditAPI:
             if any(cid in pending and not e["done"] and e["work"]["deadline"] > now for cid, e in self._leases.items()):
                 return True
             active = {w for w, t in self._asked.items() if now - t <= window} - self.quarantined_workers
-            return any(w != original for _, original in records for w in active)
+            return any(self._may_audit(w, original) for _, original in records for w in active)
+
+    def unpairable(self):
+        """ADR-015: True when no pending audit can ever find an auditor in this generation: scoring classes are matched,
+        every admitted worker reported its class, and none shares the class of a pending candidate's original worker.
+        A run on mixed GPU models then closes its audits at once instead of idling every GPU for the auditor wait."""
+        if not self.match_scoring_class:
+            return False
+        with self._lock:
+            members = self.available_workers
+            if any(w not in self._classes for w in members):
+                return False
+            return not any(self._may_audit(w, original) for _, original in self._records() for w in members)
+
+    def _may_audit(self, worker, original):
+        if worker == original:
+            return False
+        if not self.match_scoring_class:
+            return True
+        mine = self._classes.get(worker)
+        return mine is not None and mine == self._classes.get(original)
 
     @property
     def available_workers(self):
@@ -331,6 +356,7 @@ class AuditAPI:
                     return _error("audit_stopped", self.fatal_error)
                 self._seen.add(worker)
                 self._asked[worker] = self.clock()
+                self._classes[worker] = request.get("scoring_class")
                 reply = self.base.handle(operation, request, authenticated_worker_id=authenticated_worker_id)
                 if (
                     not reply["ok"]
@@ -362,7 +388,7 @@ class AuditAPI:
             if entry and entry["worker"] == worker and not entry["done"] and entry["work"]["deadline"] > now:
                 return dict(entry["work"])
         for cid, original in self._records():
-            if original == worker:
+            if not self._may_audit(worker, original):
                 continue
             # ADR-010: re-run at the chunk the result used, by a worker that may use it (else it fails for memory)
             chunk = self.ledger.completion_chunk(cid)

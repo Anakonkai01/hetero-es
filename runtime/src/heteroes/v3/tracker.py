@@ -16,6 +16,18 @@ from heteroes.study.evaluation import generate_rows
 from heteroes.v3.scoring import score
 
 
+def _copy_parameters(source, target):
+    """Every parameter of `source` into the parameter of the same name in `target` (FP16 to FP16: exact)."""
+    import torch
+
+    wanted = dict(target.named_parameters())
+    with torch.no_grad():
+        for name, value in source.named_parameters():
+            wanted.pop(name).copy_(value)
+    if wanted:
+        raise ValueError(f"parameters missing from the source: {sorted(wanted)[:3]}")
+
+
 class Tracker:
     def __init__(
         self, root, loaded, recipe, dataset, interval=1, *, model_path=None, log=lambda event: None, python_scorer=None
@@ -26,6 +38,7 @@ class Tracker:
         self.interval, self.model_path, self.log = interval, model_path, log
         self.python_scorer = python_scorer  # the loaded code of a Python scorer spec (None for a declarative one)
         self.eval_model = EvalModel(loaded.model, recipe.eval_dtype)
+        self._vllm = getattr(loaded.model, "heteroes_vllm", None) is not None  # ADR-015: the model lives in vLLM
         self.best = read_json(self.root / "study-selection.json")
         if self.best and (self.best.get("recipeHash") != recipe.hash or self.best.get("planHash") != recipe.plan_hash):
             raise ValueError("Validation selection belongs to another recipe or scoring plan")
@@ -112,8 +125,8 @@ class Tracker:
         weights were tested above, so the live model (and an FP32 shadow, and its strict engine) moves to the CPU; the
         files and the LoRA export are written from there, and nothing evaluates the live model afterwards.
         """
-        if next(self.loaded.model.parameters()).device.type != "cuda":
-            return
+        if next(self.loaded.model.parameters()).device.type != "cuda" or self._vllm:
+            return  # a vLLM engine's tensors stay where vLLM put them: its export copies them to the CPU instead
         import torch
 
         from heteroes.strict import strict_backend
@@ -172,6 +185,19 @@ class Tracker:
                 base, tokenizer = load(self.model_path, self.recipe.recipe["model"]["files"], self.loaded.device)
                 reloaded = PeftModel.from_pretrained(base, stage).to(dtype=torch.float16).get_base_model()
                 schema = adapter_schema(reloaded)
+            elif self._vllm:
+                # vLLM fuses q/k/v and gate/up: the Hugging Face model is rebuilt on the CPU from the pinned files,
+                # given the selected weights, saved, and reloaded; the repeated test runs on the live engine again,
+                # holding the reloaded weights
+                if self.model_path is None:
+                    raise ValueError("A vLLM export needs its pinned base model path")
+                base, _ = load(self.model_path, self.recipe.recipe["model"]["files"], "cpu")
+                _copy_parameters(self.loaded.model, base)
+                base.save_pretrained(stage, safe_serialization=True)
+                self.loaded.tokenizer.save_pretrained(stage)
+                del base
+                reloaded, tokenizer = load(stage, file_manifest(stage), "cpu")
+                schema = trainable_schema(reloaded, space)
             else:
                 self.loaded.model.save_pretrained(stage, safe_serialization=True)
                 self.loaded.tokenizer.save_pretrained(stage)
@@ -180,9 +206,13 @@ class Tracker:
             actual = model_weights_sha256(reloaded, schema)
             if actual != self.best["weightsSha256"]:
                 raise ValueError("Export reload canonical weights mismatch")
-            repeated_eval = EvalModel(reloaded, self.recipe.eval_dtype)
-            repeated_eval.refresh()
-            repeated = self._evaluate(repeated_eval.model, tokenizer, "test")
+            if self._vllm:
+                _copy_parameters(reloaded, self.loaded.model)
+                repeated = self._evaluate(self.loaded.model, tokenizer, "test")
+            else:
+                repeated_eval = EvalModel(reloaded, self.recipe.eval_dtype)
+                repeated_eval.refresh()
+                repeated = self._evaluate(repeated_eval.model, tokenizer, "test")
             if repeated != test:
                 raise ValueError("Export reload predictions or scores mismatch")
             files = {}

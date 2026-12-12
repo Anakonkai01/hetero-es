@@ -2,6 +2,8 @@ from .policies import (
     DEFAULT_BACKUP_POLICY,
     backup_policy as validated_backup_policy,
     strict_layout,
+    vllm_layout,
+    VLLM_DECODER,
     v2_qualification,
     v3_qualification,
 )
@@ -137,9 +139,9 @@ def validate_configuration(config, current, *, store, runtime, registry, scoped,
         if version == 3:
             from heteroes.v3.options import validate_options
 
-            # Earlier managed runs carry no evalDtype and keep their documents; only the strict decoder sets it (FP16)
-            if body.get("evalDtype") is not None and body["decodeEngine"] != "strict_b22_v1":
-                raise ServiceError(422, "evalDtype is set only for the strict decoder")
+            # Earlier managed runs carry no evalDtype and keep their documents; the strict and vLLM decoders set FP16
+            if body.get("evalDtype") is not None and body["decodeEngine"] not in ("strict_b22_v1", VLLM_DECODER):
+                raise ServiceError(422, "evalDtype is set only for the strict and vLLM decoders")
             if body.get("evalDtype") is None:
                 body.pop("evalDtype", None)
             try:
@@ -172,7 +174,9 @@ def validate_configuration(config, current, *, store, runtime, registry, scoped,
                 memory = measured_memory(
                     db, body["modelArtifactId"], coordinator["deviceId"], body["noiseEngineVersion"]
                 )
-        if version == 3 and (reason := strict_layout(body, coordinator, workers, memory)):
+        if version == 3 and (
+            reason := strict_layout(body, coordinator, workers, memory) or vllm_layout(body, coordinator, workers)
+        ):
             raise ServiceError(422, reason)
         for d in selected:
             profile = d["selfTest"]

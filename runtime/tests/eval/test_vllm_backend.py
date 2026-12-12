@@ -99,7 +99,7 @@ def weights_hash(model):
 def test_the_decoder_is_a_recipe_v3_value_only():
     from heteroes.catalog import DECODE_ENGINES, V3_DECODE_ENGINES
 
-    assert VLLM_DECODER == "vllm_greedy_experimental"
+    assert VLLM_DECODER == "vllm_greedy_v1"
     assert VLLM_DECODER in V3_DECODE_ENGINES and VLLM_DECODER not in DECODE_ENGINES
 
 
@@ -406,3 +406,58 @@ def test_vllm_itself_gives_the_hugging_face_bits_and_answers_change_with_the_vie
     first = vllm_backend.generate_ids(model, prompts, 8)
     perturb_model_(model, schema, 8, 0.5, engine=ENGINE_V2)
     assert vllm_backend.generate_ids(model, prompts, 8) != first
+
+
+def _fake_load(monkeypatch, tmp_path, role, environment=None, total=16 * 2**30, weights=2**30):
+    """The utilization `load` hands vLLM for this role, with the GPU's total memory and the checkpoint size faked."""
+    import sys
+    import types
+
+    seen = {}
+
+    def fake_llm(**kwargs):
+        seen.update(kwargs)
+        raise _Stop
+
+    with (tmp_path / "model.safetensors").open("wb") as stream:
+        stream.truncate(weights)  # sparse: the size without the bytes
+    monkeypatch.setitem(sys.modules, "vllm", types.SimpleNamespace(LLM=fake_llm))
+    monkeypatch.setattr(vllm_backend, "_hf_skeleton", lambda path: None)
+    monkeypatch.setattr(torch.cuda, "get_device_properties", lambda device: types.SimpleNamespace(total_memory=total))
+    for name in ("HETEROES_VLLM_GPU_MEMORY", "HETEROES_VLLM_COORDINATOR_GPU_MEMORY"):
+        monkeypatch.delenv(name, raising=False)
+    for name, value in (environment or {}).items():
+        monkeypatch.setenv(name, value)
+    with pytest.raises(_Stop):
+        vllm_backend.load(tmp_path, role=role)
+    return seen["gpu_memory_utilization"]
+
+
+def test_a_worker_takes_its_share_and_a_coordinator_leaves_room_for_one(monkeypatch, tmp_path):
+    assert _fake_load(monkeypatch, tmp_path, "worker") == vllm_backend.WORKER_MEMORY == 0.6
+    # 1 GiB of weights on 16 GiB: twice the weights plus 1.5 GiB, 3.5/16 of the GPU
+    assert _fake_load(monkeypatch, tmp_path, "coordinator") == round(3.5 / 16, 3)
+    assert _fake_load(monkeypatch, tmp_path, "coordinator") + vllm_backend.WORKER_MEMORY < 0.9
+    # a large model is capped at the worker's share (a worker then needs another GPU), a tiny one at a tenth
+    assert _fake_load(monkeypatch, tmp_path, "coordinator", weights=8 * 2**30) == 0.6
+    assert _fake_load(monkeypatch, tmp_path, "coordinator", weights=1, total=2**40) == 0.1
+    overrides = {"HETEROES_VLLM_GPU_MEMORY": "0.3", "HETEROES_VLLM_COORDINATOR_GPU_MEMORY": "0.2"}
+    assert _fake_load(monkeypatch, tmp_path, "worker", overrides) == 0.3
+    assert _fake_load(monkeypatch, tmp_path, "coordinator", overrides) == 0.2
+
+
+def test_an_unknown_role_is_refused(monkeypatch, tmp_path):
+    with pytest.raises(ValueError, match="role"):
+        _fake_load(monkeypatch, tmp_path, "auditor")
+
+
+def test_the_scoring_class_names_gpu_builds_and_settings(monkeypatch):
+    import sys
+    import types
+
+    monkeypatch.setitem(sys.modules, "vllm", types.SimpleNamespace(__version__="0.32.0"))
+    shown = vllm_backend.scoring_class("RTX 5070 Ti", {"max_num_seqs": 64, "gpu_memory_utilization": 0.6})
+    assert shown.startswith("RTX 5070 Ti|vllm 0.32.0|torch " + torch.__version__ + "|cuda ")
+    assert shown.endswith("|gpu_memory_utilization=0.6,max_num_seqs=64")  # sorted: equal settings, equal text
+    other = vllm_backend.scoring_class("RTX 3060", {"gpu_memory_utilization": 0.6, "max_num_seqs": 64})
+    assert other != shown and other.split("|", 1)[1] == shown.split("|", 1)[1]

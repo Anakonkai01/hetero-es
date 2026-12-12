@@ -198,7 +198,7 @@ def test_the_sdk_offers_every_update_choice(assets, tmp_path, monkeypatch):  # n
     args = ESConfig(
         model_path=str(assets / "model"), model_id="tiny/qwen2", train_dataset=str(assets / "rows.jsonl"),
         prompt_field="question", population=4, generations=2, sigma=0.5, alpha=0.5, batch_size=4, max_new_tokens=8,
-        momentum_beta=0.5, momentum_window=2,
+        momentum_beta=0.5, momentum_window=2, decoder="hf_generate",  # on the CPU: vLLM needs a GPU
     )  # fmt: skip
     trainer = ESTrainer(args, reward_func=my_rule.distinct, coefficient_func=my_rule.centered)
     trainer.train(tmp_path / "run", timeout_seconds=30)

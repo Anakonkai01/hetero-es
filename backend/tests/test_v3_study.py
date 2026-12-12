@@ -137,6 +137,7 @@ def configuration(d, model, data):
         "coordinatorDeviceId": d["deviceId"],
         "datasetIds": [data["datasetId"]],
         "task": "text_v3",
+        "decodeEngine": "hf_generate",  # fixture devices have no vLLM (the ADR-015 default needs it)
         "batchSize": 4,
         "antithetic": True,
         "coefficientRule": "zscore@1",

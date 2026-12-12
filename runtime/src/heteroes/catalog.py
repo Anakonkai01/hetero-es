@@ -15,18 +15,17 @@ WORKLOAD_NAMES = ("arith16", "cot_l3_q32", "cot_l3_q64", "cot_l1_q128")
 # How the answers are generated: the library's generate() or the compacting greedy decoder (`heteroes.eval.compact_decode`).
 DECODE_ENGINES = ("hf_generate", "hf_compact")
 
-# A new opt-in Recipe v3 identity; never extend Recipe v1's frozen decoder vocabulary.
-CPU_GUARD_DECODER = "hf_fp32_cpu_guard_v1"
 # The strict B22 integer decoder over the live FP16 weights (ADR-013): same tokens on every supported NVIDIA GPU.
 STRICT_B22_DECODER = "strict_b22_v1"
 # M6 (ADR-014): a frozen int8 base (pinned per-row int8 projections, no FP16 copy) with FP16 LoRA adapters, strict decode.
 STRICT_INT8_LORA_DECODER = "strict_int8_lora_v1"
 STRICT_DECODERS = (STRICT_B22_DECODER, STRICT_INT8_LORA_DECODER)  # same tokens on every supported NVIDIA GPU
-# EXPERIMENTAL (`heteroes.eval.vllm_backend`): answers from vLLM over the live FP16 weights, Linux/NVIDIA only. The weight layer
-# stays bit-exact; the answers are not (they change with the GPU model and the batch), so its runs are not reproducible and
-# have no audits.
-VLLM_DECODER = "vllm_greedy_experimental"
-V3_DECODE_ENGINES = (*DECODE_ENGINES, CPU_GUARD_DECODER, *STRICT_DECODERS, VLLM_DECODER)
+# The DEFAULT Recipe v3 decoder (ADR-015, `heteroes.eval.vllm_backend`): answers from vLLM over the live FP16 weights,
+# Linux/WSL2 and NVIDIA only. The weight layer stays bit-exact; the answers are exact only between workers with the same
+# GPU model and vLLM build (its audits pair such workers only), so a run on mixed GPU models does not repeat exactly.
+VLLM_DECODER = "vllm_greedy_v1"
+DEFAULT_V3_DECODER = VLLM_DECODER
+V3_DECODE_ENGINES = (VLLM_DECODER, *STRICT_DECODERS, *DECODE_ENGINES)
 
 # How the coordinator hands candidates to workers (ADR-009); the first is the default. Not part of any recipe identity:
 # a policy only decides which worker evaluates which candidate.

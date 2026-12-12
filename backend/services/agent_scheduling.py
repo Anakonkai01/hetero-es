@@ -8,6 +8,8 @@ from .policies import (
     noise_qualification as noise_qualification,
     display_identity as display_identity,
     strict_layout as strict_layout,
+    vllm_layout as vllm_layout,
+    VLLM_DECODER as VLLM_DECODER,
 )
 import json
 import secrets
@@ -54,7 +56,7 @@ class AgentScheduling:
             memory = measured_memory(
                 db, body["modelArtifactId"], coordinator["deviceId"], body.get("noiseEngineVersion") or ENGINE_VERSION
             )
-        if reason := strict_layout(body, coordinator, chosen[1:], memory):
+        if reason := strict_layout(body, coordinator, chosen[1:], memory) or vllm_layout(body, coordinator, chosen[1:]):
             return reason
         for d in chosen:
             if not d or d["approvalStatus"] != "APPROVED":
@@ -171,7 +173,7 @@ class AgentScheduling:
                 held
                 and held[0] == row["id"]
                 and device["deviceId"] == ar["coordinatorDeviceId"]
-                and body.get("decodeEngine") == "strict_b22_v1"
+                and body.get("decodeEngine") in ("strict_b22_v1", VLLM_DECODER)
             )
             if held and not (leaving or shared_coordinator):
                 raise RuntimeRejected("Waiting for confirmed GPU release")

@@ -113,9 +113,12 @@ def _finite_number(name: str, value):
 
 def _decode_lease(request):
     # max_chunk (ADR-010) is read by the audit layer: the largest chunk the worker may use
-    _fields(request, {"worker_id"}, frozenset({"request_id", "generation", "max_chunk"}))
+    # scoring_class (ADR-015) too: what the worker's answers are exact with (the vLLM decoder only)
+    _fields(request, {"worker_id"}, frozenset({"request_id", "generation", "max_chunk", "scoring_class"}))
     if "max_chunk" in request and (_integer("max_chunk", request["max_chunk"]) < 1):
         raise ValueError("max_chunk must be positive")
+    if "scoring_class" in request and len(_text("scoring_class", request["scoring_class"])) > 300:
+        raise ValueError("scoring_class is at most 300 characters")
     generation = request.get("generation")
     if "generation" in request:
         generation = _integer("generation", generation)

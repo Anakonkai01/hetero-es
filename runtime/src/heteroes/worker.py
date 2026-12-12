@@ -120,6 +120,7 @@ class WorkerClient:
         self.max_chunk = (
             max_chunk  # ADR-010: the largest chunk this device may use, so it is given only audits it can run
         )
+        self.scoring_class = None  # ADR-015: set for the vLLM decoder, so audits pair workers whose answers agree
 
     def _call(self, operation: str, payload: dict) -> dict:
         reply = self._transport(operation, payload)
@@ -140,6 +141,8 @@ class WorkerClient:
             payload["generation"] = generation  # the generation of the job this worker is working on (see WorkerAPI)
         if self.max_chunk is not None:
             payload["max_chunk"] = self.max_chunk
+        if self.scoring_class is not None:
+            payload["scoring_class"] = self.scoring_class
         reply = self._call("lease", payload)
         try:
             work = reply["work"]

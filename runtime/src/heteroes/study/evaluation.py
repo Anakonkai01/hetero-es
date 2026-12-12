@@ -51,11 +51,11 @@ def generate_rows(
 
     prompt_format = validate_prompt_format(evaluation.get("promptFormat"), evaluation["systemPrompt"])
     decoder = evaluation.get("decoder", "hf_generate")  # Recipe v2 always, v3 by choice
-    from heteroes.catalog import CPU_GUARD_DECODER, STRICT_DECODERS, V3_DECODE_ENGINES, VLLM_DECODER
+    from heteroes.catalog import STRICT_DECODERS, V3_DECODE_ENGINES, VLLM_DECODER
 
     if decoder not in V3_DECODE_ENGINES:
         raise ValueError("Unknown decoder")
-    if (decoder in (CPU_GUARD_DECODER, VLLM_DECODER) or decoder in STRICT_DECODERS) and sample:
+    if (decoder == VLLM_DECODER or decoder in STRICT_DECODERS) and sample:
         raise ValueError(f"The {decoder} decoder is greedy only")
     if decoder == "hf_compact" or decoder in STRICT_DECODERS:
         if sample:
@@ -127,11 +127,6 @@ def generate_rows(
                     processors,
                     decoder,
                 )
-            elif decoder == CPU_GUARD_DECODER:
-                from heteroes.eval.cpu_guard import guarded_generate_ids
-
-                ids, _ = guarded_generate_ids(model, **inputs, max_new_tokens=evaluation["maxNewTokens"])
-                new = ids[:, inputs["input_ids"].shape[1] :]
             else:
                 with torch.random.fork_rng(devices=devices), torch.no_grad():
                     torch.manual_seed(seed + offset)

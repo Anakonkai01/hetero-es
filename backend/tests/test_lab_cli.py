@@ -56,6 +56,7 @@ def specification(tmp_path):
         "momentum": {"beta": 0.875, "window": 3},
         "sigma": {"kind": "cosine", "initial": 0.01, "minimum": 0.001},
         "weightSpace": {"kind": "full"},
+        "decoder": "hf_generate",  # the CPU coordinator below cannot hold the vLLM default (ADR-015)
         "scorer": {"kind": "python", "name": "custom", "version": 1, "path": str(scorer), "function": "reward"},
         "coefficientRule": "centered-rank@1",
         "candidateSeedNamespace": "cli-lab-fixture",
@@ -101,7 +102,9 @@ def test_offer_uploads_pinned_inputs_freezes_code_and_is_idempotent(v3_study, tm
         offer_experiment(spec, cpu["deviceId"], ["gpu"], api, root)
 
 
-@pytest.mark.parametrize("field,value", [("evalDtype", "float16"), ("noiseEngine", "cuda")])
+@pytest.mark.parametrize(
+    "field,value", [("evalDtype", "float16"), ("noiseEngine", "cuda"), ("decoder", "hf_fp32_cpu_guard_v1")]
+)
 def test_lab_cli_does_not_silently_change_unsupported_recipe_choices(tmp_path, field, value):
     from heteroes.v3.lab_cli import managed_configuration, offer_experiment
 

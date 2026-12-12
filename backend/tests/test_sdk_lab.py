@@ -78,8 +78,9 @@ def test_a_notebook_submits_a_hub_model_its_own_rows_reward_and_sampler(v3_study
 
     rows = [{"prompt": f"Q{i}", "label": "A"} for i in range(20)]
     data = Dataset.from_rows(train=rows[:12], validation=rows[12:16], test=rows[16:], directory=tmp_path / "rows")
+    # a CPU coordinator: a Hugging Face decoder, since the vLLM default needs a GPU coordinator (ADR-015)
     args = ESConfig(model=model, dataset=data, population=4, generations=2, batch_size=4, eval_chunk=16,
-                    eval_chunks=[16, 32], validation_interval=1)  # fmt: skip
+                    eval_chunks=[16, 32], validation_interval=1, decoder="hf_generate")  # fmt: skip
     trainer = ESTrainer(args, reward_func=cell(REWARD, "match"), sampler_func=cell(SAMPLER, "first"),
                         code_dir=tmp_path / "code")  # fmt: skip
     monkeypatch.chdir(tmp_path)

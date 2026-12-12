@@ -248,7 +248,7 @@ def test_a_strict_lab_run_qualifies_its_devices_for_the_strict_decoder():
     assert requests == []
 
 
-def test_a_strict_sdk_run_reaches_the_lab_with_fp16_and_a_plain_one_without_eval_dtype():
+def test_sdk_runs_reach_the_lab_with_the_vllm_default_and_their_precision():
     from heteroes.sdk import ESConfig, ESTrainer
     from heteroes.v3.lab_cli import managed_configuration
 
@@ -257,13 +257,20 @@ def test_a_strict_sdk_run_reaches_the_lab_with_fp16_and_a_plain_one_without_eval
         spec = ESTrainer(config, scorer={"name": "last-integer"}).lab_spec()
         return managed_configuration(spec, "coordinator", ["worker"], {"id": "model"}, {"datasetId": "data"})
 
-    strict = request(decoder="strict_b22_v1", eval_dtype="float16")
+    default = request()  # ADR-015: the vLLM decoder, which reads the live FP16 weights
+    assert default["decodeEngine"] == "vllm_greedy_v1" and default["evalDtype"] == "float16"
+    strict = request(decoder="strict_b22_v1")
     assert strict["decodeEngine"] == "strict_b22_v1" and strict["evalDtype"] == "float16"
-    assert "evalDtype" not in request()  # earlier managed runs carry no evalDtype and keep their documents
+    plain = request(decoder="hf_generate")
+    assert plain["decodeEngine"] == "hf_generate"
+    assert "evalDtype" not in plain  # earlier managed runs carry no evalDtype and keep their documents
     import pytest
 
-    for wrong in ({"decoder": "strict_b22_v1"}, {"eval_dtype": "float16"}):  # FP16 belongs to the strict decoder only
-        with pytest.raises(ValueError, match="FP16 for strict_b22_v1"):
+    for wrong in (
+        {"decoder": "strict_b22_v1", "eval_dtype": "float32"},
+        {"decoder": "hf_compact", "eval_dtype": "float16"},
+    ):
+        with pytest.raises(ValueError, match="FP16 evaluation for the vLLM and strict decoders"):
             request(**wrong)
 
 

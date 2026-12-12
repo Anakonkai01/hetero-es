@@ -421,7 +421,7 @@ def test_a_strict_experiment_needs_the_strict_qualification_of_every_device(v3_s
     fp32 = c.post("/api/v1/experiments", headers=admin, json={**body, "evalDtype": "float32"})
     assert fp32.status_code == 422  # the strict decoder reads the live FP16 weights
     plain = c.post("/api/v1/experiments", headers=admin, json={**body, "decodeEngine": "hf_generate"})
-    assert plain.status_code == 422 and "only for the strict decoder" in plain.text
+    assert plain.status_code == 422 and "only for the strict and vLLM decoders" in plain.text
 
 
 def test_a_pending_probe_blocks_only_probes_of_the_same_reference(v3_study):
@@ -648,3 +648,94 @@ def test_the_strict_layout_compares_devices_and_physical_gpus():
     assert strict_layout(body, coordinator, [{"deviceId": "b", "physicalResourceId": "gpu-2"}]) is None
     assert strict_layout(body, {**coordinator, "physicalResourceId": None}, [alias]) is None
     assert strict_layout({"decodeEngine": "hf_generate"}, coordinator, [alias]) is None
+
+
+# ---- ADR-015: the vLLM decoder, the default Recipe v3 decoder -------------------------------------------------------
+
+VLLM = "vllm_greedy_v1"
+
+
+def vllm_device(study, alias, version="0.32.0"):
+    """A GPU device qualified for the pinned model (the weight-layer key a vLLM run uses); `version` is the vLLM its
+    self-test reports, as qualification_v3 does on Linux, or None for a device without it."""
+    client, admin, _ = study
+    store = client.app.state.store
+    lab = client, store, store.runtime, admin
+    device, auth = pair(lab, alias)
+    model, _ = assets(study)
+    profile = next(d["selfTest"] for d in store.runtime.devices() if d["deviceId"] == device["deviceId"])
+    qualify_v3(client, auth, {**profile, **({"vllmVersion": version} if version else {})}, model)
+    enable(lab, device, auth)
+    return lab, device, model
+
+
+def vllm_body(lab, coordinator, workers, model):
+    body = {**strict_body(lab, coordinator, workers, model), "decodeEngine": VLLM, "evalDtype": "float16"}
+    body.pop("evalChunk")  # FP16 is exact one prompt at a time for generate(); vLLM batches by itself
+    return body
+
+
+def test_a_vllm_run_needs_vllm_on_every_selected_device(v3_study):
+    lab, first, model = vllm_device(v3_study, "vllm-a")
+    _, bare, _ = vllm_device(v3_study, "vllm-b", version=None)
+    _, third, _ = vllm_device(v3_study, "vllm-c")
+    c, store, runtime, admin = lab
+    for coordinator, workers in ((first, [bare]), (bare, [third])):  # a worker scores, the coordinator validates
+        body = vllm_body(lab, coordinator, workers, model)
+        refused = c.post("/api/v1/experiments", headers=admin, json=body)
+        assert refused.status_code == 422 and "needs vLLM on Linux or WSL2" in refused.text, refused.text
+        assert "needs vLLM" in runtime.waiting_reason(body, workers=body["workerIds"])
+    body = vllm_body(lab, first, [third], model)
+    created = c.post("/api/v1/experiments", headers=admin, json=body)
+    assert created.status_code == 200, created.text
+    # the qualification a vLLM run needs is the weight-layer one: the plain engine key
+    assert runtime.waiting_reason(store.get(created.json()["experimentId"]), workers=body["workerIds"]) is None
+    # a Recipe v3 request that names no decoder gets the vLLM decoder and its FP16 evaluation
+    unnamed = {k: v for k, v in body.items() if k not in ("decodeEngine", "evalDtype")}
+    reply = c.post("/api/v1/experiments", headers=admin, json=unnamed)
+    assert reply.status_code == 200, reply.text
+    stored = store.get(reply.json()["experimentId"])
+    assert stored["decodeEngine"] == VLLM and stored["evalDtype"] == "float16"
+    # the other decoders stay a choice, on devices without vLLM too
+    plain = {**vllm_body(lab, bare, [bare], model), "decodeEngine": "hf_generate", "evalDtype": None}
+    assert c.post("/api/v1/experiments", headers=admin, json=plain).status_code == 200
+
+
+def test_a_vllm_run_needs_a_gpu_coordinator(v3_study):
+    from test_cpu_coordinator import enroll_cpu
+
+    lab, first, model = vllm_device(v3_study, "vllm-d")
+    c, _, runtime, admin = lab
+    cpu, _ = enroll_cpu(lab)
+    body = {**vllm_body(lab, first, [first], model), "coordinatorDeviceId": cpu["deviceId"]}
+    refused = c.post("/api/v1/experiments", headers=admin, json=body)
+    assert refused.status_code == 422 and "GPU coordinator" in refused.text, refused.text
+    assert "GPU coordinator" in runtime.waiting_reason(body, workers=body["workerIds"])
+
+
+def test_the_vllm_layout_rule():
+    from backend.services.policies import vllm_layout
+
+    gpu = {"deviceId": "a", "selfTest": {"runtimeProfile": "native-gpu", "vllmVersion": "0.32.0"}}
+    bare = {"deviceId": "b", "selfTest": {"runtimeProfile": "native-gpu"}}
+    body = {"decodeEngine": VLLM}
+    assert vllm_layout(body, gpu, [gpu]) is None
+    assert "needs vLLM" in vllm_layout(body, gpu, [bare])
+    assert "needs vLLM" in vllm_layout(body, bare, [gpu])
+    assert vllm_layout({"decodeEngine": "strict_b22_v1"}, bare, [bare]) is None
+    assert vllm_layout(body, None, [bare]) is None  # no coordinator chosen yet: the other checks say so
+
+
+def test_only_a_linux_profile_reports_vllm():
+    import pytest
+    from pydantic import ValidationError
+
+    from backend.core.device_models import SelfTest
+
+    base = {"passed": True, "gpuName": "RTX 5070 Ti", "vramTotalMb": 16000, "noiseVersion": ENGINE_V2}
+    assert SelfTest(**base, vllmVersion="0.32.0").vllmVersion == "0.32.0"
+    for wrong in ({"vllmVersion": ""}, {"vllmVersion": "0.32 ; rm"}, {"vllmVersion": "1" * 41}):
+        with pytest.raises(ValidationError):
+            SelfTest(**base, **wrong)
+    with pytest.raises(ValidationError, match="Linux"):
+        SelfTest(**{**base, "platform": "windows", "runtimeProfile": "desktop-v3"}, vllmVersion="0.32.0")

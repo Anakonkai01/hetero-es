@@ -10,13 +10,17 @@ from heteroes.coordinator import Coordinator
 
 
 class FakeAudits:
-    def __init__(self, workers=("a", "b"), auditable=lambda elapsed: False, pending=3):
+    def __init__(self, workers=("a", "b"), auditable=lambda elapsed: False, pending=3, unpairable=False):
         self.available_workers, self._auditable, self.pending = set(workers), auditable, pending
+        self._unpairable = unpairable
         self.fatal_error, self.drain_closed, self.closed, self.elapsed = None, False, None, 0.0
 
     def auditable(self, window):
         assert window == coordinator_module.AUDITOR_IDLE_SECONDS
         return self._auditable(self.elapsed)
+
+    def unpairable(self):
+        return self._unpairable
 
     def close_drain(self, reason):
         self.closed, self.drain_closed = reason, True
@@ -76,3 +80,11 @@ def test_finished_audits_close_as_complete():
     api = FakeAudits(pending=0)
     drain(api)
     assert api.closed == "complete"
+
+
+def test_audits_no_worker_can_pair_close_at_once():
+    """ADR-015: with the vLLM decoder, workers of different GPU models never audit each other; the drain does not wait."""
+    api = FakeAudits(auditable=lambda elapsed: True, unpairable=True)
+    waited, logged = drain(api)
+    assert api.closed == "insufficient_workers" and waited == 0
+    assert logged == [("audit_incomplete", {"generation": 7, "pending": 3, "reason": "insufficient_workers"})]

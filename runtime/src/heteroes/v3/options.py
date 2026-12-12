@@ -34,18 +34,10 @@ def validate_audit_rate(value):
 
 def audit_rate_for(config, explicit=None):
     """The audit rate of a run: the explicit one, else the config's `auditRate` (an explicit null is invalid), else 0.05.
-    A run with the experimental vLLM decoder has no audits (its texts differ between GPUs by design): its rate is 0 unless
-    one is given, and a given rate must be 0."""
-    from heteroes.catalog import VLLM_DECODER
-
+    With the vLLM decoder an audit pairs only workers of the same scoring class (GPU model, vLLM build and capacity,
+    `heteroes.eval.vllm_backend.scoring_class`); without such a pair the audit is skipped."""
     present = explicit is not None or "auditRate" in config
     given = explicit if explicit is not None else config.get("auditRate")
-    if config.get("decoder") == VLLM_DECODER:
-        if present and (type(given) not in (int, float) or given != 0):
-            raise ValueError(
-                "The experimental vLLM decoder is not exact across GPUs: its runs cannot be audited (audit rate 0)"
-            )
-        return 0.0
     return validate_audit_rate(given if present else 0.05)
 
 
@@ -247,24 +239,16 @@ def validate_options(config, *, allow_python=False, with_code=True):
         allow_python and re.fullmatch("python@1:[0-9a-f]{64}", str(sampler))
     ):
         raise ValueError("unknown batch sampler")
-    from heteroes.catalog import (
-        CPU_GUARD_DECODER,
-        STRICT_B22_DECODER,
-        STRICT_INT8_LORA_DECODER,
-        V3_DECODE_ENGINES,
-        VLLM_DECODER,
-    )
+    from heteroes.catalog import STRICT_B22_DECODER, STRICT_INT8_LORA_DECODER, V3_DECODE_ENGINES, VLLM_DECODER
 
     if config["decodeEngine"] == STRICT_INT8_LORA_DECODER:
         raise ValueError("The lab does not offer strict_int8_lora_v1 yet: run it standalone or with the SDK")
-    if config["decodeEngine"] == VLLM_DECODER:
-        raise ValueError("The lab does not offer the experimental vLLM decoder: run it standalone on Linux")
     if config["decodeEngine"] not in V3_DECODE_ENGINES:
         raise ValueError("unknown Recipe v3 decoder")
-    if config["decodeEngine"] == CPU_GUARD_DECODER and config.get("evalDtype", "float32") != "float32":
-        raise ValueError("The CPU-guard decoder requires FP32 evaluation")
-    if config["decodeEngine"] == STRICT_B22_DECODER and config.get("evalDtype", "float32") != "float16":
-        raise ValueError("The strict decoder reads the live weights: it requires FP16 evaluation")
+    if config["decodeEngine"] in (STRICT_B22_DECODER, VLLM_DECODER) and config.get("evalDtype", "float32") != "float16":
+        raise ValueError(f"The {config['decodeEngine']} decoder reads the live weights: it requires FP16 evaluation")
+    if config["decodeEngine"] == VLLM_DECODER and config["weightSpace"]["kind"] == "lora":
+        raise ValueError("The vLLM decoder perturbs the base weights: it has no LoRA weight space")
     prompt = config["systemPrompt"]
     if prompt is not None and (not isinstance(prompt, str) or not prompt or len(prompt) > 4000):
         raise ValueError("system prompt is null or a text of at most 4000 characters")

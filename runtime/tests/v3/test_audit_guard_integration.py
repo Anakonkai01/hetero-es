@@ -74,7 +74,7 @@ def test_real_coordinator_rechecks_run_guard_at_update_admission(assets, tmp_pat
     [
         ({}, False),
         ({"decoder": "hf_generate"}, False),
-        ({"decoder": "hf_fp32_cpu_guard_v1"}, False),
+        ({"decoder": "hf_compact"}, False),
         ({"decoder": "strict_b22_v1", "evalDtype": "float16"}, True),
     ],
 )

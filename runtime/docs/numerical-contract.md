@@ -483,9 +483,11 @@ affected: it uses the recorded rewards). Ideas, not tried and left to the owner 
 
 **Open:** not run on the GTX 1660 SUPER (it was down), nor on other architectures (Ada, Blackwell other than the 5070 Ti); vLLM would remove the same waste but its equality of texts across GPUs, the in-place perturbation of the weights and the installation on WSL2/Turing/Blackwell are unchecked.
 
-> **Scope (2026-10-29).** `hf_generate` and `hf_compact` are the two decoders of Recipe v1 (`DECODE_ENGINES` in `catalog.py`). Recipe v3 adds `hf_fp32_cpu_guard_v1` (section 17.1) and the strict decoders `strict_b22_v1` and `strict_int8_lora_v1` (section 19). The statement "equal texts are not a guarantee" below is about the Hugging Face decoders; the strict decoder is built to remove that gap.
+> **Scope (2026-10-29, updated 2026-12-12).** `hf_generate` and `hf_compact` are the two decoders of Recipe v1 (`DECODE_ENGINES` in `catalog.py`). Recipe v3 adds the strict decoders `strict_b22_v1` and `strict_int8_lora_v1` (section 19) and the default decoder `vllm_greedy_v1` (ADR-015: exact weight layer, answers exact within one scoring class). `hf_fp32_cpu_guard_v1` (section 17.1) was removed on 2026-12-12; the section is kept as history. The statement "equal texts are not a guarantee" below is about the Hugging Face decoders; the strict decoder is built to remove that gap.
 
-### 17.1. Opt-in v3 FP32 decoder with a selective CPU reference (owner approved 2026-10-20)
+### 17.1. Opt-in v3 FP32 decoder with a selective CPU reference (owner approved 2026-10-20; removed 2026-12-12)
+
+> Removed from the code on 2026-12-12 (ADR-015): kept as the record of what was built and measured.
 
 `hf_fp32_cpu_guard_v1` is a separate, experimental Recipe v3 decoder for dataset workloads. It keeps the
 primary model and generation on FP32; it does not extend Recipe v1's decoder vocabulary or change the

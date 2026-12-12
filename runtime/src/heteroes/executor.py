@@ -26,7 +26,7 @@ from heteroes.es.perturb import perturb_model_
 from heteroes.es.snapshot import RestoreError, restore_from_snapshot_, take_snapshot
 from heteroes.eval.candidate import tensors_sha256
 from heteroes.eval.generate import evaluate_model
-from heteroes.catalog import STRICT_DECODERS
+from heteroes.catalog import STRICT_DECODERS, VLLM_DECODER
 from heteroes.eval.precision import EvalModel, default_chunk
 from heteroes.strict.reference_ops import ReferenceArithmeticError, StrictMemoryBudget, StrictTransportError
 from heteroes.eval.workloads import get_workload
@@ -124,6 +124,9 @@ class CandidateExecutor:
             strict_backend.engine_for(
                 model, decoder=decoder
             )  # an unsupported graph is refused now, before any candidate
+        # ADR-015: answers of the vLLM decoder are exact only within one scoring class (GPU model, vLLM build, capacity);
+        # the worker reports it when it asks for work, so an audit pairs it with a worker of the same class only
+        self.scoring_class = getattr(model, "heteroes_vllm_class", None) if decoder == VLLM_DECODER else None
         self._clock = clock
         self.phase_trace = phase_trace  # opt-in host telemetry; never part of numerical or retry identity
         self.last_timing: dict[str, float] | None = None

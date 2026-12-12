@@ -1,9 +1,9 @@
 """HTTP request contracts shared by route modules."""
 
 from typing import Literal
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from .models import Strict
-from heteroes.catalog import DEFAULT_SCHEDULER_POLICY, SYNC_MODES
+from heteroes.catalog import DEFAULT_SCHEDULER_POLICY, DEFAULT_V3_DECODER, SYNC_MODES, VLLM_DECODER
 
 
 class Login(BaseModel):
@@ -71,6 +71,17 @@ class Configuration(BaseModel):
     stallSeconds: float | None = Field(default=None, ge=30, le=7 * 86400)
     # Recipe v3 Python scorer / coefficient rule: [{role, name, function, source}] (the lab adds codeSha256)
     pythonCode: list[dict] = Field(default_factory=list, max_length=3)  # scorer, coefficients, sampler
+
+    @model_validator(mode="before")
+    @classmethod
+    def default_decoder(cls, data):
+        """ADR-015: a Recipe v3 experiment that names no decoder uses the vLLM decoder, which evaluates in FP16; Recipe v1
+        and v2 keep hf_generate."""
+        if isinstance(data, dict) and data.get("recipeVersion") == 3:
+            data = {"decodeEngine": DEFAULT_V3_DECODER, **data}
+            if data["decodeEngine"] == VLLM_DECODER and data.get("evalDtype") is None:
+                data["evalDtype"] = "float16"
+        return data
 
 
 class Registration(Strict):

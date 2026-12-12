@@ -190,6 +190,7 @@ def test_the_sdk_trains_with_a_reward_function_from_a_file(assets, tmp_path, mon
         alpha=0.5,
         batch_size=4,
         max_new_tokens=8,
+        decoder="hf_generate",  # on the CPU: the default vLLM decoder needs a GPU
     )
     trainer = ESTrainer(args, reward_func=my_reward.distinct)
     assert trainer.scorer["name"] == "distinct" and trainer.scorer["version"] == 2
