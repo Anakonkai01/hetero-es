@@ -179,3 +179,24 @@ def test_a_checkpoint_is_scored_on_other_rows_with_another_scorer(assets, tmp_pa
         ]
     )
     assert json.loads(target.read_text())["checkpoints"][0]["meanReward"] == base["meanReward"]
+
+
+def test_checkpoint_evaluation_loads_the_recipe_vllm_decoder(assets, tmp_path, monkeypatch):
+    from heteroes.catalog import VLLM_DECODER
+    from heteroes.eval import vllm_backend
+    from heteroes.v3.local import prepare
+
+    root = tmp_path / "vllm"
+    prepare(config_for(assets, decoder=VLLM_DECODER, evalDtype="float16", scorer=SCORER), root)
+
+    class EngineRequested(Exception):
+        pass
+
+    def fake_load(path, device, *, role):
+        assert Path(path) == assets / "model"
+        assert device == "cpu"  # this test stops before any CUDA work
+        raise EngineRequested
+
+    monkeypatch.setattr(vllm_backend, "load", fake_load)
+    with pytest.raises(EngineRequested):
+        tool().evaluate(root, assets / "model", [-1], "validation", device="cpu")

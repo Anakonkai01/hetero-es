@@ -165,7 +165,7 @@ def evaluate(
         function, digest = load_python_scorer(scorer_path, scorer_function)
         if digest != plan["scorer"]["codeSha256"]:
             raise ValueError("the scorer file is not the one the plan pins")
-    model, tokenizer = load(model_path, recipe["model"]["files"], device)
+    model, tokenizer = load(model_path, recipe["model"]["files"], device, decoder=run.decode_engine)
     adapter = run_dir / "initial-adapter.bin"
     schema = trainable_schema(model, recipe["weightSpace"], adapter if adapter.exists() else None)
     if schema.hash != recipe["schemaHash"]:
