@@ -1,6 +1,6 @@
 # HeteroES — current state
 
-Checked 2026-11-27 on the project workstation; section "Cập nhật 10/12/2026" added on 2026-12-10. See the [documentation map](README.md) for guides, the
+Checked 2026-11-27 on the project workstation; sections "Cập nhật 10/12/2026" and "Cập nhật 12/12/2026" added later. See the [documentation map](README.md) for guides, the
 [review guide](REVIEW-GUIDE.md) for code ownership and the [evidence index](EVIDENCE-INDEX.md) for dated records.
 
 ## Phiên bản và trạng thái
@@ -42,10 +42,20 @@ Checked 2026-11-27 on the project workstation; section "Cập nhật 10/12/2026"
 - Báo cáo, slide và video demo nằm ngoài repo, ở `~/projects/bao-cao/heteroes-cuoi-ky-2026-12`. Báo cáo v2 (10/12) có
   bản PDF/DOCX trên nhánh evidence-archive (xem mục Cập nhật 10/12/2026).
 
+## Cập nhật 12/12/2026
+
+- Nhánh `feat/vllm-main` ([ADR-015](../runtime/docs/adr/ADR-015-vllm-default-decoder.md)): bộ giải mã vLLM
+  `vllm_greedy_v1` là mặc định của Recipe v3 (SDK, lab CLI, API, form web); `strict_b22_v1`, `hf_compact`, `hf_generate`
+  vẫn chọn được. `hf_fp32_cpu_guard_v1` đã gỡ (chỉ còn là thí nghiệm trong bằng chứng cũ).
+- Audit của run vLLM chỉ ghép hai worker cùng "lớp chấm" (loại GPU, bản vLLM/PyTorch/CUDA, cấu hình engine); không có
+  cặp nào thì đóng audit ngay, không chờ 30 giây.
+- Lab: mọi thiết bị được chọn phải báo `vllmVersion` trong self-test (Linux/WSL2); coordinator phải có GPU, giữ một
+  engine vLLM nhỏ để kiểm định, kiểm tra và xuất mô hình. App Worker chưa tự cài vLLM.
+
 ## Cập nhật 10/12/2026
 
 - Mã mới trên `main`:
-  - bộ giải mã vLLM thử nghiệm `vllm_greedy_experimental` (`runtime/src/heteroes/eval/vllm_backend.py`): Qwen3.5-4B chạy
+  - bộ giải mã vLLM thử nghiệm `vllm_greedy_experimental` (từ 12/12 là `vllm_greedy_v1`, mặc định; `runtime/src/heteroes/eval/vllm_backend.py`): Qwen3.5-4B chạy
     được nhờ bản sao FP16 chính xác cho tensor FP32 nhỏ (`A_log`), chế độ chỉ-mô-hình-ngôn-ngữ và cấu hình sinh suy ra như
     `from_pretrained`;
   - `strict_generic` v2 (`runtime/src/heteroes/strict/generic_mode.py`, còn là spike, chậm ~80–95 lần): công thức
