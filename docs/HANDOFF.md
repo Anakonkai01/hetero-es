@@ -52,6 +52,12 @@ Checked 2026-11-27 on the project workstation; sections "Cập nhật 10/12/2026
 - Lab: mọi thiết bị được chọn phải báo `vllmVersion` trong self-test (Linux/WSL2); coordinator phải có GPU, giữ một
   engine vLLM nhỏ để kiểm định, kiểm tra và xuất mô hình. App Worker chưa tự cài vLLM.
 
+- Kiểm tra ngày 12/12 trên một RTX 5070 Ti với hai worker cùng cấu hình khớp 16/16 lượt chấm lại. Khi thay
+  tỉ lệ bộ nhớ, cả hai thế hệ đóng kiểm tra do thiếu worker phù hợp. Coordinator cập nhật trên GPU rồi xuất
+  và nạp lại Qwen2.5-0.5B thành công. Mã băm, câu trả lời và điểm đều khớp trên 32 câu.
+- [Số đo và giới hạn của phép thử](https://github.com/Anakonkai01/hetero-es/blob/evidence-archive/docs/evidence/2026-12-12-vllm-default/README.md).
+  Chưa chạy lại nghiệm thu đa máy với bản này. Giữ riêng kết quả 37/37 của tháng 11.
+
 ## Cập nhật 10/12/2026
 
 - Mã mới trên `main`:
@@ -99,7 +105,7 @@ Checked 2026-11-27 on the project workstation; sections "Cập nhật 10/12/2026
 
 - The accepted B-021 source is `src-c9f8f9d8dc7966ca95b8c36104cffeaf2ccc030d595fc4ed71266f9c2bb92229`.
   [Acceptance reports](acceptance/README.md) bind receipts to the source identity.
-- The lab form defaults new Recipe v3 runs to `strict_b22_v1`. D1 permits one worker to share its coordinator's GPU
+- The lab form defaults new Recipe v3 runs to `vllm_greedy_v1` (ADR-015). For strict runs, D1 permits one worker to share its coordinator's GPU
   when two estimated weight sets fit the 90% VRAM budget. `strict_int8_lora_v1` is available through the standalone
   runner and SDK. Exact parity was measured on SM86 and SM120. The B-021 short32/chat128 receipts record
   10,107.1/9,967.3 token/s on the 5070 Ti and 3,104.3/2,919.5 on the 3060 WSL.

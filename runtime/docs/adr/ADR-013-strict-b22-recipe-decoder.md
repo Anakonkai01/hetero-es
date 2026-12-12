@@ -3,6 +3,8 @@
 Status: accepted by the owner's plan of 2026-10-27 ("B22 is the default for new GPU runs after its integration gates").
 Builds on [ADR-012](ADR-012-single-model-strict-inference.md) and [ADR-008](ADR-008-recipe-v3-and-extensible-experiments.md).
 
+[ADR-015](ADR-015-vllm-default-decoder.md) supersedes the default in item 8 as of 2026-12-12. Strict remains selectable.
+
 ## Decision
 
 1. A Recipe v3 document selects the strict backend with `evaluation.decoder = "strict_b22_v1"`. It is a new value of the
