@@ -1,0 +1,46 @@
+{
+  "recipeHash": "e8cce8b14b9f3b3ebaec2d4d89d4e7bc4656036b0d9fc544234d01f5c45b8c84",
+  "planHash": "59822f024505495601b4827f5ded98943de27e7b6d46492c2d1556cb34c42e13",
+  "datasetIdentity": {
+    "contentHash": "0fbb88c69f9742aead3a41e04af5c10a21b9abc2855f35ff222b62c17a589a8d",
+    "splitHashes": {
+      "train": "2241b4feee71df3eed91de65ea3b615b7b1e6d6cfcd0ad1daee51b6e2dba1b8c",
+      "validation": "67a82533a33eb94bd087ed1d77a5018bc4449dcf570565d4296119d9e16191ac",
+      "test": "5790931f8c77345be2a79b6437da902c8b8fac3d9c5d4ade76ea3eeb4106cff2"
+    }
+  },
+  "metric": "mean-reward",
+  "weightSpace": "full",
+  "scorer": {
+    "kind": "declarative",
+    "name": "countdown",
+    "version": 1,
+    "codeSha256": null,
+    "config": {
+      "targetField": "target",
+      "numbersField": "numbers"
+    }
+  },
+  "best": {
+    "generation": 0,
+    "weightsSha256": "b3c14b9e3f931e848baf7bada59524365a41130f359aa985f48709863741352c",
+    "validationReward": 0.043750000000000004,
+    "recipeHash": "e8cce8b14b9f3b3ebaec2d4d89d4e7bc4656036b0d9fc544234d01f5c45b8c84",
+    "planHash": "59822f024505495601b4827f5ded98943de27e7b6d46492c2d1556cb34c42e13"
+  },
+  "validation": [
+    {
+      "generation": -1,
+      "weightsSha256": "c9118c8a4903c0a84700deeaf7b1929c354dfcf6d6805c08d9afb22cfd5d22c7",
+      "meanReward": 0.03125
+    },
+    {
+      "generation": 0,
+      "weightsSha256": "b3c14b9e3f931e848baf7bada59524365a41130f359aa985f48709863741352c",
+      "meanReward": 0.043750000000000004
+    }
+  ],
+  "testLocked": false,
+  "testReward": 0.046875,
+  "independentReloadPassed": true
+}

@@ -1,0 +1,44 @@
+{
+ "args": {
+  "dtype": "bfloat16",
+  "executor": "inproc",
+  "params": "esgoc",
+  "memory": 0.7,
+  "repeats": 4,
+  "prefix_caching": false,
+  "out": "bench/inproc-011-bf16-esgoc.json"
+ },
+ "vllm": "0.11.0",
+ "torch": "2.8.0+cu128",
+ "gpu": "NVIDIA GeForce RTX 5070 Ti",
+ "python": "3.12.13",
+ "loadSeconds": 6.633609606000391,
+ "calls": [
+  {
+   "seconds": 3.246640015000594,
+   "tokens": 76422,
+   "at512": 108,
+   "max": 512
+  },
+  {
+   "seconds": 3.222584000999632,
+   "tokens": 76422,
+   "at512": 108,
+   "max": 512
+  },
+  {
+   "seconds": 3.2211967340008414,
+   "tokens": 76422,
+   "at512": 108,
+   "max": 512
+  },
+  {
+   "seconds": 3.2330530549988907,
+   "tokens": 76422,
+   "at512": 108,
+   "max": 512
+  }
+ ],
+ "meanSeconds": 3.2256112633331213,
+ "tokensPerSecond": 23692.25357956831
+}

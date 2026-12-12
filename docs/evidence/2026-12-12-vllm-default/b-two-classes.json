@@ -1,0 +1,21 @@
+{
+  "audits": [],
+  "quarantined": 0,
+  "candidates": 16,
+  "closed": [
+    {
+      "formatVersion": 1,
+      "experimentId": "local",
+      "generation": 0,
+      "auditRate": 1.0,
+      "reason": "insufficient_workers"
+    },
+    {
+      "formatVersion": 1,
+      "experimentId": "local",
+      "generation": 1,
+      "auditRate": 1.0,
+      "reason": "insufficient_workers"
+    }
+  ]
+}

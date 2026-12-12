@@ -1,0 +1,102 @@
+{
+  "audits": [
+    [
+      "local/g0/c0",
+      "w2",
+      1
+    ],
+    [
+      "local/g0/c1",
+      "w2",
+      1
+    ],
+    [
+      "local/g0/c2",
+      "w2",
+      1
+    ],
+    [
+      "local/g0/c3",
+      "w2",
+      1
+    ],
+    [
+      "local/g0/c4",
+      "w2",
+      1
+    ],
+    [
+      "local/g0/c5",
+      "w2",
+      1
+    ],
+    [
+      "local/g0/c6",
+      "w2",
+      1
+    ],
+    [
+      "local/g0/c7",
+      "w2",
+      1
+    ],
+    [
+      "local/g1/c0",
+      "w2",
+      1
+    ],
+    [
+      "local/g1/c1",
+      "w1",
+      1
+    ],
+    [
+      "local/g1/c2",
+      "w2",
+      1
+    ],
+    [
+      "local/g1/c3",
+      "w1",
+      1
+    ],
+    [
+      "local/g1/c4",
+      "w2",
+      1
+    ],
+    [
+      "local/g1/c5",
+      "w1",
+      1
+    ],
+    [
+      "local/g1/c6",
+      "w2",
+      1
+    ],
+    [
+      "local/g1/c7",
+      "w1",
+      1
+    ]
+  ],
+  "quarantined": 0,
+  "candidates": 16,
+  "closed": [
+    {
+      "formatVersion": 1,
+      "experimentId": "local",
+      "generation": 0,
+      "auditRate": 1.0,
+      "reason": "complete"
+    },
+    {
+      "formatVersion": 1,
+      "experimentId": "local",
+      "generation": 1,
+      "auditRate": 1.0,
+      "reason": "complete"
+    }
+  ]
+}

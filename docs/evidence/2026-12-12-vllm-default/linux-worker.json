@@ -1,0 +1,14 @@
+{
+  "build": "20261212-ed7162c6",
+  "downloads": "https://lab.heteroes.site/downloads",
+  "files": {
+    "heteroes-worker-linux-20261212-ed7162c6.tar.gz": {
+      "sha256": "c5a46787b3398b8ed4f6602b620254e2745bcba328779604a3fa3b59d26dc469",
+      "sizeBytes": 842966
+    },
+    "install-worker.sh": {
+      "sha256": "e836def8b0cde30f7ade223e8c073225de0875f36c189cfc404e8cc22619d0ee",
+      "sizeBytes": 4924
+    }
+  }
+}

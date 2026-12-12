@@ -1,0 +1,44 @@
+{
+ "args": {
+  "dtype": "bfloat16",
+  "executor": "ray",
+  "params": "esgoc",
+  "memory": 0.7,
+  "repeats": 4,
+  "prefix_caching": false,
+  "out": "bench/esgoc-engine-011.json"
+ },
+ "vllm": "0.11.0",
+ "torch": "2.8.0+cu128",
+ "gpu": "NVIDIA GeForce RTX 5070 Ti",
+ "python": "3.12.13",
+ "loadSeconds": 2.2894119410011626,
+ "calls": [
+  {
+   "seconds": 16.04986467100025,
+   "tokens": 76647,
+   "at512": 107,
+   "max": 512
+  },
+  {
+   "seconds": 3.269960130999607,
+   "tokens": 76727,
+   "at512": 109,
+   "max": 512
+  },
+  {
+   "seconds": 3.271131609999429,
+   "tokens": 76727,
+   "at512": 109,
+   "max": 512
+  },
+  {
+   "seconds": 3.2691519250001875,
+   "tokens": 76727,
+   "at512": 109,
+   "max": 512
+  }
+ ],
+ "meanSeconds": 3.270081221999741,
+ "tokensPerSecond": 23463.331578375724
+}

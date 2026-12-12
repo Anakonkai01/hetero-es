@@ -1,0 +1,44 @@
+{
+ "args": {
+  "dtype": "float16",
+  "executor": "inproc",
+  "params": "heteroes",
+  "memory": 0.55,
+  "repeats": 4,
+  "prefix_caching": false,
+  "out": "bench/heteroes-engine-032.json"
+ },
+ "vllm": "0.32.0",
+ "torch": "2.13.0+cu130",
+ "gpu": "NVIDIA GeForce RTX 5070 Ti",
+ "python": "3.12.13",
+ "loadSeconds": 8.109462537000582,
+ "calls": [
+  {
+   "seconds": 2.3946703809997416,
+   "tokens": 70402,
+   "at512": 63,
+   "max": 512
+  },
+  {
+   "seconds": 2.397141093000755,
+   "tokens": 70402,
+   "at512": 63,
+   "max": 512
+  },
+  {
+   "seconds": 2.4064989130001777,
+   "tokens": 70402,
+   "at512": 63,
+   "max": 512
+  },
+  {
+   "seconds": 2.4023257289991307,
+   "tokens": 70402,
+   "at512": 63,
+   "max": 512
+  }
+ ],
+ "meanSeconds": 2.4019885783333543,
+ "tokensPerSecond": 29309.881252161984
+}
