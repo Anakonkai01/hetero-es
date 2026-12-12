@@ -65,7 +65,18 @@ Checked on the project workstation on 2026-12-12. See the [documentation map](RE
   tỉ lệ bộ nhớ, cả hai thế hệ đóng kiểm tra do thiếu worker phù hợp. Coordinator cập nhật trên GPU rồi xuất
   và nạp lại Qwen2.5-0.5B thành công. Mã băm, câu trả lời và điểm đều khớp trên 32 câu.
 - [Số đo và giới hạn của phép thử](https://github.com/Anakonkai01/hetero-es/blob/evidence-archive/docs/evidence/2026-12-12-vllm-default/README.md).
-  Chưa chạy lại nghiệm thu đa máy với bản này. Giữ riêng kết quả 37/37 của tháng 11.
+  Giữ riêng kết quả 37/37 của tháng 11.
+- [Hai máy vật lý ngày 12/12](https://github.com/Anakonkai01/hetero-es/blob/evidence-archive/docs/evidence/2026-12-12-vllm-mixed-3060/README.md).
+  Dùng Worker Linux trên RTX 5070 Ti và môi trường tạm trên RTX 3060 WSL2 của Thảo, kết nối qua Tailscale.
+  Không đăng ký thêm thiết bị vào lab công khai. Qwen2.5-0.5B, 30 biến thể × 200 câu, ba thế hệ.
+  Trung bình hai thế hệ sau khởi động giảm từ 83,47 xuống 66,14 giây. RTX 3060 nhận 19/90 biến thể.
+  Ở thế hệ đầu, 4/4 biến thể chuyển máy có điểm khác (278/800 câu trả lời khác). Không có cặp chấm lại
+  cùng lớp. Lệnh `v3 eval` đã sửa ở `91f702b7` nạp đúng bộ giải mã, khớp cả 3 mã băm mỗi lượt chạy.
+- Thử ngắt worker 3060 trong một lượt riêng qua managed runner. Sau 60,10 giây, 5070 Ti nhận lại việc.
+  Worker 3060 khởi động lại với cache trống, xác minh hai cập nhật và chấm thêm 6 biến thể. Đủ 60/60
+  kết quả, một lần hết hạn, xuất và nạp lại đạt trên 32 câu. Đã xoá môi trường tạm bên WSL2.
+  Bộ kiểm thử CPU `runtime/tests/v3` đạt 437, bỏ qua 7. Bản sửa CLI đánh giá ngoại tuyến nằm trên
+  `main`. Lab công khai và bộ cài giữ nguyên phiên bản ghi ở bảng trên.
 
 ## Cập nhật 10/12/2026
 
@@ -138,7 +149,7 @@ serially. Check the workstation lab before any authorized GPU work.
 
 ## Việc còn mở (12/12/2026)
 
-- Kiểm tra lại vLLM trên hai máy vật lý khác loại khi có thêm máy Linux hoặc WSL2 phù hợp.
+- Muốn kiểm tra chấm chéo vLLM giữa hai máy, cần hai GPU cùng loại, cùng phiên bản thư viện và cấu hình engine.
 - Probe `strict-e2e` phụ thuộc thời điểm khởi động worker: nên cho thế hệ 0 chờ đủ hai worker.
 - Slide và poster vẫn là bản 04/12, chưa cập nhật theo báo cáo v2.
 - `strict_generic`: tăng tốc, thêm công thức cho conv/log/GroupNorm và các phép của Qwen3.5, nối vào kiểm định của lab.
