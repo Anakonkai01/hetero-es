@@ -10,7 +10,7 @@ device admission and telemetry.
 | --- | --- |
 | First try: the demo notebook, from install to a trained checkpoint | [Vietnamese demo guide](../docs/guides/demo-vi.md) |
 | Run Recipe v3 locally or on standalone worker processes | [Recipe v3 CLI and Python SDK](docs/v3-local-runs.md) |
-| Submit to a workspace on a managed lab | [SDK guide](../docs/design/plan-sdk-lab-bridge.md) and [researcher notebook](notebooks/researcher.ipynb) |
+| Submit to a workspace on a managed lab | [Notebook guide (Vietnamese)](../docs/guides/notebook-vi.md), [SDK design](../docs/design/plan-sdk-lab-bridge.md) and [researcher notebook](notebooks/researcher.ipynb) |
 | Use a CPU coordinator with qualified GPU workers | [CPU coordinator](docs/cpu-coordinator.md) |
 | Inspect the exact arithmetic, decoder identities and replay contract | [Runtime documentation](docs/README.md) |
 | Run probes, build datasets or inspect recovery records | [Runtime scripts](scripts/README.md) |

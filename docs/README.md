@@ -9,7 +9,7 @@ Mới tới? Đọc [README](../README.md) (hệ thống là gì, chọn đườ
 | Người muốn thử ES trên GPU của mình | [demo-vi.md](guides/demo-vi.md) |
 | Chủ máy GPU cho lab mượn | [quickstart-vi.md](guides/quickstart-vi.md) → [how-it-works-vi.md](guides/how-it-works-vi.md) §4 |
 | Nhóm muốn dựng lab riêng | [how-it-works-vi.md](guides/how-it-works-vi.md) → [lab-setup-vi.md](guides/lab-setup-vi.md) → [quickstart-vi.md](guides/quickstart-vi.md) (nối máy GPU) |
-| Nhà nghiên cứu chạy thí nghiệm | [runtime/README.md](../runtime/README.md) (SDK, notebook) → [plan-sdk-lab-bridge.md](design/plan-sdk-lab-bridge.md) → [thí nghiệm mẫu](../runtime/notebooks/experiments/README.md) |
+| Nhà nghiên cứu chạy thí nghiệm | [notebook-vi.md](guides/notebook-vi.md) → [runtime/README.md](../runtime/README.md) (SDK) → [plan-sdk-lab-bridge.md](design/plan-sdk-lab-bridge.md) → [thí nghiệm mẫu](../runtime/notebooks/experiments/README.md) |
 | Người review hoặc sửa code | [REVIEW-GUIDE.md](REVIEW-GUIDE.md) → [AGENTS.md](../AGENTS.md) → [hợp đồng số học](../runtime/docs/numerical-contract.md) → [HANDOFF.md](HANDOFF.md) |
 | Người vận hành lab chính | [local-lab-operations.md](guides/local-lab-operations.md) → [HANDOFF.md](HANDOFF.md) |
 
@@ -29,6 +29,7 @@ Mới tới? Đọc [README](../README.md) (hệ thống là gì, chọn đườ
 | [how-it-works-vi.md](guides/how-it-works-vi.md) | Hệ thống chạy thế nào: ba vai, một thế hệ, dữ liệu đi đường nào, vì sao cần giống từng bit, khi có sự cố. |
 | [demo-vi.md](guides/demo-vi.md) | Tự cài và chạy một thí nghiệm ES trên GPU của mình trong khoảng 20 phút, không cần lab. |
 | [quickstart-vi.md](guides/quickstart-vi.md) | Cho lab mượn GPU: Linux/WSL2 bằng một dòng lệnh, hoặc app Windows. |
+| [notebook-vi.md](guides/notebook-vi.md) | Tạo thí nghiệm bằng notebook trên laptop: cài SDK, chạy từng ô, tự cấu hình `ESConfig`. |
 | [lab-setup-vi.md](guides/lab-setup-vi.md) | Dựng lab riêng trên Linux/WSL2 bằng một lệnh, tên miền Cloudflare riêng (`heteroes-lab`). |
 | [worker-desktop-guide.md](guides/worker-desktop-guide.md) | App Worker cho Windows (strict/Hugging Face). |
 | [server-desktop-guide.md](guides/server-desktop-guide.md) | App Lab Server Electron (chỉ dùng cho phát triển; không còn phát hành). |

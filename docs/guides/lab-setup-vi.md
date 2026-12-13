@@ -71,6 +71,10 @@ Máy đã ghép nhầm thành worker thì `heteroes-worker setup --coordinator` 
 
 Không có systemd (container như vast.ai): setup dừng ở bước 5/6 và bảo chạy `heteroes-worker run` trong `tmux`.
 
+## Bước 4. Chạy thí nghiệm
+
+Mở hàng đợi ở **Operations**, rồi tạo thí nghiệm bằng notebook trên máy của bạn: [notebook-vi.md](notebook-vi.md).
+
 ## Đổi thiết lập sau này
 
 | Muốn                                     | Lệnh                                                                                       |
