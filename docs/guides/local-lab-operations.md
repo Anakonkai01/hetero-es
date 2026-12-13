@@ -1,6 +1,6 @@
 # Workstation lab operations
 
-The public lab is installed at `~/.local/share/heteroes-lab/app` at `29b5ae08` (2026-12-12). It uses its own
+The public lab is installed at `~/.local/share/heteroes-lab/app` at `f6f07c7c` (2026-12-13). It uses its own
 `~/.local/share/heteroes-lab/venv-backend` and combined SQLite/filesystem deployment. Caddy and Cloudflare expose the
 CPU API/web and compute control when the lab is healthy. Private configuration lives at `~/.config/heteroes-m2`.
 

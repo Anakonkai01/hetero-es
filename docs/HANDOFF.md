@@ -8,7 +8,7 @@ Checked on the project workstation on 2026-12-12. See the [documentation map](RE
 | Phạm vi | Phiên bản | Kết quả kiểm tra |
 | --- | --- | --- |
 | Bản cuối kỳ | Commit `a9bdf6fa` (nhánh cũ `feat/final-2026-12`, đã gộp vào `main`), nghiệm thu trên `472ef70f` = cây nguồn `src-e1f1527a…` (27/11) | [37/37 cặp đạt](acceptance/STATUS-src-e1f1527a.md) (26 tại 5070 Ti, 8 trên 3060 WSL2, 3 trên 3060 Windows); M3 và M5 còn đúng hai cổng mở như B-021. Lượt 26/11 trên `src-3fce794a…` (`83480c6d`) cũng 37/37, với hai lần trượt có biên nhận: native thiếu `nvdisasm`, `strict-e2e` lần đầu 3060 khởi động chậm. [Checklist](acceptance/FINAL-2026-12-CHECKLIST.md). |
-| Lab công khai | `https://lab.heteroes.site`, bản cài ở `~/.local/share/heteroes-lab/app` theo `29b5ae08`; kho phục hồi `/mnt/sekai/HETEROES-LAB-KHONG-XOA/lab-storage-20261125` | Chạy. Trang tải phát hành worker Linux `20261212-ed7162c6` (runtime `f4b86d49f513`, chủ dự án phát hành chiều 26/11); bộ cài Worker Windows `20261127-472ef70f` (có `cuda-bindings`/NVRTC, chừa 5 GiB trống; runtime `01446be01907`); bộ cài Lab Server Windows vẫn `20261204-8d339686`. |
+| Lab công khai | `https://lab.heteroes.site`, bản cài ở `~/.local/share/heteroes-lab/app` theo `f6f07c7c` (13/12); kho phục hồi `/mnt/sekai/HETEROES-LAB-KHONG-XOA/lab-storage-20261125` | Chạy. Trang tải phát hành worker Linux/WSL2 `20261213-f6f07c7c` (có vLLM 0.32.0, runtime `ac72dee4b98e`; bản `20261212-ed7162c6` giữ trong `builds/`); bộ cài Worker Windows `20261127-472ef70f` (có `cuda-bindings`/NVRTC, chừa 5 GiB trống; runtime `01446be01907`). App Lab Server Windows đã gỡ khỏi trang tải 13/12 (chủ dự án): lab chạy trên Linux hoặc WSL2. |
 | Máy GPU của lab | `5070ti-nhan` (coordinator + worker); `5070ti-nhut`, `3060-quang` là máy mượn; `3060-thao` đã trả 10/12 (xoá hết dữ liệu trong WSL); `3060-quang-windows` là app Worker Windows trên máy Quang (27/11) | 12/12 chỉ RTX 5070 Ti tại nhà báo vLLM 0.32.0, đã duyệt và bật đóng góp. Các máy khác cần tự kiểm tra lại sau khi cài vLLM. |
 | `main` upstream | Đã gộp `feat/vllm-main` ngày 12/12, gồm thay đổi SDK, API, giao diện web và runtime. | Xem kết quả và phạm vi thử bên dưới. |
 | Nhánh trên GitHub | Từ 12/12 chỉ còn `main` (mã nguồn và tài liệu) và `evidence-archive` (bằng chứng, báo cáo, tài liệu cũ). 58 nhánh cũ đã có trong `main` nên được xoá; hai nhánh chưa gộp được chuyển thành tag `archive/fix-human-review-single-model-2026-10-24` và `archive/experiment-monitoring-ui-2026-09`. | Bản sao lưu mọi nhánh trước khi xoá: `/mnt/sekai/heteroes-archive-20261212/hetero-es-github-all-refs-20261212.bundle` (máy nhà). |
@@ -53,8 +53,15 @@ Checked on the project workstation on 2026-12-12. See the [documentation map](RE
   Triton cần `gcc` khi vLLM chạy lần đầu. Self-test chỉ báo `vllmVersion` khi có vLLM **và** có `CC`/`gcc`/`clang`.
   `heteroes-worker doctor` có dòng `vLLM` và chấp nhận WSL2.
 - Trang tải của lab: mục *Linux or WSL2 (command line)*, ghi rõ app Windows không chạy vLLM.
-- Chưa làm: phát hành bản cài mới lên lab (cần build bằng `scripts/build-apps.sh` và chủ dự án đồng ý), thử trên một máy
-  WSL2 thật.
+- Lần cài sạch đầu tiên thiếu `nvidia-ml-py` 13.615.71 và `nvidia-cudnn-frontend` 1.34.0: môi trường máy nhà có hai gói
+  này nhưng mất dist-info. FlashInfer nhập `pynvml` khi vLLM dựng sampler. Nay đã ghim (`b26661e0`); wheel khớp từng file.
+- Đã thử: cài sạch trên RTX 5070 Ti và RTX 3060 WSL2 (máy Thảo, mượn lại 13/12). Self-test GPU đạt, có `vllmVersion`.
+  Sinh câu qua `heteroes.eval.vllm_backend` chạy được trên cả hai. 16 câu cho cùng mã băm ở 5070 Ti và 3060; mẫu nhỏ,
+  không phải bằng chứng hai loại GPU luôn trùng. Trên WSL, `doctor` tìm `nvidia-smi` ở `/usr/lib/wsl/lib`.
+- Phát hành 13/12: `main` = lab = `f6f07c7c`, `check-all.sh` đạt hết. Worker Linux `20261213-f6f07c7c` ở
+  `~/.local/share/heteroes-lab/builds/20261213-f6f07c7c/cli`, manifest cũ lưu cạnh đó (`manifest-before.json`). Lệnh
+  `curl … | bash` công khai đã chạy đúng trên máy Thảo, rồi xoá sạch máy đó. Bản web trước ở `frontend/dist.bak-20261213`.
+- Worker của máy nhà (`5070ti-nhan`) vẫn dùng runtime `f4b86d49f513` cài tay; chưa cập nhật lên bản mới.
 
 ## Cập nhật 12/12/2026
 
