@@ -1,12 +1,23 @@
 # Tài liệu HeteroES — đọc gì, ở đâu
 
-Xem [trạng thái và phiên bản](HANDOFF.md) trước khi làm việc với mã nguồn hoặc lab. Đặc tả lõi số học nằm ở [tài liệu runtime](../runtime/docs/README.md).
+Mới tới? Đọc [README](../README.md) (hệ thống là gì, chọn đường), rồi [hệ thống chạy thế nào](guides/how-it-works-vi.md).
 
-## 1. Trạng thái và review (đọc trước)
+## 0. Theo người đọc
+
+| Bạn là | Đọc theo thứ tự |
+| --- | --- |
+| Người muốn thử ES trên GPU của mình | [demo-vi.md](guides/demo-vi.md) |
+| Chủ máy GPU cho lab mượn | [quickstart-vi.md](guides/quickstart-vi.md) → [how-it-works-vi.md](guides/how-it-works-vi.md) §4 |
+| Nhóm muốn dựng lab riêng | [how-it-works-vi.md](guides/how-it-works-vi.md) → [lab-setup-vi.md](guides/lab-setup-vi.md) → [quickstart-vi.md](guides/quickstart-vi.md) (nối máy GPU) |
+| Nhà nghiên cứu chạy thí nghiệm | [runtime/README.md](../runtime/README.md) (SDK, notebook) → [plan-sdk-lab-bridge.md](design/plan-sdk-lab-bridge.md) → [thí nghiệm mẫu](../runtime/notebooks/experiments/README.md) |
+| Người review hoặc sửa code | [REVIEW-GUIDE.md](REVIEW-GUIDE.md) → [AGENTS.md](../AGENTS.md) → [hợp đồng số học](../runtime/docs/numerical-contract.md) → [HANDOFF.md](HANDOFF.md) |
+| Người vận hành lab chính | [local-lab-operations.md](guides/local-lab-operations.md) → [HANDOFF.md](HANDOFF.md) |
+
+## 1. Trạng thái và review
 
 | File | Là gì |
 | --- | --- |
-| [HANDOFF.md](HANDOFF.md) | Nhánh mã nguồn, biên bản nghiệm thu theo phiên bản, tình trạng lab và việc còn mở. |
+| [HANDOFF.md](HANDOFF.md) | Phiên bản đang chạy, bộ cài đã phát hành, kết quả gần nhất và việc còn mở. |
 | [REVIEW-GUIDE.md](REVIEW-GUIDE.md) | Hướng dẫn cho người review: thứ tự đọc, bản đồ module, bất biến không được phá. |
 | [review/](review) | Kết quả review tháng 10 (FINDINGS-A, FINDINGS-B). |
 | [acceptance/](acceptance/README.md) | Biên bản nghiệm thu M0–M6 của cây nguồn cuối kỳ `src-e1f1527a…` (37/37 cặp). |
@@ -15,12 +26,13 @@ Xem [trạng thái và phiên bản](HANDOFF.md) trước khi làm việc với 
 
 | File | Là gì |
 | --- | --- |
-| [demo-vi.md](guides/demo-vi.md) | Người mới: tự cài và chạy một thí nghiệm ES trên GPU của mình trong khoảng 20 phút. |
-| [quickstart-vi.md](guides/quickstart-vi.md) | Dùng bộ cài đã công bố gần nhất, dòng r10. |
-| [lab-setup-vi.md](guides/lab-setup-vi.md) | Người mới: dựng lab riêng trên Linux/WSL2 bằng một lệnh, tên miền Cloudflare riêng (`heteroes-lab`). |
-| [server-desktop-guide.md](guides/server-desktop-guide.md) | Ứng dụng Server (Electron). |
-| [worker-desktop-guide.md](guides/worker-desktop-guide.md) | Ứng dụng Worker (Electron). |
-| [local-lab-operations.md](guides/local-lab-operations.md) | Kiểm tra và vận hành bản triển khai riêng của workstation. |
+| [how-it-works-vi.md](guides/how-it-works-vi.md) | Hệ thống chạy thế nào: ba vai, một thế hệ, dữ liệu đi đường nào, vì sao cần giống từng bit, khi có sự cố. |
+| [demo-vi.md](guides/demo-vi.md) | Tự cài và chạy một thí nghiệm ES trên GPU của mình trong khoảng 20 phút, không cần lab. |
+| [quickstart-vi.md](guides/quickstart-vi.md) | Cho lab mượn GPU: Linux/WSL2 bằng một dòng lệnh, hoặc app Windows. |
+| [lab-setup-vi.md](guides/lab-setup-vi.md) | Dựng lab riêng trên Linux/WSL2 bằng một lệnh, tên miền Cloudflare riêng (`heteroes-lab`). |
+| [worker-desktop-guide.md](guides/worker-desktop-guide.md) | App Worker cho Windows (strict/Hugging Face). |
+| [server-desktop-guide.md](guides/server-desktop-guide.md) | App Lab Server Electron (chỉ dùng cho phát triển; không còn phát hành). |
+| [local-lab-operations.md](guides/local-lab-operations.md) | Vận hành và phát hành lab chính `lab.heteroes.site`. |
 | [frontend/README.md](../frontend/README.md) | Chạy web UI với backend phát triển hoặc lab thử nghiệm CPU. |
 | [runtime/README.md](../runtime/README.md) | Điểm vào CLI, SDK, notebook và lệnh kiểm tra runtime. |
 | [runtime/scripts/README.md](../runtime/scripts/README.md) | Các script chạy worker, xử lý dữ liệu, kiểm tra và phục hồi. |

@@ -1,18 +1,17 @@
-# Local Lab Server
+# Lab Server desktop app (Electron, development only)
+
+**For a new lab use the headless installer instead:** `curl -fsSL https://lab.heteroes.site/downloads/install-lab.sh | bash`
+on Linux or WSL2, then `heteroes-lab setup` ([guide, Vietnamese](lab-setup-vi.md)). The Windows Lab Server app was
+removed from the lab's download page on 2026-12-13; this page documents the Electron app that the packaging checks
+still build. Both use the same bootstrap, private configuration and pinned CPU packages.
 
 The Lab Server owns accounts, workspaces, the queue, monitoring and verified
-recovery storage. It runs on a CPU computer; GPU contributors use the Worker app.
-Cloud access is not required for this local release.
+recovery storage. It runs on a CPU computer; GPU contributors use the Worker.
 
 ## Start a new lab
 
-1. On Linux or WSL2, prefer the headless installer: one command
-   (`curl -fsSL <lab>/downloads/install-lab.sh | bash`) installs it and
-   `heteroes-lab setup` asks the same questions as this app, then sets up a
-   Cloudflare tunnel on your own domain and a systemd service
-   ([guide, Vietnamese](lab-setup-vi.md)). The Windows app is no longer
-   published on the lab's download page; the unpacked Linux Electron build is
-   used for development and packaging checks.
+1. Build and open the app (see *Reproduce a reviewed build* below); the
+   unpacked Linux build is what `scripts/check-linux-server.cjs` exercises.
 2. Select **Install Server**. The app downloads hash-pinned standalone Python
    and CPU dependencies into its private directory. It does not modify system
    Python, a Conda environment or GPU drivers.
@@ -33,7 +32,8 @@ starts this lab when the desktop app launches at login.
 The selected Linux volume UUID is checked before storage access. Reconnect the
 disk if it is missing; the app does not silently use the root filesystem instead.
 Changing a network address or port requires stopping the server and editing its
-private configuration for now; the graphical reconfiguration flow is pending.
+private configuration; the headless `heteroes-lab config` changes the public
+domain and coordinator without editing files.
 
 ## Data and diagnostics
 

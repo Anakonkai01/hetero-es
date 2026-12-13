@@ -33,6 +33,8 @@ nghiên cứu đăng ký và tùy chỉnh được.
 | `backend/apps/`, `api/` | Điểm vào từng chế độ, lắp ghép ứng dụng và các HTTP adapter |
 | `backend/services/`, `repositories/`, `db/`, `storage/` | Nghiệp vụ, truy vấn dữ liệu, giao dịch/migration và lưu object cục bộ hoặc S3 |
 | `frontend/src/`, `packages/product-ui/`, `desktop/` | Web UI, UI dùng chung, bản dịch và ứng dụng Electron Worker/Server |
+| `backend/lab_server_cli.py`, `scripts/install-lab.sh.in`, `scripts/build-lab-server.py`, `scripts/local-lab.py` | Lab Server không cửa sổ `heteroes-lab` (cài, setup, tunnel Cloudflare) và trình quản lý dịch vụ của lab |
+| `runtime/src/heteroes/product/worker_cli.py`, `scripts/install-worker.sh.in` | Worker dòng lệnh `heteroes-worker` cho Linux/WSL2 |
 | `acceptance/`, `scripts/` | Định nghĩa gate, công cụ kiểm tra, đóng gói và vận hành |
 
 Xem [kiến trúc backend](design/lab-server-architecture.md) để biết service nào sở hữu từng route, dữ liệu và bản sao lưu.

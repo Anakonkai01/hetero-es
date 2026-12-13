@@ -1,6 +1,7 @@
 # HeteroES — current state
 
-Checked on the project workstation on 2026-12-12. See the [documentation map](README.md) for guides, the
+Checked on the project workstation on 2026-12-13. New here? Start with the [README](../README.md) and
+[how it works](guides/how-it-works-vi.md). See the [documentation map](README.md) for guides, the
 [review guide](REVIEW-GUIDE.md) for code ownership and the [evidence index](EVIDENCE-INDEX.md) for dated records.
 
 ## Phiên bản và trạng thái
@@ -8,9 +9,9 @@ Checked on the project workstation on 2026-12-12. See the [documentation map](RE
 | Phạm vi | Phiên bản | Kết quả kiểm tra |
 | --- | --- | --- |
 | Bản cuối kỳ | Commit `a9bdf6fa` (nhánh cũ `feat/final-2026-12`, đã gộp vào `main`), nghiệm thu trên `472ef70f` = cây nguồn `src-e1f1527a…` (27/11) | [37/37 cặp đạt](acceptance/STATUS-src-e1f1527a.md) (26 tại 5070 Ti, 8 trên 3060 WSL2, 3 trên 3060 Windows); M3 và M5 còn đúng hai cổng mở như B-021. Lượt 26/11 trên `src-3fce794a…` (`83480c6d`) cũng 37/37, với hai lần trượt có biên nhận: native thiếu `nvdisasm`, `strict-e2e` lần đầu 3060 khởi động chậm. [Checklist](acceptance/FINAL-2026-12-CHECKLIST.md). |
-| Lab công khai | `https://lab.heteroes.site`, bản cài ở `~/.local/share/heteroes-lab/app` theo `f6f07c7c` (13/12); kho phục hồi `/mnt/sekai/HETEROES-LAB-KHONG-XOA/lab-storage-20261125` | Chạy. Trang tải phát hành worker Linux/WSL2 `20261213-f6f07c7c` (có vLLM 0.32.0, runtime `ac72dee4b98e`; bản `20261212-ed7162c6` giữ trong `builds/`); bộ cài Worker Windows `20261127-472ef70f` (có `cuda-bindings`/NVRTC, chừa 5 GiB trống; runtime `01446be01907`). App Lab Server Windows đã gỡ khỏi trang tải 13/12 (chủ dự án): lab chạy trên Linux hoặc WSL2. |
-| Máy GPU của lab | `5070ti-nhan` (coordinator + worker); `5070ti-nhut`, `3060-quang` là máy mượn; `3060-thao` đã trả 10/12 (xoá hết dữ liệu trong WSL); `3060-quang-windows` là app Worker Windows trên máy Quang (27/11) | 12/12 chỉ RTX 5070 Ti tại nhà báo vLLM 0.32.0, đã duyệt và bật đóng góp. Các máy khác cần tự kiểm tra lại sau khi cài vLLM. |
-| `main` upstream | Đã gộp `feat/vllm-main` ngày 12/12, gồm thay đổi SDK, API, giao diện web và runtime. | Xem kết quả và phạm vi thử bên dưới. |
+| Lab công khai | `https://lab.heteroes.site`, bản cài ở `~/.local/share/heteroes-lab/app` theo `main` 13/12 (`a7f0fb0e`); kho phục hồi `/mnt/sekai/HETEROES-LAB-KHONG-XOA/lab-storage-20261125` | Chạy. Trang tải phát hành: Worker Linux/WSL2 `20261213-f6f07c7c` (vLLM 0.32.0, runtime `ac72dee4b98e`), bộ cài Lab Server Linux/WSL2 `20261213-4a120971` (`install-lab.sh`), Worker Windows `20261127-472ef70f` (strict/HF, không vLLM). App Lab Server Windows đã gỡ khỏi trang tải 13/12. Cách vận hành và phát hành: [local-lab-operations.md](guides/local-lab-operations.md). |
+| Máy GPU của lab | `5070ti-nhan` (coordinator + worker, runtime cài tay `f4b86d49f513`, chưa lên bản 13/12); `5070ti-nhut`, `3060-quang` là máy mượn; `3060-quang-windows` là app Worker Windows (27/11). Máy Thảo (3060 WSL2) mượn lại 13/12 để thử bộ cài vLLM rồi xoá sạch | Chỉ RTX 5070 Ti tại nhà báo vLLM 0.32.0, đã duyệt và bật đóng góp. Các máy khác cần cài lại bộ cài 13/12. |
+| `main` | `a7f0fb0e` (13/12): Worker Linux/WSL2 có vLLM, Lab Server không cửa sổ `heteroes-lab`, tài liệu cho người mới. | `scripts/check-all.sh` đạt hết ở `4a120971`; sau đó chỉ đổi tài liệu. |
 | Nhánh trên GitHub | Từ 12/12 chỉ còn `main` (mã nguồn và tài liệu) và `evidence-archive` (bằng chứng, báo cáo, tài liệu cũ). 58 nhánh cũ đã có trong `main` nên được xoá; hai nhánh chưa gộp được chuyển thành tag `archive/fix-human-review-single-model-2026-10-24` và `archive/experiment-monitoring-ui-2026-09`. | Bản sao lưu mọi nhánh trước khi xoá: `/mnt/sekai/heteroes-archive-20261212/hetero-es-github-all-refs-20261212.bundle` (máy nhà). |
 
 ## Kết quả của đợt cuối kỳ (24–26/11)
@@ -44,39 +45,21 @@ Checked on the project workstation on 2026-12-12. See the [documentation map](RE
 
 ## Cập nhật 13/12/2026
 
-- Nhánh `feat/worker-vllm-linux-wsl`: Worker dòng lệnh cho Linux **và WSL2** cài sẵn vLLM 0.32.0. File khoá
-  `requirements-linux.txt` có thêm 127 gói, lấy đúng bộ gói của môi trường Worker máy nhà đã chạy trên lab ngày 12/12
-  (`f4b86d49f513`, vLLM + torch 2.13.0+cu132 + torchvision 0.28.0 bản PyPI). 56 gói cũ giữ nguyên URL và hash; tải thêm
-  khoảng 0,85 GB. Profile Windows giữ nguyên từng byte (`build-worker-profile.py --platforms linux`).
-- Cài bằng `pip --no-deps` (CLI và app): vLLM khai báo `torchaudio==2.11.0` cần torch khác, và chạy được khi không có nó.
-- `install-worker.sh` nhận WSL2 (có `/dev/dxg`), từ chối WSL 1. Thiếu trình biên dịch C thì in lưu ý `sudo apt install gcc`:
-  Triton cần `gcc` khi vLLM chạy lần đầu. Self-test chỉ báo `vllmVersion` khi có vLLM **và** có `CC`/`gcc`/`clang`.
-  `heteroes-worker doctor` có dòng `vLLM` và chấp nhận WSL2.
-- Trang tải của lab: mục *Linux or WSL2 (command line)*, ghi rõ app Windows không chạy vLLM.
-- Lần cài sạch đầu tiên thiếu `nvidia-ml-py` 13.615.71 và `nvidia-cudnn-frontend` 1.34.0: môi trường máy nhà có hai gói
-  này nhưng mất dist-info. FlashInfer nhập `pynvml` khi vLLM dựng sampler. Nay đã ghim (`b26661e0`); wheel khớp từng file.
-- Đã thử: cài sạch trên RTX 5070 Ti và RTX 3060 WSL2 (máy Thảo, mượn lại 13/12). Self-test GPU đạt, có `vllmVersion`.
-  Sinh câu qua `heteroes.eval.vllm_backend` chạy được trên cả hai. 16 câu cho cùng mã băm ở 5070 Ti và 3060; mẫu nhỏ,
-  không phải bằng chứng hai loại GPU luôn trùng. Trên WSL, `doctor` tìm `nvidia-smi` ở `/usr/lib/wsl/lib`.
-- Phát hành 13/12: `main` = lab = `f6f07c7c`, `check-all.sh` đạt hết. Worker Linux `20261213-f6f07c7c` ở
-  `~/.local/share/heteroes-lab/builds/20261213-f6f07c7c/cli`, manifest cũ lưu cạnh đó (`manifest-before.json`). Lệnh
-  `curl … | bash` công khai đã chạy đúng trên máy Thảo, rồi xoá sạch máy đó. Bản web trước ở `frontend/dist.bak-20261213`.
-- Worker của máy nhà (`5070ti-nhan`) vẫn dùng runtime `f4b86d49f513` cài tay; chưa cập nhật lên bản mới.
-- `4a120971` (đã phát hành lên lab 13/12): **Lab Server không cửa sổ cho Linux/WSL2**. Một lệnh
-  `curl … install-lab.sh | bash` cài Python + gói CPU đã ghim, Caddy 2.11.7 và cloudflared 2026.11.2 (hash trong
-  `deploy/lab-tools.json`, khớp bản lab đang chạy), rồi chạy `heteroes-lab setup`: địa chỉ LAN/Tailscale, admin, thư mục
-  lưu, máy coordinator, cách vào từ ngoài (tên miền riêng trên Cloudflare → `lab.<miền>` + `compute.<miền>`, Quick
-  Tunnel, hoặc chỉ mạng riêng), service systemd `heteroes-labserver.service`. `heteroes-lab config domain|quick|private|
-  coordinator` đổi thiết lập không cần sửa file; `status/start/stop/restart/logs/doctor`. Bên dưới vẫn là
-  `scripts/local-lab.py` (thêm `publicAccess: "none"`). Lab mới tự phát bộ cài Worker trong `/downloads` của nó. Kiến trúc
-  không đổi: phần nặng vẫn qua Tailscale/LAN. Bundle `scripts/build-lab-server.py` (~2 MB). Đã thử thật trên máy nhà
-  với `HETEROES_LAB_HOME` riêng, cổng 8003: cài 52 s, setup, đăng nhập, `config quick` ra địa chỉ trycloudflare chạy
-  được, `config private`, `doctor` sạch. **Chưa thử** tạo tunnel có tên trên tài khoản Cloudflare thật (cần chủ dự án
-  cho phép). Hướng dẫn: [lab-setup-vi.md](guides/lab-setup-vi.md).
-- Phát hành lab 13/12: lab chạy mã `4a120971` (web dựng lại, không cần khởi động lại backend; web cũ ở
-  `frontend/dist.bak-20261213-f6f07c7c`). Bộ cài lab `20261213-4a120971` ở
-  `~/.local/share/heteroes-lab/builds/20261213-4a120971/lab`, manifest có thêm `labServer` (manifest cũ lưu cạnh đó).
-  `curl -fsSL https://lab.heteroes.site/downloads/install-lab.sh | bash` đã cài đúng từ địa chỉ công khai.
+- **Worker Linux/WSL2 cài sẵn vLLM 0.32.0** (`eb4f49eb`, `b26661e0`, `f6f07c7c`). File khoá `requirements-linux.txt`
+  thêm 129 gói, đúng bộ gói của môi trường Worker máy nhà; 56 gói cũ giữ nguyên, profile Windows giữ nguyên từng byte
+  (`build-worker-profile.py --platforms linux`). Cài bằng `pip --no-deps` vì vLLM đòi `torchaudio` không khớp torch.
+  `install-worker.sh` nhận WSL2, từ chối WSL 1, nhắc cài `gcc` cho Triton. `heteroes-worker doctor` có dòng `vLLM`, tìm
+  `nvidia-smi` của WSL ở `/usr/lib/wsl/lib` và không bao giờ khuyên cài driver Linux trong WSL. Đã cài sạch và tự kiểm GPU
+  trên 5070 Ti và 3060 WSL2 (máy Thảo); 16 câu sinh qua `vllm_backend` cho cùng mã băm trên hai máy (mẫu nhỏ).
+- **Lab Server không cửa sổ cho Linux/WSL2** (`4a120971`). `curl … install-lab.sh | bash` cài Python và gói CPU đã ghim,
+  Caddy 2.11.7, cloudflared 2026.11.2 (`deploy/lab-tools.json`), rồi `heteroes-lab setup` hỏi địa chỉ LAN/Tailscale,
+  admin, thư mục lưu, máy coordinator và cách vào từ ngoài (tên miền riêng trên Cloudflare → `lab.<miền>` +
+  `compute.<miền>`, Quick Tunnel, hoặc chỉ mạng riêng), rồi tạo service `heteroes-labserver.service`.
+  `heteroes-lab config domain|quick|private|coordinator` đổi thiết lập không cần sửa file. Lab mới tự phát bộ cài Worker.
+  Kiến trúc không đổi: phần nặng vẫn qua mạng riêng. Đã thử thật trên máy nhà (thư mục và cổng riêng): cài, setup, đăng
+  nhập, Quick Tunnel, chế độ chỉ mạng riêng, `doctor`; và `curl … | bash` từ địa chỉ công khai sau khi phát hành.
+- Tài liệu cho người mới: README viết lại (hệ thống là gì, ba vai, chọn đường), [how-it-works-vi.md](guides/how-it-works-vi.md),
+  [lab-setup-vi.md](guides/lab-setup-vi.md), quickstart viết lại theo bộ cài hiện tại.
 
 ## Cập nhật 12/12/2026
 
@@ -146,12 +129,7 @@ Checked on the project workstation on 2026-12-12. See the [documentation map](RE
   (hàng chờ không bị giữ, không có giữ chỗ GPU). `python3 -I ~/.local/share/heteroes-lab/app/scripts/local-lab.py restart --python ~/.local/share/heteroes-lab/venv-backend/bin/python`
   khi lab rảnh làm hàng chờ chạy lại. Nguyên nhân chưa rõ; `local-lab.py stop` rồi `boot` (04:02 26/11) không tái hiện được
   (run thử được giao trong vài giây). Lần kẹt xảy ra sau một lần khởi động máy thật và ngay sau `heteroes-worker update`.
-- Triển khai lab: `git -C ~/.local/share/heteroes-lab/app pull --ff-only`, build web vào thư mục tạm rồi thay `frontend/dist`,
-  khởi động lại bằng `local-lab.py` của chính bản cài (không dùng bản trong repo).
-- Phát hành worker Linux: worktree ở commit cần phát hành → `scripts/refresh-worker-runtime.py --track-a runtime` →
-  `scripts/build-linux-worker.py --build <tên> --out /mnt/Archive-2tb/HETEROES-LAB-KHONG-XOA/builds/<tên>/cli` → cập nhật
-  `linuxWorker` trong `frontend/public/downloads/manifest.json` của bản cài lab và các symlink (bản cũ được giữ).
-  `scripts/publish-local-installers.py` đòi build lại cả bộ cài Windows, nên lần 26/11 chỉ thay phần Linux.
+- Triển khai lab và phát hành bộ cài (web, Worker Linux, Lab Server): [local-lab-operations.md](guides/local-lab-operations.md#releasing).
 - Coordinator không tự dọn dữ liệu của run đã kết thúc: một run 1,5B giữ khoảng 20 GB (trọng số, hai điểm khôi phục, bản
   xuất). Run đã xong được chuyển tay sang `/mnt/Archive-2tb/HETEROES-LAB-KHONG-XOA/coordinator-archive-20261125/`
   (26/11: `5f0c79f0`, `6131a0ad`, `d4214933`). Ổ hệ thống cần ≥ 25 GB trống trước một run 1,5B; nên làm tự dọn sau khi
@@ -192,7 +170,15 @@ python3 -I "$HOME/.local/share/heteroes-lab/app/scripts/local-lab.py" status
 For remote commands, see [the acceptance guide](acceptance/README.md). WSL and native Windows share a GPU and must run
 serially. Check the workstation lab before any authorized GPU work.
 
-## Việc còn mở (12/12/2026)
+## Việc còn mở (13/12/2026)
+
+- Nghiệm thu `heteroes-lab` như người mới với 3 máy (máy nhà, máy Thảo WSL2, một máy vast.ai mới): lab, coordinator và
+  worker trên máy khác nhau, một run đủ. Chưa thử: tunnel theo tên miền trên tài khoản Cloudflare thật, lab trên WSL2
+  (WSL phải thấy địa chỉ Tailscale), lab hoặc coordinator trong container (không systemd: `--no-service`; Tailscale chế độ
+  userspace có thể không có địa chỉ `100.x`).
+- `heteroes-lab setup` chỉ hỏi tên miền gốc và dùng `lab.`/`compute.`; muốn tên con khác phải dùng `config domain
+  --web-host/--compute-host` sau setup.
+- Cập nhật Worker máy nhà `5070ti-nhan` lên bộ cài 13/12 (đang chạy runtime cài tay `f4b86d49f513`).
 
 - Muốn kiểm tra chấm chéo vLLM giữa hai máy, cần hai GPU cùng loại, cùng phiên bản thư viện và cấu hình engine.
 - Probe `strict-e2e` phụ thuộc thời điểm khởi động worker: nên cho thế hệ 0 chờ đủ hai worker.
