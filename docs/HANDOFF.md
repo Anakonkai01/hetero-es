@@ -181,7 +181,7 @@ serially. Check the workstation lab before any authorized GPU work.
 - Thử 3 máy 13/12 (lab + coordinator trên vast.ai không Tailscale, worker máy Thảo, notebook trên laptop): chạy được,
   nhưng còn lỗi SDK (chunk vLLM, kiểm tra trước khi upload, tải checkpoint), bộ cài (notebook không có trong bundle,
   setup/ghép cặp) và web (tab Live trắng qua Quick Tunnel; owner thấy nhiều trang thừa). Giao Codex:
-  [handoff-codex-2026-12-13.md](handoff-codex-2026-12-13.md) — grill owner trước khi code.
+  [handoff-codex-2026-12-13.md](handoff-codex-2026-12-13.md) — [đã duyệt quyết định](decisions-codex-2026-12-13.md).
 - Nghiệm thu `heteroes-lab` như người mới với 3 máy (máy nhà, máy Thảo WSL2, một máy vast.ai mới): lab, coordinator và
   worker trên máy khác nhau, một run đủ. Chưa thử: tunnel theo tên miền trên tài khoản Cloudflare thật, lab trên WSL2
   (WSL phải thấy địa chỉ Tailscale), lab hoặc coordinator trong container (không systemd: `--no-service`; Tailscale chế độ
