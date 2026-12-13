@@ -18,6 +18,7 @@ Mới tới? Đọc [README](../README.md) (hệ thống là gì, chọn đườ
 | File | Là gì |
 | --- | --- |
 | [HANDOFF.md](HANDOFF.md) | Phiên bản đang chạy, bộ cài đã phát hành, kết quả gần nhất và việc còn mở. |
+| [handoff-codex-2026-12-13.md](handoff-codex-2026-12-13.md) | Lỗi tìm thấy khi thử 3 máy 13/12 (SDK, bộ cài, web) và cách làm việc với owner. |
 | [REVIEW-GUIDE.md](REVIEW-GUIDE.md) | Hướng dẫn cho người review: thứ tự đọc, bản đồ module, bất biến không được phá. |
 | [review/](review) | Kết quả review tháng 10 (FINDINGS-A, FINDINGS-B). |
 | [acceptance/](acceptance/README.md) | Biên bản nghiệm thu M0–M6 của cây nguồn cuối kỳ `src-e1f1527a…` (37/37 cặp). |
