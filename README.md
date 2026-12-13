@@ -22,6 +22,19 @@ uv venv -p 3.12 .venv-demo && uv pip install -p .venv-demo -e "runtime[demo]"
 .venv-demo/bin/jupyter lab runtime/notebooks/demo.ipynb   # Run -> Run All Cells, about 5 minutes
 ```
 
+## Host your own lab
+
+A lab is the web interface, accounts, queue and checkpoint storage; it needs no GPU. On Linux or WSL2 (x86_64):
+
+```bash
+curl -fsSL https://lab.heteroes.site/downloads/install-lab.sh | bash
+```
+
+`heteroes-lab setup` then asks for the LAN/Tailscale address, the administrator, the storage folder, the coordinator
+GPU machine and public access: your own domain on Cloudflare (`lab.<domain>`), a temporary trycloudflare.com address,
+or the private network only. GPU machines join from the new lab's home page. Step-by-step guide in Vietnamese:
+[docs/guides/lab-setup-vi.md](docs/guides/lab-setup-vi.md).
+
 ## Start here
 
 - Course reports, version 2 (2026-12-10): [Vietnamese PDF](https://github.com/Anakonkai01/hetero-es/blob/evidence-archive/docs/evidence/2026-12-10-final-report-v2/HeteroES-Bao-cao-cuoi-ki-v2-20261210.pdf),

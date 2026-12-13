@@ -63,7 +63,7 @@ với unit `deploy/heteroes-lab.user.service`, như cách cài đặt của lab 
 6. Mời người khác tham gia: họ đăng ký trên trang lab của bạn, bạn duyệt tài khoản và thiết bị trong *Operations*.
 
 **Giới hạn hiện tại:**
-- **Coordinator** (máy điều phối chạy job) chỉ có trên Linux, phải đạt kiểm tra tương thích và có ít nhất 11000 MB VRAM. Worker r10 có nút *Allow this computer to coordinate experiments*. Địa chỉ riêng của máy này phải tới được từ các Worker. Nếu dựng lab riêng để phục vụ máy khác mạng, người vận hành vẫn phải thiết lập tuyến HTTPS công khai; app chưa tự làm bước này.
+- **Coordinator** (máy điều phối chạy job) chỉ có trên Linux, phải đạt kiểm tra tương thích và có ít nhất 11000 MB VRAM. Worker r10 có nút *Allow this computer to coordinate experiments*. Địa chỉ riêng của máy này phải tới được từ các Worker. Muốn dựng lab riêng (kể cả địa chỉ HTTPS công khai qua tên miền Cloudflare của bạn), xem [lab-setup-vi.md](lab-setup-vi.md).
 - Mạng thường không mã hóa (HTTP). Trên mạng chung (trường, ký túc xá) hãy dùng Tailscale hoặc WireGuard.
 - Không cần Internet sau khi cài xong. Lần cài đầu cần tải thư viện, hoặc chép sẵn bộ cache.
 
