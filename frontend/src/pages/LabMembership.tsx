@@ -1,3 +1,4 @@
+import { Link, useLocation } from 'react-router';
 import { useProduct } from '@heteroes/product-ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -10,7 +11,8 @@ export function LabMembership() {
   const { workspace, refreshSession, session } = useSession();
   const query = useResources();
   const cache = useQueryClient();
-  const [username, setUsername] = useState('');
+  const invite = useLocation().state?.invite;
+  const [username, setUsername] = useState(typeof invite === 'string' ? invite : '');
   const mutation = useMutation({
     mutationFn: (input: { path: string; method: 'POST' | 'PATCH' | 'DELETE'; body?: unknown }) =>
       input.method === 'DELETE'
@@ -50,6 +52,11 @@ export function LabMembership() {
     <section className="card">
       <div className="ch">
         <h2>{t('Members')}</h2>
+        {invite && session?.user.platformAdmin && (
+          <Link to="/workers?view=approvals" className="link">
+            ← {t('Device approval')}
+          </Link>
+        )}
       </div>
       <div className="cb demo-form">
         <p>

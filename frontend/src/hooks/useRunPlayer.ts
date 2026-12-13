@@ -35,7 +35,7 @@ export function useRunPlayer(
   mode: 'live' | 'replay',
   clockOffsetMs: number,
   reducedMotion: boolean,
-  options: { loop?: boolean; speed?: number; afterLive?: boolean } = {},
+  options: { afterLive?: boolean } = {},
 ): Player {
   // A replay plays the part of the run the lab holds details for, and skips long stretches where nothing happened.
   const baseBounds = useMemo(
@@ -43,7 +43,7 @@ export function useRunPlayer(
     [timeline, mode],
   );
   const gaps = useMemo(() => (timeline && mode === 'replay' ? idleGaps(timeline) : []), [timeline, mode]);
-  const [state, setState] = useState<PlayerState>({ atMs: 0, playing: mode === 'replay', speed: options.speed ?? 4 });
+  const [state, setState] = useState<PlayerState>({ atMs: 0, playing: mode === 'replay', speed: 4 });
   const [clock, setClock] = useState(() => Date.now()); // the live playhead; refreshed by the animation loop, never read while rendering
   const [following, setFollowing] = useState(mode === 'live');
   const [seenMode, setSeenMode] = useState(mode);
@@ -62,13 +62,6 @@ export function useRunPlayer(
       setState((s) => replayStart(baseBounds, Boolean(options.afterLive), s.speed));
     }
   }, [mode, baseBounds, options.afterLive]);
-  // A looping replay (home page, dashboard) starts over a moment after it reaches the end.
-  useEffect(() => {
-    if (!options.loop || mode !== 'replay' || !baseBounds || state.playing || state.atMs < baseBounds.endMs) return;
-    const timer = window.setTimeout(() => setState((s) => ({ ...s, atMs: baseBounds.startMs, playing: true })), 2500);
-    return () => clearTimeout(timer);
-  }, [options.loop, mode, baseBounds, state.playing, state.atMs]);
-
   useEffect(() => {
     if (!timeline) return;
     const shouldRun = (mode === 'live' && following) || state.playing;
@@ -80,7 +73,7 @@ export function useRunPlayer(
       if (mode === 'replay' || !following)
         setState((s) => advance(s, elapsed, mode === 'replay' ? replayBounds(timeline) : runBounds(timeline), gaps));
       setClock(Date.now());
-      frame = requestAnimationFrame(loop);
+      if (!reducedMotion) frame = requestAnimationFrame(loop);
     };
     const slow = reducedMotion ? window.setInterval(() => loop(performance.now()), 250) : undefined;
     last.current = 0;

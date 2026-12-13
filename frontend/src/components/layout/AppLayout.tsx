@@ -4,50 +4,28 @@ import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { apiGet } from '../../api/client';
 import { useAppState } from '../../app/appState';
-import { usePresentation } from '../../app/presentationContext';
 import { useSession } from '../../app/session';
 import { formatClock } from '../../lib/format';
 import type { User } from '../../types/access';
-import { ChipIcon, DashboardIcon, FileIcon, FlaskIcon, HomeIcon, ListIcon, LogoMark, RefreshIcon } from '../ui/Icons';
+import { ChipIcon, DashboardIcon, FileIcon, FlaskIcon, ListIcon, LogoMark } from '../ui/Icons';
 import { CommandPalette } from './CommandPalette';
 import { NotificationBell } from './NotificationBell';
 import { AccountMenu } from '../common/AccountMenu';
-import { PresentationBar } from './PresentationBar';
 import { useStatusToasts } from './useStatusToasts';
 const navigationItems = [
-  { label: 'Home', path: '/', icon: <HomeIcon />, always: true },
-  { label: 'Get started', path: '/get-started', icon: <FileIcon />, always: true },
-  { label: 'Dashboard', path: '/dashboard', icon: <DashboardIcon /> },
-  { label: 'Workspace', path: '/workspace', icon: <DashboardIcon /> },
-  { label: 'Workers', path: '/workers', icon: <ChipIcon /> },
-  { label: 'Models', path: '/models', icon: <FileIcon /> },
   { label: 'Experiments', path: '/experiments', icon: <FlaskIcon /> },
-  { label: 'Artifacts', path: '/artifacts', icon: <FileIcon /> },
-  { label: 'Events', path: '/events', icon: <ListIcon /> },
+  { label: 'GPU machines', path: '/workers', icon: <ChipIcon /> },
+  { label: 'Workspace', path: '/workspace', icon: <DashboardIcon />, always: true },
+  { label: 'Downloads', path: '/install', icon: <FileIcon />, always: true },
 ];
-function contextName(pathname: string): string {
-  const parts = pathname.split('/').filter(Boolean);
-  const [section, id, child, , grandchild] = parts;
-  if (section === 'experiments') {
-    if (id === 'new') return 'Create experiment';
-    if (id === 'compare') return 'Compare experiments';
-    if (grandchild) return 'Candidate detail';
-    if (child === 'generations') return 'Generation detail';
-    return id ? 'Experiment detail' : 'Experiments';
-  }
-  if (section === 'workers') {
-    return id ? 'Worker detail' : 'Workers';
-  }
-  if (section === 'events') return 'Events';
-  if (section === 'artifacts') return 'Artifacts';
-  if (section === 'dashboard') return 'Dashboard';
-  if (section === 'workspace') return 'Workspace';
-  if (section === 'get-started') return 'Get started';
+function contextName(pathname: string) {
+  const [, section, id] = pathname.split('/');
+  if (section === 'experiments')
+    return id === 'compare' ? 'Compare experiments' : id ? 'Experiment detail' : 'Experiments';
+  if (section === 'workers') return id ? 'Worker detail' : 'GPU machines';
+  if (section === 'operations') return 'Administration';
   if (section === 'profile') return 'Profile';
-  if (section === 'models') return 'Models';
-  if (section === 'operations') return 'Lab operations';
-  if (section === 'scheduling') return 'Worker usage';
-  return 'HeteroES';
+  return 'Workspace';
 }
 export function AppLayout() {
   const { t } = useProduct();
@@ -63,7 +41,6 @@ export function AppLayout() {
     retry: 1,
   });
   const { session, workspace, selectWorkspace } = useSession();
-  const presentation = usePresentation();
   const administrator = Boolean(session?.user.platformAdmin && session.user.accountStatus === 'ACTIVE');
   const accounts = useQuery({
     queryKey: ['platform-users', session?.user.userId],
@@ -74,14 +51,13 @@ export function AppLayout() {
   const waiting = accounts.data?.filter((user) => user.accountStatus === 'PENDING').length ?? 0;
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { refresh, refreshing, lastUpdated, toast } = useAppState();
+  const { refresh, lastUpdated, toast } = useAppState();
   useStatusToasts();
   const stale = health.isError;
   const updatedAt = `${formatClock(health.dataUpdatedAt || lastUpdated)} GMT+7`;
   return (
     <div className="app" data-nav-open={menu}>
       <CommandPalette />
-      <PresentationBar />
       <a href="#main-content" className="skip-link">
         {t('Skip to content')}
       </a>
@@ -109,6 +85,8 @@ export function AppLayout() {
               onChange={(event) => {
                 selectWorkspace(event.target.value);
                 if (pathname.startsWith('/workspace/')) navigate(`/workspace/${event.target.value}`);
+                else if (pathname.startsWith('/experiments/')) navigate('/experiments');
+                else if (pathname.startsWith('/workers/')) navigate('/workers');
               }}
             >
               {!session?.workspaces.length && <option value="">{t('No workspace')}</option>}
@@ -145,7 +123,7 @@ export function AppLayout() {
           {session?.user.platformAdmin && session.user.accountStatus === 'ACTIVE' && (
             <NavLink className={({ isActive }) => (isActive ? 'nav on' : 'nav')} to="/operations">
               <ListIcon />
-              {t('Operations')}
+              {t('Administration')}
               {waiting > 0 && (
                 <span
                   className="nav-badge"
@@ -158,7 +136,9 @@ export function AppLayout() {
             </NavLink>
           )}
         </nav>
-        <div className="demo">{t('Private runtime · shared GPU pool.')}</div>
+        <div className="side-shortcut">
+          <kbd>Ctrl K</kbd> {t('Quick search')}
+        </div>
       </aside>
 
       <div className="main">
@@ -177,33 +157,7 @@ export function AppLayout() {
             <b>{t(contextName(pathname))}</b>
           </span>
 
-          <span
-            className={stale ? 'conn bad' : 'conn'}
-            title={t('Data source connection; individual worker connectivity is reported separately.')}
-          >
-            {stale ? t('Data source disconnected') : health.isPending ? t('CONNECTING') : t('Control API')}
-          </span>
-
-          <span className="mut" style={{ fontSize: '12.5px' }}>
-            {stale ? `${t('Stale data · last updated')} ${updatedAt}` : `${t('Updated')} ${updatedAt}`}
-          </span>
-
-          <button type="button" className="btn" onClick={refresh} disabled={refreshing}>
-            <RefreshIcon />
-            {refreshing ? t('Refreshing…') : t('Refresh')}
-          </button>
-
-          {session && (
-            <button
-              type="button"
-              className="btn"
-              aria-pressed={presentation.on}
-              onClick={presentation.toggle}
-              title={t('Presentation mode: larger text, no technical IDs')}
-            >
-              ▶ {t('Present')}
-            </button>
-          )}
+          <div className="top-gap" />
           {session && <NotificationBell />}
           <PreferencesControl />
           <AccountMenu />
@@ -230,8 +184,7 @@ export function AppLayout() {
             </div>
           )}
 
-          {session?.user.accountStatus !== 'ACTIVE' &&
-          !['/workspace', '/profile', '/get-started'].includes(pathname) ? (
+          {session?.user.accountStatus !== 'ACTIVE' && !['/workspace', '/profile'].includes(pathname) ? (
             <p role="status">
               {t('Your account is')}
               {session?.user.accountStatus}

@@ -91,26 +91,21 @@ UPDATE_OPTIONS = {
 
 
 @pytest.mark.parametrize("value", [0, 0.05, 1])
-def test_audit_rate_request_and_template_contracts_accept_zero_and_bounds(value):
+def test_audit_rate_request_contracts_accept_zero_and_bounds(value):
     from backend.core.request_models import Configuration
-    from backend.api.templates import clean_config
 
     config = Configuration(name="Audit settings", modelName="fixture", workerIds=["worker"], auditRate=value)
     assert config.auditRate == value
-    assert clean_config({"auditRate": value}) == {"auditRate": value}
 
 
 @pytest.mark.parametrize("value", [True, False, -0.01, 1.01, "0.05", None, float("nan"), float("inf")])
-def test_bad_audit_rate_is_rejected_by_request_and_template_contracts(value):
+def test_bad_audit_rate_is_rejected_by_request_contracts(value):
     from backend.core.request_models import Configuration
-    from backend.api.templates import clean_config
     from fastapi import HTTPException
     from pydantic import ValidationError
 
     with pytest.raises(ValidationError):
         Configuration(name="Audit settings", modelName="fixture", workerIds=["worker"], auditRate=value)
-    with pytest.raises(HTTPException):
-        clean_config({"auditRate": value})
 
 
 @pytest.mark.parametrize("rate,selected", [(0, 0), (1, 4)])
@@ -431,39 +426,6 @@ def test_queued_v3_work_stops_when_a_device_loses_v3_qualification(v3_study):
         == 200
     )
     assert store.runtime.waiting_reason(run) == "Recipe v3 qualification required"
-
-
-def test_v3_templates_validate_and_keep_nullable_prompt():
-    from backend.api.templates import clean_config
-    from fastapi import HTTPException
-
-    options = {
-        "recipeVersion": 3,
-        "weightSpace": {"kind": "full"},
-        "antithetic": False,
-        "systemPrompt": None,
-        "coefficientRule": "zscore@1",
-        "validationInterval": 2,
-        **UPDATE_OPTIONS,
-        "alphaMinimum": None,
-        "momentumBeta": None,
-        "evalChunk": None,
-        "scorer": {
-            "kind": "declarative",
-            "name": "choice-letter",
-            "version": 1,
-            "codeSha256": None,
-            "config": {"answerField": "label"},
-        },
-    }
-    assert clean_config(options) == options
-    for bad in ("", " ", "x" * 129, 1, False):
-        with pytest.raises(HTTPException):
-            clean_config({**options, "candidateSeedNamespace": bad})
-    with pytest.raises(HTTPException):
-        clean_config({**options, "sampler": "random@9"})
-    with pytest.raises(HTTPException):
-        clean_config({**options, "weightSpace": {"kind": "subset", "include": ["["]}})
 
 
 def test_editing_a_v3_draft_replaces_its_old_recipe_fields(v3_study):

@@ -71,6 +71,11 @@ export function PlayerBar({
           <span className="lv-live-dot" aria-hidden="true" /> {t('Live')}
         </button>
       )}
+      {source === 'error' && (
+        <span className="note warn" role="status">
+          {t('Connection lost. Showing the last update and retrying.')}
+        </span>
+      )}
       {mode === 'live' && source === 'polling' && <span className="hint">{t('Refreshing every few seconds')}</span>}
     </div>
   );

@@ -1,51 +1,46 @@
 import { useProduct } from '@heteroes/product-ui';
-import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { useSession } from '../app/session';
 import { PageHeader } from '../components/ui/PageHeader';
 import { WorkerFleet } from '../components/workers/WorkerFleet';
+import { FleetEnergy } from './FleetEnergy';
 import { LabDevices } from './LabDevices';
+
 export function MyWorkersPage() {
   const { t } = useProduct();
-  const { workspace } = useSession();
-  const [view, setView] = useState('fleet');
+  const { workspace, session } = useSession();
+  const [params, setParams] = useSearchParams();
+  const views = [['mine', t('My devices')]];
+  if (workspace) views.unshift(['fleet', t('Workspace GPU fleet')]);
+  if (session?.user.platformAdmin) views.push(['approvals', t('Device approval')]);
+  const view = views.find(([key]) => key === params.get('view'))?.[0] ?? views[0][0];
   return (
     <>
       <PageHeader
-        title={t('Workers')}
-        description={t('Live GPU resources, allocation and hardware measurements.')}
+        title={t('GPU machines')}
         actions={
-          <button className="btn pri" onClick={() => setView('devices')}>
-            + {t('Add a GPU computer')}
-          </button>
+          view !== 'mine' && (
+            <button className="btn pri" onClick={() => setParams({ view: 'mine' })}>
+              + {t('Add GPU')}
+            </button>
+          )
         }
       />
-      <>
-        <div className="tabs" role="tablist" aria-label={t('GPU views')}>
-          <button
-            className={view === 'fleet' ? 'tab on' : 'tab'}
-            role="tab"
-            aria-selected={view === 'fleet'}
-            onClick={() => setView('fleet')}
-          >
-            {t('Workspace GPU fleet')}
+      <nav className="section-switch" aria-label={t('GPU views')}>
+        {views.map(([key, title]) => (
+          <button key={key} type="button" aria-pressed={key === view} onClick={() => setParams({ view: key })}>
+            {title}
           </button>
-          <button
-            className={view === 'devices' ? 'tab on' : 'tab'}
-            role="tab"
-            aria-selected={view === 'devices'}
-            onClick={() => setView('devices')}
-          >
-            {t('My devices & contribution')}
-          </button>
-        </div>
-        {view === 'devices' ? (
-          <LabDevices />
-        ) : workspace ? (
+        ))}
+      </nav>
+      {view === 'fleet' ? (
+        <>
           <WorkerFleet />
-        ) : (
-          <p>{t('Join a workspace to view its live GPU inventory.')}</p>
-        )}
-      </>
+          <FleetEnergy />
+        </>
+      ) : (
+        <LabDevices key={view} administration={view === 'approvals'} />
+      )}
     </>
   );
 }

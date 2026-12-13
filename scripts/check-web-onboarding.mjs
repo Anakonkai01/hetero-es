@@ -1,6 +1,7 @@
+import { fixtureDevice } from './browser-device-fixture.mjs';
 /**
  * Browser contract for the first minutes on the website, against a throwaway CPU lab (scripts/serve-test-lab.py):
- * register with a short password, land on Get started with a download, administrator notification, approval.
+ * register with a short password, find downloads before approval, administrator notification, approval.
  *   python3 scripts/serve-test-lab.py --web <built frontend> --port 18080 &
  *   node scripts/check-web-onboarding.mjs http://127.0.0.1:18080 <fresh evidence directory>
  */
@@ -52,20 +53,12 @@ try {
   await friend.getByText('✓ At least 8 characters.', { exact: false }).waitFor();
   results.showHideAndRule = true;
   await friend.getByRole('button', { name: 'Register', exact: true }).click();
-  await friend.waitForURL('**/get-started');
-  results.landsOnGetStarted = true;
-  await friend.getByRole('heading', { name: 'Get started' }).waitFor();
-  await friend.getByText('Waiting for an administrator to approve your account', { exact: false }).waitFor();
+  await friend.waitForURL('**/workspace');
+  await friend.getByText('A platform administrator must approve your account', { exact: false }).waitFor();
+  await friend.getByRole('link', { name: 'Downloads', exact: true }).first().click();
   const windows = friend.getByRole('link', { name: /Download for Windows/ });
   assert.match(await windows.getAttribute('href'), /Windows\.exe$/);
-  await friend.getByRole('link', { name: /Download for Linux/ }).waitFor();
   results.downloadVisibleWhilePending = true;
-  await friend.getByText(base, { exact: false }).first().waitFor();
-  results.labAddressShown = true;
-  const nav = friend.getByRole('navigation', { name: 'Main sections' });
-  await nav.getByRole('link', { name: 'Home' }).waitFor();
-  await nav.getByRole('link', { name: 'Get started' }).waitFor();
-  results.navHasHomeAndGetStarted = true;
   const download = await friend.request.get(base + (await windows.getAttribute('href')));
   assert.equal(download.status(), 200);
   results.downloadResponds = true;
@@ -81,7 +74,7 @@ try {
   assert.equal(await friend.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
   await friend.setViewportSize({ width: 1280, height: 900 });
   results.linuxCommandShown = true;
-  await friend.screenshot({ path: path.join(output, 'get-started.png'), fullPage: true });
+  await friend.screenshot({ path: path.join(output, 'downloads.png'), fullPage: true });
 
   const admin = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
   admin.on('pageerror', (e) => errors.push(e.message));
@@ -90,7 +83,7 @@ try {
   await admin.getByLabel('Username', { exact: true }).fill('admin');
   await admin.getByLabel('Password', { exact: true }).fill('test-admin-pass');
   await admin.getByRole('button', { name: 'Sign in' }).click();
-  await admin.waitForURL('**/workspace');
+  await admin.waitForURL('**/experiments');
   await admin.getByText('1 account is waiting for approval.').waitFor({ timeout: 20000 });
   results.adminBannerShown = true;
   await admin.getByRole('status', { name: '1 accounts waiting for approval' }).waitFor();
@@ -118,17 +111,61 @@ try {
   await admin.getByText('No accounts are waiting for approval.').waitFor();
   assert.equal(await admin.getByText('account is waiting for approval.').count(), 0);
   results.bannerClearsAfterApproval = true;
-  await friend.reload();
-  await friend.getByText('Your account is approved.').waitFor({ timeout: 20000 });
-  results.friendSeesApproval = true;
+  await friend.goto(base + '/workspace');
+  await friend.getByRole('heading', { name: 'Workspaces' }).waitFor();
   await friend.locator('.bell > summary').click();
   await friend.getByText('Your account was approved').waitFor({ timeout: 20000 });
   results.friendBellSaysApproved = true;
-  // Once approved, the devices page offers the same line next to the pairing code (checked for overflow below).
   await friend.goto(base + '/workers');
-  await friend.getByRole('button', { name: '+ Add a GPU computer' }).click();
-  await friend.locator('.pairing-panel [data-linux-worker]').getByText(command, { exact: true }).waitFor();
-  results.linuxCommandOnDevicesPage = true;
+  await friend.locator('.pairing-panel').getByText('Join a workspace', { exact: false }).first().waitFor();
+  await friend.getByRole('button', { name: 'Create pairing code' }).click();
+  await friend.locator('.pairing-code').waitFor();
+  await friend.getByText('One code pairs one device', { exact: false }).waitFor();
+  results.pairBeforeMembership = true;
+  const response = await friend.request.post(base + '/api/v1/device/enroll', {
+    data: {
+      code: await friend.locator('.pairing-code').innerText(),
+      workerId: 'borrowed-gpu',
+      displayName: 'Borrowed GPU',
+      computeUrl: 'http://127.0.0.1:18769',
+      ...fixtureDevice,
+    },
+  });
+  assert.ok(response.ok(), 'pairing in the fixture lab before workspace membership');
+  const device = await response.json();
+  await admin.goto(base + '/workers?view=approvals');
+  const gpu = admin.locator('[data-device="borrowed-gpu"]');
+  await gpu.getByText('@new-friend', { exact: false }).waitFor({ timeout: 7000 });
+  const approve = gpu.getByRole('button', { name: 'Approve device' });
+  assert.equal(await approve.isDisabled(), true);
+  await gpu.getByRole('link', { name: /Invite the owner/ }).click();
+  const username = admin.getByLabel('Invite by username');
+  assert.equal(await username.inputValue(), 'new-friend');
+  await admin.getByRole('button', { name: 'Invite member' }).click();
+  await friend.goto(base + '/workspace');
+  await friend.getByRole('button', { name: 'Accept invitation' }).click();
+  await friend.getByRole('link', { name: 'Experiments', exact: true }).first().waitFor();
+  await admin.goto(base + '/workers?view=approvals');
+  await approve.click();
+  await gpu.getByText('APPROVED', { exact: true }).waitFor();
+  assert.equal(await gpu.getByRole('button', { name: 'Turn ON' }).count(), 0);
+  const heartbeat = await friend.request.post(base + '/api/v1/device/poll', {
+    headers: { Authorization: 'Bearer ' + device.deviceToken },
+    data: { bootId: 'fixture-boot', contribution: false },
+  });
+  assert.ok(heartbeat.ok(), 'fixture agent heartbeat');
+  await friend.goto(base + '/workers?view=mine');
+  const mine = friend.locator('[data-device="borrowed-gpu"]');
+  await mine.getByRole('button', { name: 'Turn ON' }).click();
+  await mine.getByText('Waiting for the worker to confirm contribution.').waitFor();
+  const confirmed = await friend.request.post(base + '/api/v1/device/poll', {
+    headers: { Authorization: 'Bearer ' + device.deviceToken },
+    data: { bootId: 'fixture-boot', contribution: true },
+  });
+  assert.ok(confirmed.ok(), 'worker confirms contribution');
+  await mine.getByRole('button', { name: 'Turn OFF' }).waitFor();
+  await mine.getByText('Waiting for the worker to confirm contribution.').waitFor({ state: 'hidden' });
+  results.approvalAndOwnerOptIn = true;
   for (const width of [375, 768, 1280]) {
     for (const page of [friend, admin]) {
       await page.setViewportSize({ width, height: 900 });

@@ -59,16 +59,16 @@ export async function initializeIdentity(
     return true;
   }
   if (path === config.basePath + 'oidc/callback') {
-    let complete = false;
+    let intent = '';
     try {
-      await identity.signinRedirectCallback(browser.location.href);
-      complete = true;
+      const { state } = await identity.signinRedirectCallback(browser.location.href);
+      if (state === 'research' || state === 'gpu') intent = '?start=' + state;
     } catch {
       await identity.removeUser();
       publish('');
       throw new Error('Identity sign-in could not complete');
     } finally {
-      browser.history.replaceState(null, '', config.basePath + (complete ? 'workspace' : 'login'));
+      browser.history.replaceState(null, '', config.basePath + 'login' + intent);
     }
   }
   let user = await identity.getUser();
@@ -83,9 +83,9 @@ export async function initializeIdentity(
   publish(user && !user.expired ? user.access_token : '');
   return true;
 }
-export async function signInWithIdentity() {
+export async function signInWithIdentity(start: string | null = null) {
   if (!manager) throw new Error('Identity sign-in is unavailable');
-  await manager.signinRedirect();
+  await manager.signinRedirect({ state: start === 'research' || start === 'gpu' ? start : undefined });
 }
 export async function signOutWithIdentity() {
   if (!manager) throw new Error('Identity sign-in is unavailable');

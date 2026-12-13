@@ -1,6 +1,6 @@
 /**
  * Read-only visual and i18n audit of every web page against a running lab (the real one or the test lab).
- *   node scripts/audit-web-pages.mjs <base url> <fresh output directory> [--matrix vi:light:1440,vi:light:375,en:dark:1440] [--user admin] [--only events,artifacts] [--credentials <file>]
+ *   node scripts/audit-web-pages.mjs <base url> <fresh output directory> [--matrix vi:light:1440,vi:light:375,en:dark:1440] [--user admin] [--only experiments,workers] [--credentials <file>]
  * It only navigates (GET); it never clicks a button that changes data. For each language:theme:width it
  *   - opens the browser with that locale (so the default-language rule is exercised),
  *   - visits every route, takes a full-page screenshot, and records horizontal overflow, console errors
@@ -113,35 +113,28 @@ try {
       [...experiments]
         .filter((e) => e.status === 'COMPLETED')
         .sort((a, b) => (b.completedGenerations ?? 0) - (a.completedGenerations ?? 0))[0] ?? experiments[0];
-    const generations = best ? ((await api(`/api/v1/experiments/${best.experimentId}/generations`)) ?? []) : [];
-    const candidates = generations[0]
-      ? ((await api(`/api/v1/generations/${generations[0].generationId}/candidates`)) ?? [])
-      : [];
     const workers = (await api('/api/v1/workers')) ?? [];
     const routes = [
-      ['get-started', '/get-started'],
-      ['dashboard', '/dashboard'],
+      ['home-signed-in', '/'],
+      ['coordinator', '/install?section=coordinator'],
+      ['server', '/install?section=lab'],
+      ['downloads', '/install'],
+      ['notebook', '/install?section=notebook'],
       ['workspace', '/workspace'],
+      ['membership', '/workspace/current'],
       ['workers', '/workers'],
-      ['models', '/models'],
+      ['mine', '/workers?view=mine'],
+      ['approvals', '/workers?view=approvals'],
       ['experiments', '/experiments'],
-      ['experiment-new', '/experiments/new'],
-      ['artifacts', '/artifacts'],
-      ['events', '/events'],
       ['operations', '/operations'],
+      ['queue', '/operations?view=operations'],
+      ['backups', '/operations?view=backup'],
+      ['activity', '/operations?view=activity'],
       ['profile', '/profile'],
     ];
-    if (best) routes.push(['experiment-detail', `/experiments/${best.experimentId}`]);
-    if (generations[0])
-      routes.push([
-        'generation-detail',
-        `/experiments/${best.experimentId}/generations/${generations[0].generationId}`,
-      ]);
-    if (candidates[0])
-      routes.push([
-        'candidate-detail',
-        `/experiments/${best.experimentId}/generations/${generations[0].generationId}/candidates/${candidates[0].candidateId}`,
-      ]);
+    if (best)
+      for (const tab of ['monitor', 'results', 'details'])
+        routes.push(['experiment-' + tab, '/experiments/' + best.experimentId + '?tab=' + tab]);
     if (workers[0]) routes.push(['worker-detail', `/workers/${workers[0].workerId}`]);
     routes.push(['not-found', '/this-page-does-not-exist']);
     for (const [name, url] of routes) if (wanted(name)) await visit(name, url);
@@ -161,6 +154,7 @@ try {
       .slice(0, 8)
       .map((r) => `${r.language}:${r.theme}:${r.width} ${r.page} ${r.height}px`),
   };
+  if (summary.overflowing.length || summary.withProblems.length || summary.untranslated.length) process.exitCode = 1;
   await fs.writeFile(path.join(output, 'audit.json'), JSON.stringify({ summary, report }, null, 1));
   console.log(
     JSON.stringify({

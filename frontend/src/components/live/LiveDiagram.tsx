@@ -1,3 +1,4 @@
+import { useMediaQuery } from '../../hooks/useReducedMotion';
 import { useProduct } from '@heteroes/product-ui';
 import { useMemo } from 'react';
 import { candidateLabel, layoutWorkers, workerRoute, routePosition, shortName } from '../../lib/diagramLayout';
@@ -19,46 +20,14 @@ function stateText(worker: WorkerFrame, t: (key: string) => string): string {
 }
 
 /** Coordinator in the middle of the top, one card per GPU below it, and packets flying along the connectors. */
-export function LiveDiagram({
-  frame,
-  reducedMotion,
-  narrow = false,
-}: {
-  frame: Frame;
-  reducedMotion: boolean;
-  narrow?: boolean;
-}) {
+export function LiveDiagram({ frame, reducedMotion }: { frame: Frame; reducedMotion: boolean }) {
   const { t } = useProduct();
+  const narrow = useMediaQuery('(max-width: 1240px)');
   const layout = useMemo(() => layoutWorkers(frame.workers.length, narrow), [frame.workers.length, narrow]);
   const routes = useMemo(() => layout.cards.map((_, index) => workerRoute(layout, index)), [layout]);
   const { coordinator } = layout;
   const generation = frame.generation;
   const busy = frame.workers.filter((w) => w.state === 'busy').length;
-
-  if (narrow)
-    return (
-      <div className="hero-flow" aria-label={t('Distributed experiment workflow')}>
-        <div className="hero-coordinator">
-          <b>{t('Coordinator')}</b>
-          <span>{generation ? `${t('Generation')} ${generation.index + 1}` : t('Not started')}</span>
-          <small>
-            {frame.totals.committed} / {frame.totals.total ?? '—'} {t('Candidates committed')}
-          </small>
-        </div>
-        <div className="hero-gpus">
-          {frame.workers.map((worker) => (
-            <div className={`hero-gpu ${worker.state}`} key={worker.id}>
-              <span className="hero-gpu-dot" aria-hidden="true" />
-              <b title={worker.name ?? worker.id}>{worker.name ?? worker.id}</b>
-              <span>{stateText(worker, t)}</span>
-              <small>
-                {worker.done} {t('done')}
-              </small>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
 
   return (
     <svg

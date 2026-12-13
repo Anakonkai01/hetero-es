@@ -42,7 +42,7 @@ def main():
     result["health"] = {key: health.get(key) for key in ("ok", "agentMode", "deviceConfiguration")}
     index = get(base + "/").read().decode()
     result["web"] = {"indexHasAssets": "assets/index-" in index}
-    for page in ("/explain", "/login", "/register"):
+    for page in ("/install", "/login", "/register"):
         result["web"][page] = get(base + page).status
     demo = json.load(get(base + "/demo/run.json"))
     result["web"]["demoRun"] = {

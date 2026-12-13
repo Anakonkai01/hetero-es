@@ -157,8 +157,13 @@ def test_s3_roles_preserve_the_exact_product_route_partition(tmp_path):
             )
             cleanup.callback(app.state.store.close)
             contracts[role] = {(row["method"], row["path"]) for row in inventory(app)["product"]}
-        expected = {(method, row["path"]) for row in BASELINE for method in row.get("methods", [])}
-        assert contracts["all"] == expected and len(contracts["all"]) == 111
+        expected = {
+            (method, row["path"])
+            for row in BASELINE
+            if not row["path"].startswith("/api/v1/experiment-templates")
+            for method in row.get("methods", [])
+        }
+        assert contracts["all"] == expected and len(contracts["all"]) == 108
         owned = [pair for role in ["api", "devices", "storage"] for pair in contracts[role]]
         assert len(owned) == len(set(owned)) and set(owned) == contracts["all"]
         assert not contracts["scheduler"]

@@ -154,11 +154,11 @@ export function LabServiceReservations({ state }: { state: PanelState }) {
           <>
             <div className="ops-tiles">
               <div>
-                <span className="hint">{t('Product service')}</span>
+                <span className="hint">{t('Web and API')}</span>
                 <Status value={ops.data.productService} />
               </div>
               <div>
-                <span className="hint">{t('Runtime service')}</span>
+                <span className="hint">{t('GPU scheduling')}</span>
                 <Status value={ops.data.runtimeService} />
               </div>
               <div>
@@ -166,8 +166,8 @@ export function LabServiceReservations({ state }: { state: PanelState }) {
                 <b>{ops.data.queueCount}</b>
               </div>
               <div>
-                <span className="hint">{t('Dispatch')}</span>
-                <Status value={ops.data.dispatchHeld ? 'Dispatch held' : 'Dispatch enabled'} />
+                <span className="hint">{t('Queue status')}</span>
+                <Status value={ops.data.dispatchHeld ? 'On hold' : 'Open'} />
               </div>
             </div>
             {ops.data.runtimeIssue && <p className="note warn">{ops.data.runtimeIssue}</p>}
@@ -220,41 +220,38 @@ export function LabServiceReservations({ state }: { state: PanelState }) {
 
 export function LabRecoveryPanel({ state }: { state: PanelState }) {
   const { t } = useProduct();
-  const { ops, confirmed, setConfirmed, action } = state;
+  const { ops } = state;
   return (
     <section className="card">
       <div className="ch">
         <h2>{t('Backup and restore')}</h2>
       </div>
       <div className="cb demo-form">
-        <p>{`${t('Recovery points are created between generations. Metadata backups run hourly when recovery storage is configured. Storage:')} ${(ops.data?.recoveryStorageConfigured ?? ops.data?.cloudStorageConfigured) ? t('configured') : t('awaiting configuration')}. ${t('Restore into a new deployment using the operator guide.')}`}</p>
+        {ops.isPending ? (
+          <p>{t('Loading…')}</p>
+        ) : ops.error ? (
+          <p role="alert">{ops.error.message}</p>
+        ) : (
+          <>
+            <p>
+              {t(
+                (ops.data?.recoveryStorageConfigured ?? ops.data?.cloudStorageConfigured)
+                  ? 'Backup storage is connected.'
+                  : 'Set up backup storage to protect this lab.',
+              )}
+            </p>
+            <p className="hint">
+              {t(
+                'Checkpoints save model weights between generations. Hourly backups save accounts, settings and run records. Restore them on a new lab using the operator guide.',
+              )}
+            </p>
+          </>
+        )}
         {ops.data?.metadataBackup && (
           <p>
             {t('Last metadata backup:')} {ops.data.metadataBackup.status} ·{' '}
             {new Date(ops.data.metadataBackup.createdAt * 1000).toLocaleString()} {ops.data.metadataBackup.errorType}
           </p>
-        )}
-        {ops.data?.dispatchHeld && (
-          <>
-            <label className="fg">
-              <span>
-                <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />{' '}
-                {t('I have reviewed the worker configuration and confirmed this deployment may dispatch jobs.')}
-              </span>
-            </label>
-            <button
-              className="btn"
-              disabled={!confirmed || action.isPending}
-              onClick={() =>
-                action.mutate({
-                  path: '/api/v1/platform/maintenance/resume',
-                  body: { workerConfigurationConfirmed: true },
-                })
-              }
-            >
-              {t('Resume reviewed deployment')}
-            </button>
-          </>
         )}
       </div>
     </section>
@@ -277,6 +274,39 @@ export function LabPlatformActivity({ state }: { state: PanelState }) {
           </p>
         ))}
       </div>
+    </section>
+  );
+}
+
+export function DispatchControl({ state }: { state: PanelState }) {
+  const { t } = useProduct();
+  const { ops, confirmed, setConfirmed, action } = state;
+  if (!ops.data?.dispatchHeld) return null;
+  return (
+    <section className="card cb demo-form">
+      <h2>{t('The queue is on hold. New experiments cannot start.')}</h2>
+      {ops.data?.dispatchHeld && (
+        <>
+          <label className="fg">
+            <span>
+              <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />{' '}
+              {t('I have reviewed the worker configuration and confirmed this deployment may dispatch jobs.')}
+            </span>
+          </label>
+          <button
+            className="btn"
+            disabled={!confirmed || action.isPending}
+            onClick={() =>
+              action.mutate({
+                path: '/api/v1/platform/maintenance/resume',
+                body: { workerConfigurationConfirmed: true },
+              })
+            }
+          >
+            {t('Open queue')}
+          </button>
+        </>
+      )}
     </section>
   );
 }

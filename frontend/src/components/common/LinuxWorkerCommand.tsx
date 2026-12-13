@@ -23,13 +23,13 @@ export function LinuxWorkerCommand({ manifest }: { manifest: Manifest | undefine
       <CopyValue value={command} label="Copy command" />
       <p className="hint">
         {t('This sets the machine up as a worker. The lab’s coordinator uses its own command:')}{' '}
-        <Link to="/install">{t('Downloads')}</Link>
+        <Link to="/install?section=coordinator">{t('Downloads')}</Link>
       </p>
       <details className="install-details">
         <summary>{t('Detailed instructions')}</summary>
         <p className="hint">
           {t(
-            'It then checks the GPU, asks for a pairing code from Workers → Add a GPU computer and keeps the machine online in the background. Afterwards:',
+            'It then checks the GPU, asks for a pairing code from GPU machines → Add GPU and keeps the machine online in the background. Afterwards:',
           )}
         </p>
         <pre className="mono">{`heteroes-worker status\nheteroes-worker on | off\nheteroes-worker doctor`}</pre>
@@ -47,9 +47,9 @@ export function LinuxLabCommand({ manifest }: { manifest: Manifest | undefined }
     return (
       <>
         <p>{t('On Linux the lab runs as a service from the command line (see the handbook).')}</p>
-        <Link className="btn" to="/get-started">
+        <a className="btn" href="https://github.com/Anakonkai01/hetero-es/blob/main/docs/guides/lab-setup-vi.md">
           {t('Open setup guide')}
-        </Link>
+        </a>
       </>
     );
   return (

@@ -1,5 +1,5 @@
+import { useState } from 'react';
 import { useProduct } from '@heteroes/product-ui';
-import { Link } from 'react-router';
 import { describeEvent, fillTemplate } from '../../lib/eventText';
 import { formatDateTime } from '../../lib/format';
 import { EVENT_SEVERITY } from '../../lib/labels';
@@ -14,6 +14,7 @@ interface EventRowsProps {
 /** Compact event list (time, level, message) used inside other pages. */
 export function EventRows({ events, label }: EventRowsProps) {
   const { t } = useProduct();
+  const [limit, setLimit] = useState(20);
   const describe = (event: SystemEvent) => describeEvent(event.eventType, event.details, event.workerId);
   const sentence = (event: SystemEvent) => {
     const d = describe(event);
@@ -24,9 +25,9 @@ export function EventRows({ events, label }: EventRowsProps) {
     return tone === 'err' ? 'ERROR' : tone === 'warn' ? 'WARNING' : 'INFO';
   };
   return (
-    <div className="scroll">
+    <div className="event-log">
       <div className="tw s" role="table" aria-label={label}>
-        {events.map((event) => (
+        {events.slice(0, limit).map((event) => (
           <div className="row cols-dev" role="row" key={event.eventId}>
             <div className="c mono mut" role="cell">
               {formatDateTime(event.timestamp)}
@@ -35,17 +36,21 @@ export function EventRows({ events, label }: EventRowsProps) {
               <Badge info={EVENT_SEVERITY[severityOf(event)]} />
             </div>
             <div className="c" role="cell">
-              <Link
-                className="link"
-                style={{ whiteSpace: 'normal', color: 'var(--ink)' }}
-                to={`/events?selected=${event.eventId}`}
-              >
-                {sentence(event)}
-              </Link>
+              <details className="event-info">
+                <summary>{sentence(event)}</summary>
+                <pre>
+                  {JSON.stringify({ event: event.eventType, worker: event.workerId, details: event.details }, null, 2)}
+                </pre>
+              </details>
             </div>
           </div>
         ))}
       </div>
+      {events.length > limit && (
+        <button type="button" className="btn" onClick={() => setLimit((n) => n + 20)}>
+          {t('Show more events')} · {limit}/{events.length}
+        </button>
+      )}
     </div>
   );
 }

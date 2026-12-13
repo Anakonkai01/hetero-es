@@ -1,5 +1,5 @@
 /**
- * Browser contract for the demo features: How it works page, Ctrl+K palette, presentation mode and tour, home-page replay.
+ * Browser contract for the public entry paths, downloads and Ctrl+K palette.
  *   python3 scripts/serve-test-lab.py --web <build> --port 18087 --seed-run backend/tests/fixtures/run-d09d6ea8.json --seed-run backend/tests/fixtures/run-95b34770.json &
  *   node scripts/check-web-showcase.mjs http://127.0.0.1:18087 <fresh evidence directory>
  */
@@ -31,42 +31,21 @@ try {
     if (m.type() === 'error' && !/status of (401|404)/.test(m.text())) errors.push(m.text());
   });
 
-  // 1. How it works: five steps, real numbers, keyboard.
-  await page.goto(base + '/explain');
-  await page.getByRole('heading', { name: 'Training a model by trial and selection' }).waitFor();
-  await page.getByRole('heading', { name: 'Start from the model you have' }).waitFor();
-  await page.keyboard.press('ArrowRight');
-  await page.getByRole('heading', { name: 'Nudge it at random, many times' }).waitFor();
-  await page.getByText('This run made 12 candidates per generation.').waitFor();
-  results.stepsFollowTheKeyboard = true;
-  await page.getByRole('button', { name: 'Next →' }).click();
-  await page.getByText('3 different GPUs shared the work').waitFor();
-  assert.equal(await page.locator('.explain-bars li').count(), 12);
-  results.realRewardsListed = true;
-  await page.locator('abbr.term').first().focus();
-  assert.match(await page.locator('abbr.term').first().getAttribute('data-definition'), /.+/);
-  results.termsHaveDefinitions = true;
-  await page.getByRole('button', { name: 'Next →' }).click();
-  await page.getByRole('button', { name: 'Next →' }).click();
-  await page.getByRole('link', { name: 'See it live →' }).waitFor();
-  results.endsWithALink = true;
-  await page.screenshot({ path: path.join(output, 'explain.png'), fullPage: true });
-
-  // 2. The home page replays a real run.
   await page.goto(base + '/');
-  await page.locator('.demo-replay').waitFor();
-  await page.getByText('A real run from this lab, replayed').first().waitFor();
-  await page.waitForFunction(() => document.querySelectorAll('.demo-replay .hero-gpu').length === 3);
-  results.homeReplaysThreeGpus = true;
-
-  // 3. Sign in, open the palette with Ctrl+K and use it.
+  await page.locator('.entry-choice').first().waitFor();
+  assert.equal(await page.locator('.entry-choice').count(), 3);
+  await page.locator('.entry-choice').first().click();
+  await page.waitForURL('**/login?start=research');
+  await page.getByRole('link', { name: 'Create an account' }).click();
+  await page.waitForURL('**/register?start=research');
+  results.intentPreserved = true;
   await page.goto(base + '/login');
   await page.locator('input[autocomplete="username"]').fill('admin');
   await page.locator('input[autocomplete="current-password"]').fill('test-admin-pass');
   await page.locator('form button[type="submit"]').click();
   await page.waitForURL((u) => !u.pathname.startsWith('/login'));
-  await page.goto(base + '/dashboard');
-  await page.locator('.control-room').waitFor();
+  await page.waitForURL('**/experiments');
+  await page.locator('.compare-pick').first().waitFor();
   await page.keyboard.press('Control+k');
   const box = page.locator('.palette > input');
   await box.waitFor();
@@ -78,62 +57,17 @@ try {
   await page.waitForURL(/\/experiments\/[0-9a-f]{32}$/);
   results.paletteOpensAnExperiment = true;
   await page.keyboard.press('Control+k');
-  await box.fill('how');
+  await box.fill('downloads');
   await page.keyboard.press('Enter');
-  await page.waitForURL('**/explain');
-  results.paletteOpensAPage = true;
-  await page.goto(base + '/dashboard');
-  await page.locator('.control-room').waitFor();
-  await page.keyboard.press('Control+k');
-  await box.fill('zzzz');
-  await page.getByText('Nothing matches').waitFor();
-  await page.keyboard.press('Escape');
-  await box.waitFor({ state: 'detached' });
-  results.escapeCloses = true;
-  await page.keyboard.press('Control+k');
-  await box.fill('Tiếng');
-  await page.keyboard.press('Enter');
-  await page.waitForFunction(() => document.documentElement.lang === 'vi');
-  results.paletteSwitchesLanguage = true;
-  await page.keyboard.press('Control+k');
-  await box.fill('English');
-  await page.keyboard.press('Enter');
-  await page.waitForFunction(() => document.documentElement.lang === 'en');
-  await page.waitForTimeout(300);
-
-  // 4. Presentation mode: bigger, no technical ids, a tour with the arrow keys, Escape leaves.
-  await page.goto(base + '/experiments');
-  await page.locator('a', { hasText: 'M2 three GPU agent acceptance v2' }).first().click();
-  await page.locator('.tech').first().waitFor();
-  assert.equal(await page.locator('.tech').first().isVisible(), true);
-  await page.getByRole('button', { name: /Present/ }).click();
-  await page.locator('.presentation-bar').waitFor();
-  assert.equal(await page.locator('.tech').first().isVisible(), false, 'technical ids are hidden while presenting');
-  results.presentationHidesIds = true;
-  assert.equal(await page.evaluate(() => document.documentElement.dataset.present), '1');
-  await page.getByRole('button', { name: /1 · Control room/ }).click();
-  await page.waitForURL('**/dashboard');
-  await page.locator('.control-room').waitFor();
-  await page.keyboard.press('ArrowRight');
-  await page.waitForURL((url) => /\/experiments\/[0-9a-f]{32}\?tab=live$/.test(url.pathname + url.search));
-  await page.locator('.lv').waitFor();
-  results.tourReachesTheLiveScene = true;
-  await page.keyboard.press('ArrowRight');
-  await page.waitForURL('**/experiments/compare?ids=*');
-  results.tourReachesComparison = true;
-  await page.keyboard.press('ArrowRight');
-  await page.waitForURL('**/explain');
-  results.tourEndsWithTheExplanation = true;
-  await page.screenshot({ path: path.join(output, 'presentation-explain.png') });
-  await page.goto(base + '/dashboard');
-  await page.locator('.control-room').waitFor();
-  await page.keyboard.press('Escape');
-  await page.locator('.presentation-bar').waitFor({ state: 'detached' });
-  results.escapeLeavesPresentation = true;
-
+  await page.waitForURL('**/install');
+  await page.getByRole('button', { name: 'Notebook', exact: true }).click();
+  await page.locator('[href$=".whl"]').waitFor();
+  await page.locator('[href$=".ipynb"]').waitFor();
+  assert.ok(!(await page.locator('main').innerText()).includes('`'));
+  results.downloads = true;
   for (const width of [375, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const url of ['/explain', '/']) {
+    for (const url of ['/install', '/', '/workers', '/experiments']) {
       await page.goto(base + url);
       await page.waitForTimeout(400);
       assert.equal(

@@ -83,7 +83,7 @@ class Notifications:
                     profile = store.profile(row["target"]) or {}
                     kind = ACCOUNT_KINDS.get(profile.get("accountStatus"))
                     if kind:
-                        self._add(db, row["target"], kind, {}, "/get-started", f"account:{row['sequence']}")
+                        self._add(db, row["target"], kind, {}, "/workspace", f"account:{row['sequence']}")
                 elif row["action"] == "DEVICE_ENROLLED":
                     device = (
                         repository.catch_up_select_devices(db, (row["target"],)).fetchone()
@@ -97,7 +97,7 @@ class Notifications:
                                 admin,
                                 "device.request",
                                 {"name": device["name"]},
-                                "/operations",
+                                "/workers?view=approvals",
                                 f"device:{row['target']}:{admin}",
                             )
             if newest != last:

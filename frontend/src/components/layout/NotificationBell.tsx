@@ -81,7 +81,13 @@ export function NotificationBell() {
               return (
                 <li key={item.id} className={`bell-item bell-${d.tone}${item.read ? ' read' : ''}`}>
                   <Link
-                    to={item.target ?? '/dashboard'}
+                    to={
+                      item.kind === 'device.request'
+                        ? '/workers?view=approvals'
+                        : item.kind.startsWith('account.') && item.kind !== 'account.request'
+                          ? '/workspace'
+                          : (item.target ?? '/workspace')
+                    }
                     onClick={() => {
                       if (!item.read) read.mutate({ ids: [item.id] });
                       close();

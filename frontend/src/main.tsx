@@ -9,6 +9,7 @@ import { loadRuntimeConfig } from './app/runtimeConfig';
 import { initializeIdentity } from './app/identity';
 import './index.css';
 import './product.css';
+import './workspace.css';
 async function start() {
   const config = await loadRuntimeConfig(import.meta.env.BASE_URL);
   if (!(await initializeIdentity(config))) return;

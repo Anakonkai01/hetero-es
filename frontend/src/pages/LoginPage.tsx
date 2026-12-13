@@ -1,12 +1,16 @@
+import { entryPath } from '../lib/entry';
 import { PreferencesControl, ProductMark, useProduct } from '@heteroes/product-ui';
 import { useState, type FormEvent } from 'react';
-import { Link, Navigate } from 'react-router';
+import { Link, Navigate, useSearchParams } from 'react-router';
 import { getRuntimeConfig } from '../app/runtimeConfig';
 import { signInWithIdentity } from '../app/identity';
 import { useSession } from '../app/session';
 import { LoadingState } from '../components/common/LoadingState';
 export function LoginPage() {
   const { t } = useProduct();
+  const [params] = useSearchParams();
+  const start = params.get('start');
+  const intent = start === 'research' || start === 'gpu' ? '?start=' + start : '';
   const { session, pending, signIn } = useSession();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -29,7 +33,7 @@ export function LoginPage() {
     setSending(true);
     setError('');
     try {
-      await signInWithIdentity();
+      await signInWithIdentity(start);
     } catch {
       setError(t('Could not sign in.'));
       setSending(false);
@@ -41,7 +45,10 @@ export function LoginPage() {
         <LoadingState />
       </div>
     );
-  if (session) return <Navigate to="/workspace" replace />;
+  if (session)
+    return (
+      <Navigate to={entryPath(session.user.accountStatus ?? 'PENDING', session.workspaces.length > 0, start)} replace />
+    );
   return (
     <div className="auth-layout">
       <aside className="auth-story">
@@ -127,7 +134,7 @@ export function LoginPage() {
               </button>
               {
                 <p className="auth-register">
-                  {t('New to this lab?')} <Link to="/register">{t('Create an account')}</Link>
+                  {t('New to this lab?')} <Link to={'/register' + intent}>{t('Create an account')}</Link>
                 </p>
               }
             </form>

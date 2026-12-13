@@ -1,11 +1,10 @@
 import { useProduct } from '@heteroes/product-ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { usePresentation } from '../../app/presentationContext';
 import { useSession } from '../../app/session';
 import { useExperiments } from '../../hooks/useExperiments';
 import { useWorkers } from '../../hooks/useWorkers';
-import { commandRank } from '../../lib/esExplain';
+import { commandRank } from '../../lib/commandRank';
 type Command = {
   id: string;
   label: string;
@@ -18,7 +17,6 @@ export function CommandPalette() {
   const { t, preferences, setPreferences } = useProduct();
   const navigate = useNavigate();
   const { session, signOut } = useSession();
-  const presentation = usePresentation();
   const experiments = useExperiments();
   const workers = useWorkers();
   const [open, setOpen] = useState(false);
@@ -48,32 +46,26 @@ export function CommandPalette() {
     const go = (to: string) => () => navigate(to);
     const pages: [string, string][] = [
       ['Home', '/'],
-      ['Get started', '/get-started'],
-      ['Dashboard', '/dashboard'],
       ['Workspace', '/workspace'],
-      ['Workers', '/workers'],
-      ['Models', '/models'],
+      ['GPU machines', '/workers'],
       ['Experiments', '/experiments'],
-      ['Artifacts', '/artifacts'],
-      ['Events', '/events'],
       ['Profile', '/profile'],
-      ['How it works', '/explain'],
+      ['Downloads', '/install'],
     ];
-    if (session?.user.platformAdmin) pages.push(['Operations', '/operations']);
+    if (session?.user.platformAdmin) pages.push(['Administration', '/operations']);
     const list: Command[] = pages.map(([label, to]) => ({
       id: `page:${to}`,
       label: t(label),
       group: t('Pages'),
       run: go(to),
     }));
-    list.push({ id: 'act:new', label: t('Create experiment'), group: t('Actions'), run: go('/experiments/new') });
+    list.push({
+      id: 'act:new',
+      label: t('Run with notebook'),
+      group: t('Actions'),
+      run: go('/install?section=notebook'),
+    });
     list.push(
-      {
-        id: 'act:present',
-        label: t(presentation.on ? 'Exit presentation' : 'Start presentation'),
-        group: t('Actions'),
-        run: presentation.toggle,
-      },
       {
         id: 'act:lang',
         label: preferences.language === 'vi' ? 'English' : 'Tiếng Việt',
@@ -108,18 +100,7 @@ export function CommandPalette() {
         run: go(`/workers/${worker.workerId}`),
       });
     return list;
-  }, [
-    t,
-    navigate,
-    session,
-    presentation.on,
-    presentation.toggle,
-    preferences,
-    setPreferences,
-    signOut,
-    experiments.data,
-    workers.data,
-  ]);
+  }, [t, navigate, session, preferences, setPreferences, signOut, experiments.data, workers.data]);
   const results = useMemo(() => commandRank(commands, query).slice(0, 12), [commands, query]);
   useEffect(() => {
     if (open) input.current?.focus();

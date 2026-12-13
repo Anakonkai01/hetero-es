@@ -68,10 +68,15 @@ def test_route_partition_is_exact_and_nonoverlapping_for_matching_features(tmp_p
             if role in ("devices", "storage", "scheduler"):
                 assert contract["mounts"] == []
         if storage and web:
-            expected = {(method, row["path"]): row["owner"] for row in BASELINE for method in row.get("methods", [])}
-            assert len(all_routes) == 111 and all_routes == set(expected)
+            expected = {
+                (method, row["path"]): row["owner"]
+                for row in BASELINE
+                if not row["path"].startswith("/api/v1/experiment-templates")
+                for method in row.get("methods", [])
+            }
+            assert len(all_routes) == 108 and all_routes == set(expected)
             assert {role: len(product(contracts[role])) for role in ("api", "devices", "storage")} == {
-                "api": 67,
+                "api": 64,
                 "devices": 21,
                 "storage": 23,
             }
@@ -125,6 +130,6 @@ def test_route_export_is_machine_readable_and_uses_only_isolated_state():
     )
     contract = json.loads(completed.stdout)
     assert contract["version"] == 1
-    assert Counter(row["owner"] for row in contract["product"]) == {"api": 67, "devices": 21, "storage": 23}
-    assert len(contract["product"]) == 111
+    assert Counter(row["owner"] for row in contract["product"]) == {"api": 64, "devices": 21, "storage": 23}
+    assert len(contract["product"]) == 108
     assert contract["mounts"] == [{"path": "/assets", "owner": "api"}, {"path": "/downloads", "owner": "api"}]

@@ -5,20 +5,12 @@ import { emptyLiveText } from '../../lib/liveEmpty';
 import { EmptyState } from '../common/EmptyState';
 import { ErrorState } from '../common/ErrorState';
 import { LoadingState } from '../common/LoadingState';
-import { RunLiveView, type LiveVariant } from './RunLiveView';
+import { RunLiveView } from './RunLiveView';
 
 const FINISHED = ['COMPLETED', 'CANCELLED', 'FAILED'];
 
 /** Fetches (and keeps fresh) the timeline of one experiment and shows it live, or as a replay once it has finished. */
-export function ExperimentLive({
-  experimentId,
-  status,
-  variant = 'full',
-}: {
-  experimentId: string;
-  status: string;
-  variant?: LiveVariant;
-}) {
+export function ExperimentLive({ experimentId, status }: { experimentId: string; status: string }) {
   const { t } = useProduct();
   const { timeline, source, clockOffsetMs } = useRunTimeline(experimentId);
   // Someone who watched this run while it was running should not see it rewind to the start when it ends.
@@ -40,7 +32,6 @@ export function ExperimentLive({
       source={source}
       clockOffsetMs={clockOffsetMs}
       title={timeline.experiment.name ?? undefined}
-      variant={variant}
       afterLive={watchedLive}
     />
   );

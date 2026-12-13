@@ -4,9 +4,6 @@ import { translations } from '../../packages/product-ui/src/translations.ts';
 import { TEMPLATES } from '../src/lib/notificationText.ts';
 import { AUDIT_TEMPLATES } from '../src/lib/auditOutcomes.ts';
 import { DEVICE_WAITS, describeEvent } from '../src/lib/eventText.ts';
-import { BUILT_IN } from '../src/lib/templates.ts';
-import { GLOSSARY } from '../src/lib/glossary.ts';
-import { presentationScenes } from '../src/lib/presentationScenes.ts';
 
 // Texts chosen at run time (tables of sentences) cannot be seen by scripts/check-i18n.mjs, so they are checked here.
 const EVENT_TYPES = [
@@ -89,27 +86,6 @@ test('every reason a device can give for waiting has a Vietnamese sentence with 
     assert.ok(translations[template], reason);
     assert.deepEqual(Object.keys(params), [], reason);
   }
-});
-
-test('the built-in template names are translated', () => {
-  for (const { name } of BUILT_IN) assert.ok(translations[name], name);
-});
-
-test('every glossary word and definition is translated', () => {
-  for (const [word, definition] of Object.entries(GLOSSARY)) {
-    assert.ok(translations[word], word);
-    assert.ok(translations[definition], definition);
-  }
-});
-
-test('every presentation scene label is translated', () => {
-  const scenes = presentationScenes([
-    { experimentId: 'a', status: 'RUNNING', workerIds: ['x'], createdAt: '1' },
-    { experimentId: 'b', status: 'COMPLETED', workerIds: ['x', 'y'], createdAt: '2' },
-    { experimentId: 'c', status: 'COMPLETED', workerIds: ['x'], createdAt: '3' },
-  ]);
-  for (const { label } of scenes) assert.ok(translations[label], label);
-  assert.ok(translations['Replay of a real run']);
 });
 
 test('every readable text in the status tables (labels, tooltips, legends, hints) is translated', async () => {

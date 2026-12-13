@@ -184,5 +184,5 @@ def test_a_device_waiting_for_approval_is_announced_to_administrators_while_it_i
     enroll((client, store, runtime, admin), "quang-3060", name="Quang 3060")
     items = listing(client, admin)["items"]
     assert [(i["kind"], i["params"]) for i in items] == [("device.request", {"name": "Quang 3060"})]
-    assert items[0]["target"] == "/operations"
+    assert items[0]["target"] == "/workers?view=approvals"
     assert listing(client, participant)["items"] == []

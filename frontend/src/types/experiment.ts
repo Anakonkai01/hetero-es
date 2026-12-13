@@ -150,37 +150,3 @@ export interface Experiment extends Partial<V3Settings> {
   startedAt?: string;
   completedAt?: string;
 }
-
-export interface CreateExperimentRequest extends Partial<V3Settings> {
-  continueFrom?: ContinuationReference;
-  auditRate?: number;
-  hardCapSeconds?: number;
-  stallSeconds?: number;
-  recipeVersion?: number;
-  batchSize?: number;
-  batchSeed?: number;
-  sigmaSchedule?: string;
-  sigmaMinimum?: number;
-  maxNewTokens?: number;
-  validationInterval?: number;
-  name: string;
-  modelName: string;
-  schedulerPolicy: SchedulerPolicy;
-  syncMode: SyncMode;
-  allowJoin?: boolean;
-  workerIds?: string[];
-  coordinatorDeviceId?: string;
-  backupPolicy?: { interval: number; retain: number };
-  requestedBackupPolicy?: { interval: number; retain: number };
-  waitingReason?: string;
-  cloudSync?: { status: string; lastCloudGeneration?: number; errorType?: string };
-  modelArtifactId?: string;
-  task?: string;
-  maxGenerations?: number;
-  candidatesPerGeneration?: number;
-  datasetIds?: string[];
-  alpha?: number;
-  sigma?: number;
-  decodeEngine?: string;
-  evalDtype?: 'float16'; // only with the strict decoder (ADR-013)
-}

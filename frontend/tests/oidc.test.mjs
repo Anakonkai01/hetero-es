@@ -118,12 +118,26 @@ function fakeManager() {
   };
 }
 
+test('only known entry points survive a round trip through the identity provider', async () => {
+  for (const [state, target] of [
+    ['gpu', '?start=gpu'],
+    ['research', '?start=research'],
+    ['https://bad.invalid', ''],
+  ]) {
+    const browser = fakeBrowser('/lab/oidc/callback');
+    const manager = fakeManager();
+    manager.signinRedirectCallback = async () => ({ state });
+    await initializeIdentity(oidc, browser, () => manager);
+    assert.deepEqual(browser.replaced, ['/lab/login' + target]);
+  }
+});
+
 test('callback is processed before session queries and code/state disappear from the address bar, including failures', async () => {
   const browser = fakeBrowser('/lab/oidc/callback');
   const manager = fakeManager();
   await initializeIdentity(oidc, browser, () => manager);
   assert.equal(getAccessToken(), 'renewed-in-memory');
-  assert.deepEqual(browser.replaced, ['/lab/workspace']);
+  assert.deepEqual(browser.replaced, ['/lab/login']);
   manager.handlers.loaded({ access_token: 'rotated' });
   assert.equal(getAccessToken(), 'rotated');
   manager.handlers.expired();

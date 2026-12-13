@@ -32,7 +32,7 @@ export function ExperimentsPage() {
   const { t } = useProduct();
   const query = useExperiments();
   const archive = useAccessMutation(archiveExperiment);
-  const [view, setView] = useState('grid');
+  const [view, setView] = useState('list');
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<StatusFilter>('all');
   const [sort, setSort] = useState<SortOrder>('new');
@@ -66,14 +66,26 @@ export function ExperimentsPage() {
         title={t('Experiments')}
         description={t('Experiments in the selected workspace.')}
         actions={
-          <Link className="btn pri" to="/experiments/new">
+          <Link className="btn pri" to="/install?section=notebook">
             <PlusIcon />
-            {t('Create experiment')}
+            {t('Run with notebook')}
           </Link>
         }
       />
 
       <div className="section-title">
+        <div className="run-counts">
+          <span>
+            <b>{experiments.filter((e) => ['RUNNING', 'STARTING', 'RECOVERING'].includes(e.status)).length}</b>{' '}
+            {t('Active')}
+          </span>
+          <span>
+            <b>{experiments.filter((e) => e.status === 'QUEUED').length}</b> {t('Queued')}
+          </span>
+          <span>
+            <b>{experiments.filter((e) => e.status === 'COMPLETED').length}</b> {t('Completed')}
+          </span>
+        </div>
         <span className="hint">
           {experiments.length} {t('recorded experiments')}
         </span>
@@ -94,7 +106,7 @@ export function ExperimentsPage() {
           </button>
         </div>
       </div>
-      {<LabQueue />}
+      <LabQueue />
       {archive.error && (
         <div className="note err" role="alert">
           {archive.error.message}
@@ -124,7 +136,7 @@ export function ExperimentsPage() {
               <option value="all">{t('All')}</option>
               {statusOptions.map((option) => (
                 <option key={option} value={option}>
-                  {option}
+                  {t(option)}
                 </option>
               ))}
             </select>
@@ -144,9 +156,9 @@ export function ExperimentsPage() {
         </div>
 
         {experiments.length === 0 ? (
-          <EmptyState title={t('No experiments yet')} message="Create your first experiment to start an ES run.">
-            <Link className="btn pri" to="/experiments/new">
-              {t('Create experiment')}
+          <EmptyState title={t('No experiments yet')} message="Open the notebook to submit your first experiment.">
+            <Link className="btn pri" to="/install?section=notebook">
+              {t('Run with notebook')}
             </Link>
           </EmptyState>
         ) : rows.length === 0 ? (
@@ -165,10 +177,11 @@ export function ExperimentsPage() {
                   <label className="compare-pick compare-pick-card">
                     <input
                       type="checkbox"
+                      disabled={picked.length >= 5 && !picked.includes(e.experimentId)}
                       checked={picked.includes(e.experimentId)}
                       onChange={() => toggle(e.experimentId)}
                     />{' '}
-                    {t('Compare')}
+                    {t('Select for comparison')}
                   </label>
                 }
                 <RunCard experiment={e} />
@@ -205,14 +218,15 @@ export function ExperimentsPage() {
             {picked.length} {t('selected')}
             {picked.length < 2 ? ` · ${t('pick one more')}` : ''}
           </span>
-          <button
-            type="button"
-            className="btn pri"
-            disabled={picked.length < 2}
-            onClick={() => navigate(`/experiments/compare?ids=${picked.join(',')}`)}
-          >
-            {t('Compare')}
-          </button>
+          {picked.length >= 2 && (
+            <button
+              type="button"
+              className="btn pri"
+              onClick={() => navigate('/experiments/compare?ids=' + picked.join(','))}
+            >
+              {t('Compare')}
+            </button>
+          )}
           <button type="button" className="btn" onClick={() => setPicked([])}>
             {t('Clear')}
           </button>

@@ -19,7 +19,6 @@ from starlette.concurrency import run_in_threadpool
 from ..services.store import Store
 from ..api.lab import install_lab_routes
 from ..api.live import LiveStreams
-from ..api.templates import install_routes as install_template_routes
 from ..api.notifications import install_routes as install_notification_routes
 from backend.core.throttle import Throttle
 from ..api.security import local_user, workspace_scope
@@ -155,7 +154,6 @@ def create_app(
     install_history_routes(registration, store, runtime, scoped, visible, authorized)
 
     install_lab_routes(registration, store, user, scoped, runtime)
-    install_template_routes(registration, store, scoped)
     install_notification_routes(registration, store, user)
     from ..api.devices import install_routes as install_device_routes
 

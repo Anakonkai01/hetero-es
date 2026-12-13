@@ -1,17 +1,17 @@
 import { Status, useProduct } from '@heteroes/product-ui';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
-import { apiGet, apiPatch, apiPost } from '../api/client';
+import { apiPatch, apiPost } from '../api/client';
 import { getRuntimeConfig } from '../app/runtimeConfig';
 import { useSession } from '../app/session';
 import { PageHeader } from '../components/ui/PageHeader';
-import type { User, WorkspaceInvitation } from '../types/access';
+import type { User } from '../types/access';
 
 export function LabProfile() {
   const { t } = useProduct();
   const { session, refreshSession } = useSession();
   const user = session!.user;
-  const cache = useQueryClient();
+
   const [displayName, setName] = useState(user.displayName);
   const [email, setEmail] = useState(user.email ?? '');
   const [bio, setBio] = useState(user.bio ?? '');
@@ -29,19 +29,6 @@ export function LabProfile() {
     },
   });
   const revoke = useMutation({ mutationFn: () => apiPost('/api/v1/auth/revoke-other-sessions') });
-  const invitations = useQuery({
-    queryKey: ['lab-invitations', user.userId],
-    queryFn: () => apiGet<WorkspaceInvitation[]>('/api/v1/my-invitations'),
-    enabled: user.accountStatus === 'ACTIVE',
-    refetchInterval: 5000,
-  });
-  const accept = useMutation({
-    mutationFn: (id: string) => apiPost(`/api/v1/my-invitations/${id}/accept`),
-    onSuccess: async () => {
-      await refreshSession();
-      await cache.invalidateQueries({ queryKey: ['lab-invitations'] });
-    },
-  });
   return (
     <>
       <PageHeader title={t('Profile')} description={`${t('Account status:')} ${t(user.accountStatus ?? 'Unknown')}`} />
@@ -155,31 +142,6 @@ export function LabProfile() {
           )}
         </section>
       </div>
-      {user.accountStatus === 'ACTIVE' && (
-        <section className="card">
-          <div className="ch">
-            <h2>{t('Workspace invitations')}</h2>
-          </div>
-          <div className="cb demo-form">
-            {invitations.isPending && <p>{t('Loading invitations…')}</p>}
-            {invitations.error && <p role="alert">{invitations.error.message}</p>}
-            {invitations.data?.length === 0 && <p>{t('No pending invitations.')}</p>}
-            {invitations.data?.map((i) => (
-              <div key={i.invitationId}>
-                <b>{i.workspaceName}</b>{' '}
-                <button
-                  className="btn accent"
-                  disabled={accept.isPending}
-                  onClick={() => accept.mutate(i.invitationId)}
-                >
-                  {t('Accept invitation')}
-                </button>
-              </div>
-            ))}
-            {accept.error && <p role="alert">{accept.error.message}</p>}
-          </div>
-        </section>
-      )}
     </>
   );
 }

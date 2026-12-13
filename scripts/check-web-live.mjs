@@ -44,7 +44,7 @@ try {
     await page_.goto(base + '/experiments');
     await page_.locator('a', { hasText: name, hasNotText: avoid }).first().waitFor();
     await page_.locator('a', { hasText: name, hasNotText: avoid }).first().click();
-    await page_.getByRole('tab', { name: 'Live and replay' }).click();
+    await page_.getByRole('tab', { name: 'Monitor' }).click();
     await page_.locator('.lv').waitFor();
   };
   const stat = async (label) =>

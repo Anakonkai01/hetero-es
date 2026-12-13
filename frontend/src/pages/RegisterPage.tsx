@@ -1,6 +1,7 @@
+import { entryPath } from '../lib/entry';
 import { PreferencesControl, ProductMark, useProduct } from '@heteroes/product-ui';
 import { useState, type FormEvent } from 'react';
-import { Link, Navigate } from 'react-router';
+import { Link, Navigate, useSearchParams } from 'react-router';
 import { apiPost } from '../api/client';
 import { useSession } from '../app/session';
 
@@ -8,6 +9,9 @@ const MIN_PASSWORD = 8;
 
 export function RegisterPage() {
   const { t } = useProduct();
+  const [params] = useSearchParams();
+  const start = params.get('start');
+  const intent = start === 'research' || start === 'gpu' ? '?start=' + start : '';
   const { session, signIn } = useSession();
   const [username, setUsername] = useState('');
   const [displayName, setName] = useState('');
@@ -32,7 +36,10 @@ export function RegisterPage() {
       setSending(false);
     }
   }
-  if (session) return <Navigate to="/get-started" replace />;
+  if (session)
+    return (
+      <Navigate to={entryPath(session.user.accountStatus ?? 'PENDING', session.workspaces.length > 0, start)} replace />
+    );
   return (
     <div className="auth-layout">
       <aside className="auth-story">
@@ -118,7 +125,7 @@ export function RegisterPage() {
             <button className="btn pri auth-submit" disabled={sending}>
               {sending ? t('Registering…') : t('Register')}
             </button>
-            <Link to="/login">{t('Back to sign in')}</Link>
+            <Link to={'/login' + intent}>{t('Back to sign in')}</Link>
           </form>
         </section>
         <footer className="auth-bottom">HeteroES · {t('Local lab, connected resources.')}</footer>

@@ -1,7 +1,8 @@
+import type { WorkspaceInvitation } from '../types/access';
 import { useProduct } from '@heteroes/product-ui';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, Navigate, useSearchParams } from 'react-router';
 import { apiGet, apiPost } from '../api/client';
 import { useSession } from '../app/session';
 import { DashboardIcon, PlusIcon } from '../components/ui/Icons';
@@ -11,6 +12,8 @@ import { useAccessMutation } from '../hooks/useAccess';
 export function WorkspaceListPage() {
   const { t } = useProduct();
   const { session, selectWorkspace, refreshSession } = useSession();
+  const [params] = useSearchParams();
+  const start = params.get('start');
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [view, setView] = useState('grid');
@@ -31,6 +34,23 @@ export function WorkspaceListPage() {
   const ask = useAccessMutation((workspaceId: string) =>
     apiPost(`/api/v1/workspaces/${workspaceId}/join-requests`, {}),
   );
+  const user = session!.user;
+  const invitations = useQuery({
+    queryKey: ['lab-invitations', user.userId],
+    queryFn: () => apiGet<WorkspaceInvitation[]>('/api/v1/my-invitations'),
+    enabled: user.accountStatus === 'ACTIVE',
+    refetchInterval: 5000,
+  });
+  const accept = useMutation({
+    mutationFn: (id: string) => apiPost(`/api/v1/my-invitations/${id}/accept`),
+    onSuccess: async () => {
+      await refreshSession();
+      await cache.invalidateQueries({ queryKey: ['lab-invitations'] });
+    },
+  });
+  if (user.accountStatus === 'ACTIVE' && start === 'gpu') return <Navigate replace to="/workers?view=mine" />;
+  if (user.accountStatus === 'ACTIVE' && start === 'research' && workspaces.length)
+    return <Navigate replace to="/install?section=notebook" />;
   const joinable = (listed.data ?? []).filter((w) => !w.member);
   return (
     <>
@@ -65,12 +85,30 @@ export function WorkspaceListPage() {
           <Link to="/profile">{t('profile')}</Link>.
         </div>
       )}
-      {session?.user.accountStatus === 'ACTIVE' && !workspaces.length && (
-        <p>
-          {t('Join a workspace from the invitations on your')}
-          <Link to="/profile">{t('profile')}</Link>
-          {t(', or request permission to create one.')}
-        </p>
+      {user.accountStatus === 'ACTIVE' && (!workspaces.length || !!invitations.data?.length || invitations.isError) && (
+        <section className="card">
+          <div className="ch">
+            <h2>{t('Workspace invitations')}</h2>
+          </div>
+          <div className="cb demo-form">
+            {invitations.isPending && <p>{t('Loading invitations…')}</p>}
+            {invitations.error && <p role="alert">{invitations.error.message}</p>}
+            {invitations.data?.length === 0 && <p>{t('No pending invitations.')}</p>}
+            {invitations.data?.map((i) => (
+              <div key={i.invitationId}>
+                <b>{i.workspaceName}</b>{' '}
+                <button
+                  className="btn accent"
+                  disabled={accept.isPending}
+                  onClick={() => accept.mutate(i.invitationId)}
+                >
+                  {t('Accept invitation')}
+                </button>
+              </div>
+            ))}
+            {accept.error && <p role="alert">{accept.error.message}</p>}
+          </div>
+        </section>
       )}
       <div className="workspace-summary-strip">
         <span>
@@ -131,7 +169,7 @@ export function WorkspaceListPage() {
       {joinable.length > 0 && (
         <section className="card">
           <div className="ch">
-            <h2>{t('Labs you can ask to join')}</h2>
+            <h2>{t('Workspaces you can ask to join')}</h2>
           </div>
           <div className="cb">
             {joinable.map((w) => (
@@ -162,9 +200,14 @@ export function WorkspaceListPage() {
           </div>
         </section>
       )}
-      {!workspaces.length && (
+      {listed.error && <p role="alert">{listed.error.message}</p>}
+      {!workspaces.length && user.accountStatus === 'ACTIVE' && !joinable.length && !invitations.data?.length && (
         <div className="empty">
           <b>{t('No workspaces')}</b>
+          <p>
+            {t('Ask a workspace administrator for an invitation. Share your username and accept the invitation here.')}{' '}
+            <b>@{user.username}</b>
+          </p>
         </div>
       )}
       {creating && (

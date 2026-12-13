@@ -17,8 +17,8 @@ export function ObjectNotFound({ backTo, backLabel }: ObjectNotFoundProps) {
           <Link className="btn pri" to={backTo}>
             {backLabel}
           </Link>
-          <Link className="btn" to="/dashboard">
-            {t('Back to Dashboard')}
+          <Link className="btn" to="/workspace">
+            {t('Workspaces')}
           </Link>
         </span>
       </div>

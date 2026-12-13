@@ -2,7 +2,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { AppStateProvider } from './AppStateProvider';
 import { SessionProvider } from './SessionProvider';
-import { PresentationProvider } from './presentation';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -21,9 +20,7 @@ export function AppProviders({ children }: AppProvidersProps) {
   return (
     <QueryClientProvider client={queryClient}>
       <SessionProvider>
-        <PresentationProvider>
-          <AppStateProvider>{children}</AppStateProvider>
-        </PresentationProvider>
+        <AppStateProvider>{children}</AppStateProvider>
       </SessionProvider>
     </QueryClientProvider>
   );

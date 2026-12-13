@@ -1,10 +1,9 @@
 import { MembershipPanel } from './MembershipPanel';
-import { RuntimeConfiguration } from './RuntimeConfiguration';
 import { useProduct } from '@heteroes/product-ui';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { apiPatch, apiPost } from '../../api/client';
-import { archiveExperiment, requestExperimentCancel, submitExperiment, updateExperiment } from '../../api/experiments';
+import { archiveExperiment, requestExperimentCancel, submitExperiment } from '../../api/experiments';
 import { useSession } from '../../app/session';
 import { useAccessMutation } from '../../hooks/useAccess';
 import type { Experiment } from '../../types/experiment';
@@ -17,8 +16,6 @@ export function RuntimeControls({ experiment: e }: { experiment: Experiment }) {
   const pause = useAccessMutation((id: string) => apiPost(`/api/v1/experiments/${id}/pause`));
   const resume = useAccessMutation((id: string) => apiPost(`/api/v1/experiments/${id}/resume`));
   const archive = useAccessMutation(archiveExperiment);
-  const edit = useAccessMutation(updateExperiment);
-  const [editing, setEditing] = useState(false);
   const policy = useAccessMutation((value: { interval: number; retain: number }) =>
     apiPatch(`/api/v1/experiments/${e.experimentId}/backup-policy`, value),
   );
@@ -28,9 +25,8 @@ export function RuntimeControls({ experiment: e }: { experiment: Experiment }) {
   const [backupRetain, setBackupRetain] = useState(e.requestedBackupPolicy?.retain ?? e.backupPolicy?.retain ?? 3);
   const permitted = e.ownerUserId === session?.user.userId || workspace?.role === 'ADMIN';
   const terminal = ['COMPLETED', 'CANCELLED', 'FAILED', 'DRAFT'].includes(e.status);
-  const error = submit.error ?? cancel.error ?? archive.error ?? edit.error ?? pause.error ?? resume.error;
-  const busy =
-    submit.isPending || cancel.isPending || archive.isPending || edit.isPending || pause.isPending || resume.isPending;
+  const error = submit.error ?? cancel.error ?? archive.error ?? pause.error ?? resume.error;
+  const busy = submit.isPending || cancel.isPending || archive.isPending || pause.isPending || resume.isPending;
   return (
     <section className="card experiment-management" aria-label={t('Experiment management')}>
       <div className="cb demo-form">
@@ -52,9 +48,6 @@ export function RuntimeControls({ experiment: e }: { experiment: Experiment }) {
             <div className="acts mgmt-actions">
               {e.status === 'DRAFT' && (
                 <>
-                  <button className="btn" disabled={busy} onClick={() => setEditing(!editing)}>
-                    {t('Edit configuration')}
-                  </button>
                   <button
                     className="btn pri"
                     disabled={busy}
@@ -172,16 +165,6 @@ export function RuntimeControls({ experiment: e }: { experiment: Experiment }) {
               </form>
             </div>
           </details>
-        )}
-        {editing && e.status === 'DRAFT' && (
-          <RuntimeConfiguration
-            initial={e}
-            pending={edit.isPending}
-            onSave={async (configuration) => {
-              await edit.mutateAsync({ experimentId: e.experimentId, configuration });
-              setEditing(false);
-            }}
-          />
         )}
       </div>
     </section>

@@ -1,3 +1,4 @@
+import { fixtureDevice } from './browser-device-fixture.mjs';
 /** Model compatibility controls against a disposable CPU lab. Synthetic reports are never GPU acceptance. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -45,30 +46,7 @@ try {
     workerId: 'model-check-fixture',
     displayName: 'Model check computer',
     computeUrl: 'http://127.0.0.1:18769',
-    selfTest: {
-      passed: true,
-      gpuName: 'CPU fixture only',
-      vramTotalMb: 1024,
-      noiseVersion: 'pcg64_u32_to_f16_normal_quantile_v2',
-      supportedNoiseEngines: {
-        pcg64_u32_to_f16_normal_quantile_v2: 'e80f079ca06fd3e2fcae7b41583aedd8b407e65c196677d5da54c1dc6de02bb4',
-      },
-      gpuUUID: 'GPU-00000000-0000-4000-8000-000000000009',
-      recipeVersions: [3],
-      qualifiedModelHashes: ['f'.repeat(64)],
-      compatibility: {
-        recipeV3: {
-          passed: true,
-          repeatIdentical: true,
-          modelManifestHash: 'f'.repeat(64),
-          recipeHash: 'a'.repeat(64),
-          parentSha256: 'b'.repeat(64),
-          restoredSha256: 'b'.repeat(64),
-          perturbedSha256: 'c'.repeat(64),
-          outputsHash: 'd'.repeat(64),
-        },
-      },
-    },
+    ...fixtureDevice,
   });
   assert.ok(
     (
@@ -86,10 +64,9 @@ try {
   const poll = (changes = {}) =>
     post('/api/v1/device/poll', { bootId: 'fixture-boot', contribution: true, ...changes }, auth);
   await poll();
-  await page.goto(base + '/models');
+  await page.goto(base + '/workers/model-check-fixture');
+  await page.locator('[data-model-checks] summary').first().click();
   const card = page.locator(`[data-model-id="${model.id}"]`);
-  const select = card.getByLabel('Device for model check');
-  await select.selectOption(device.deviceId);
   assert.equal(await card.getByRole('button', { name: 'Check compatibility', exact: true }).isDisabled(), true);
   await post('/api/v1/devices/' + device.deviceId + '/contribution', { enabled: true, bootId: 'fixture-boot' });
   await poll();

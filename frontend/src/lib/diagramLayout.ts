@@ -9,7 +9,7 @@ const COORD_W = 300,
   COORD_Y = 14,
   ROW_TOP = 172;
 
-/** `narrow` is for small spaces (the home page): a smaller canvas so the text stays readable when it is scaled down to fit. */
+/** `narrow` is for small screens: a smaller canvas so the text stays readable when it is scaled down to fit. */
 export function layoutWorkers(count: number, narrow = false): DiagramLayout {
   const BASE_WIDTH = narrow ? 600 : 960,
     CARD_W = narrow ? 172 : 214,

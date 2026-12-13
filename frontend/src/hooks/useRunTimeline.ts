@@ -3,12 +3,11 @@ import { apiGet, readStream } from '../api/client';
 import { applyDelta, type Timeline } from '../lib/runFrame';
 
 export type TimelineSource = 'loading' | 'stream' | 'polling' | 'done' | 'error';
-const POLL_MS = 2500;
-const RETRY_STREAM_MS = 15000;
+import { followTimeline } from '../lib/followTimeline';
 
 /**
  * The timeline of one run, kept fresh while it runs: pushed over the event stream, with a quiet fall-back to polling
- * (and a periodic attempt to get the stream back) so a proxy that buffers or a dropped connection never leaves a blank screen.
+ * so a proxy that buffers or a dropped connection never leaves a blank screen.
  */
 export function useRunTimeline(
   runId: string,
@@ -28,73 +27,32 @@ export function useRunTimeline(
 
   useEffect(() => {
     if (!enabled || !runId) return;
-    const stop = new AbortController();
-    let timer: ReturnType<typeof setTimeout> | undefined;
     latest.current = undefined;
-
-    const accept = (incoming: Timeline) => {
-      const next = applyDelta(latest.current, incoming);
-      if (next !== latest.current) {
-        latest.current = next;
-        setTimeline(next);
-        // How far this computer's clock is from the server's, so "now" on screen means the server's now.
-        setOffset(next.nowMs - Date.now());
-      }
-    };
-    const finished = (value: Timeline) => ['COMPLETED', 'CANCELLED', 'FAILED'].includes(value.experiment.status ?? '');
-
-    const poll = async () => {
-      try {
-        const value = await apiGet<Timeline>(`/api/v1/experiments/${encodeURIComponent(runId)}/timeline`);
-        if (stop.signal.aborted) return;
-        accept(value);
-        if (finished(value)) {
-          setSource('done');
-          return;
-        }
-        setSource('polling');
-      } catch {
-        if (stop.signal.aborted) return;
-        setSource(latest.current ? 'polling' : 'error');
-      }
-      timer = setTimeout(() => void cycle(), POLL_MS);
-    };
-
-    let lastStreamTry = 0;
-    const cycle = async () => {
-      if (stop.signal.aborted) return;
-      if (Date.now() - lastStreamTry < RETRY_STREAM_MS) return poll();
-      lastStreamTry = Date.now();
-      let ended = false;
-      try {
-        await readStream(
-          `/api/v1/experiments/${encodeURIComponent(runId)}/stream`,
+    const path = '/api/v1/experiments/' + encodeURIComponent(runId);
+    return followTimeline<Timeline>({
+      quick: window.location.hostname.endsWith('.trycloudflare.com'),
+      stream: (signal, receive) =>
+        readStream(
+          path + '/stream',
           (message) => {
-            if (message.event === 'timeline') {
-              accept(JSON.parse(message.data) as Timeline);
-              setSource('stream');
-            }
-            if (message.event === 'end') ended = true;
+            if (message.event === 'timeline') receive(JSON.parse(message.data) as Timeline);
           },
-          stop.signal,
-        );
-      } catch {
-        if (stop.signal.aborted) return;
-      }
-      if (stop.signal.aborted) return;
-      if (ended) {
-        setSource('done');
-        return;
-      }
-      return poll();
-    };
-
-    void cycle();
-    return () => {
-      stop.abort();
-      if (timer) clearTimeout(timer);
-    };
+          signal,
+        ),
+      poll: (signal) => apiGet<Timeline>(path + '/timeline', signal),
+      accept: (incoming, transport) => {
+        const next = applyDelta(latest.current, incoming);
+        if (next !== latest.current) {
+          latest.current = next;
+          setTimeline(next);
+          setOffset(next.nowMs - Date.now());
+        }
+        const done = ['COMPLETED', 'CANCELLED', 'FAILED'].includes(next.experiment.status ?? '');
+        setSource(done ? 'done' : transport);
+        return done;
+      },
+      failed: () => setSource('error'),
+    });
   }, [runId, enabled]);
-
   return { timeline, source, clockOffsetMs };
 }

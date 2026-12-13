@@ -8,8 +8,8 @@ export function NotFoundPage() {
       <div className="empty">
         <b>{t('Page not found')}</b>
         <span>{t('The page you are looking for does not exist.')}</span>
-        <Link className="btn pri" to="/dashboard">
-          {t('Back to Dashboard')}
+        <Link className="btn pri" to="/workspace">
+          {t('Workspaces')}
         </Link>
       </div>
     </div>

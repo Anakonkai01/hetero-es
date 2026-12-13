@@ -1,10 +1,10 @@
+import type { User } from '../types/access';
+import { Link } from 'react-router';
 import { ResourceTelemetry, Status, useProduct, type ResourceObservation } from '@heteroes/product-ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { apiDelete, apiGet, apiPatch, apiPost } from '../api/client';
 import { useSession } from '../app/session';
-import { LinuxWorkerCommand } from '../components/common/LinuxWorkerCommand';
-import { useInstallerManifest } from '../hooks/useInstallerManifest';
 import {
   canRemoveDevice,
   defaultApprovalWorkspace,
@@ -25,6 +25,7 @@ export interface Device {
   lastSeen: number;
   connectionStatus: string;
   contributionEnabled: boolean;
+  contributionDesired?: boolean;
   keepContributionAfterReboot?: boolean;
   workspaceId: string | null;
   ownerWorkspaces?: { workspaceId: string; name: string }[];
@@ -108,9 +109,19 @@ function DeviceTitle({ device, editable, save }: { device: Device; editable: boo
 }
 export function LabDevices({ administration = false }: { administration?: boolean }) {
   const { t, preferences } = useProduct();
-  const { session } = useSession();
+  const { session, workspace } = useSession();
+  const accounts = useQuery({
+    queryKey: ['platform-users', session?.user.userId],
+    queryFn: () => apiGet<User[]>('/api/v1/platform/users'),
+    enabled: administration && !!session?.user.platformAdmin,
+  });
+  const owners = new Map(accounts.data?.map((user) => [user.userId, user.username]));
+  const ownerMissing = (d: Device) => !d.ownerWorkspaces?.some((w) => w.workspaceId === workspace?.workspaceId);
+  const selectedWorkspace = (d: Device) => {
+    const requested = approvalTarget[d.deviceId];
+    return d.ownerWorkspaces?.some((w) => w.workspaceId === requested) ? requested : defaultApprovalWorkspace(d);
+  };
   const cache = useQueryClient();
-  const installer = useInstallerManifest();
   const devices = useQuery({
     queryKey: ['devices', session?.user.userId, administration],
     queryFn: () => apiGet<Device[]>(administration ? '/api/v1/platform/devices' : '/api/v1/devices'),
@@ -161,41 +172,32 @@ export function LabDevices({ administration = false }: { administration?: boolea
         {!administration && (
           <div className="pairing-panel">
             <div>
-              <b>{t('Add a GPU computer')}</b>
-              {installer.data && (
-                <div className="acts">
-                  {installer.data.installers.map((item) => (
-                    <a className="btn" key={item.platform} href={item.url} download={item.name}>
-                      {t(
-                        item.platform === 'windows'
-                          ? 'Download Windows app'
-                          : item.platform === 'linux-appimage'
-                            ? 'Download AppImage'
-                            : 'Download Linux app',
-                      )}
-                    </a>
-                  ))}
-                </div>
+              <h3>{t('Pair a GPU')}</h3>
+              <ol className="pair-steps">
+                <li>
+                  <Link className="link" to="/install?section=worker">
+                    {t('Install the worker')}
+                  </Link>{' '}
+                  {t('on the computer with the GPU.')}
+                </li>
+                <li>{t('When the terminal asks, paste a new code. The Windows app pairs automatically.')}</li>
+                <li>
+                  <Link className="link" to="/workspace">
+                    {t('Join a workspace')}
+                  </Link>{' '}
+                  {t('before approval. You can pair first. The lab administrator approves this GPU here.')}
+                </li>
+                <li>{t('Once approved, turn contribution ON when you are ready.')}</li>
+              </ol>
+              {session?.user.platformAdmin && (
+                <Link className="link" to="/workers?view=approvals">
+                  {t('Device approval')} →
+                </Link>
               )}
-              {(installer.isError || installer.data?.installers.length === 0) && (
-                <p className="hint">
-                  {t(
-                    'Worker downloads are unavailable on this server. Ask your administrator for the current installer.',
-                  )}
-                </p>
-              )}
-              <p>
-                {t(
-                  'Install HeteroES Worker, sign in, run the compatibility check and pair your device. An administrator approves it here.',
-                )}
-              </p>
-              <p>
-                {t('The desktop app creates its own one-use pairing code. This code is for an existing device agent.')}
-              </p>
-              <LinuxWorkerCommand manifest={installer.data} />
             </div>
             <div>
-              <button className="btn" disabled={pairing.isPending} onClick={() => pairing.mutate()}>
+              <p className="hint">{t('One code pairs one device and expires after 10 minutes.')}</p>
+              <button className="btn pri" disabled={pairing.isPending} onClick={() => pairing.mutate()}>
                 {t('Create pairing code')}
               </button>
               {code && (
@@ -246,54 +248,93 @@ export function LabDevices({ administration = false }: { administration?: boolea
               <p className="device-identity">
                 {d.workerId} · {t(d.selfTest.coordinator ? 'Coordinator capable' : 'Worker')}
               </p>
+              {administration && owners.has(d.ownerUserId) && (
+                <p>
+                  {t('Device owner')} · <b>@{owners.get(d.ownerUserId)}</b>
+                </p>
+              )}
               <div className="device-statuses">
                 <Status value={d.approvalStatus} />
                 <Status value={d.connectionStatus} />
+                {d.contributionDesired && !d.contributionEnabled && (
+                  <span className="hint" role="status">
+                    {t('Waiting for the worker to confirm contribution.')}
+                  </span>
+                )}
                 <Status value={d.contributionEnabled ? 'ON' : 'OFF'} />
                 <Status value={d.allocatedTo ? 'Allocated' : 'Idle'} />
               </div>
+              {d.approvalStatus === 'PENDING' && (
+                <p className="note">
+                  {t(
+                    administration
+                      ? 'Confirm the owner’s workspace before approval.'
+                      : 'Paired. Waiting for the lab administrator to approve this GPU.',
+                  )}
+                </p>
+              )}
+              {!administration && d.approvalStatus === 'PENDING' && !session?.workspaces.length && (
+                <Link to="/workspace" className="link">
+                  {t('Join a workspace')} →
+                </Link>
+              )}
               <p className="hint">
                 {t('Last seen:')}{' '}
                 {d.lastSeen
                   ? new Date(d.lastSeen * 1000).toLocaleString(preferences.language === 'vi' ? 'vi-VN' : 'en-US')
                   : t('Never')}{' '}
-                · {workspaceName(d) ?? t('Unassigned')}
+                ·{' '}
+                {session?.workspaces.find((w) => w.workspaceId === d.workspaceId)?.name ??
+                  workspaceName(d) ??
+                  t('Unassigned')}
               </p>
               <div className="acts">
                 {administration && d.approvalStatus === 'PENDING' && (
                   <>
                     {/* the lab approves a device only into a workspace its owner belongs to */}
-                    <label className="fg">
-                      {t('Approval workspace')}
-                      <select
-                        className="sel"
-                        value={approvalTarget[d.deviceId] ?? defaultApprovalWorkspace(d)}
-                        onChange={(e) => setApprovalTarget({ ...approvalTarget, [d.deviceId]: e.target.value })}
-                      >
-                        {(d.ownerWorkspaces ?? []).map((w) => (
-                          <option value={w.workspaceId} key={w.workspaceId}>
-                            {w.name}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                    {!!d.ownerWorkspaces?.length && (
+                      <label className="fg">
+                        {t('Approval workspace')}
+                        <select
+                          className="sel"
+                          value={selectedWorkspace(d)}
+                          onChange={(e) => setApprovalTarget({ ...approvalTarget, [d.deviceId]: e.target.value })}
+                        >
+                          {(d.ownerWorkspaces ?? []).map((w) => (
+                            <option value={w.workspaceId} key={w.workspaceId}>
+                              {w.name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
                     {!d.ownerWorkspaces?.length && (
                       <p className="hint">{t('The owner of this device is not in any workspace yet.')}</p>
                     )}
+                    {ownerMissing(d) && workspace?.role === 'ADMIN' && owners.has(d.ownerUserId) && (
+                      <Link
+                        className="link"
+                        to={'/workspace/' + workspace.workspaceId}
+                        state={{ invite: owners.get(d.ownerUserId) }}
+                      >
+                        {t('Invite the owner')} · {workspace.name} →
+                      </Link>
+                    )}
+                    {ownerMissing(d) && workspace?.role !== 'ADMIN' && (
+                      <p>
+                        {t('Ask a workspace administrator to invite the owner. The owner must accept before approval.')}
+                      </p>
+                    )}
                     <button
                       className="btn accent"
-                      disabled={
-                        action.isPending ||
-                        !d.selfTest.passed ||
-                        !(approvalTarget[d.deviceId] ?? defaultApprovalWorkspace(d))
-                      }
+                      disabled={action.isPending || !d.selfTest.passed || !selectedWorkspace(d)}
                       onClick={() =>
                         action.mutate({
                           path: '/api/v1/platform/devices/' + d.deviceId,
                           patch: true,
                           body: {
                             approved: true,
-                            workspaceId: approvalTarget[d.deviceId] ?? defaultApprovalWorkspace(d),
+                            workspaceId: selectedWorkspace(d),
                           },
                         })
                       }
@@ -302,52 +343,18 @@ export function LabDevices({ administration = false }: { administration?: boolea
                     </button>
                   </>
                 )}
-                {administration && d.approvalStatus === 'APPROVED' && (
-                  <button
-                    className="btn dng"
-                    disabled={action.isPending}
-                    onClick={() => {
-                      if (window.confirm(t('Revoke this device and request safe cancellation?')))
-                        action.mutate({
-                          path: '/api/v1/platform/devices/' + d.deviceId,
-                          patch: true,
-                          body: { approved: false },
-                        });
-                    }}
-                  >
-                    {t('Revoke device')}
-                  </button>
-                )}
-                {(administration || d.ownerUserId === session?.user.userId) && canRemoveDevice(d) && (
-                  <button
-                    className="btn dng"
-                    disabled={action.isPending || Boolean(d.allocatedTo)}
-                    onClick={() => {
-                      if (
-                        window.confirm(
-                          t(
-                            'Delete this device? It is revoked and removed at once: the computer has to be paired again to come back. Its history stays in the audit log.',
-                          ),
-                        )
-                      )
-                        action.mutate({ path: '/api/v1/devices/' + d.deviceId, remove: true });
-                    }}
-                  >
-                    {t(d.approvalStatus === 'PENDING' ? 'Decline and delete' : 'Delete')}
-                  </button>
-                )}
                 {d.ownerUserId === session?.user.userId && d.approvalStatus === 'APPROVED' && (
                   <button
-                    className="btn"
+                    className={d.contributionEnabled ? 'btn' : 'btn pri'}
                     disabled={action.isPending || !d.bootId || d.connectionStatus !== 'ONLINE'}
                     onClick={() =>
                       action.mutate({
                         path: '/api/v1/devices/' + d.deviceId + '/contribution',
-                        body: { enabled: !d.contributionEnabled, bootId: d.bootId },
+                        body: { enabled: !(d.contributionDesired ?? d.contributionEnabled), bootId: d.bootId },
                       })
                     }
                   >
-                    {t(d.contributionEnabled ? 'Turn OFF' : 'Turn ON')}
+                    {t((d.contributionDesired ?? d.contributionEnabled) ? 'Turn OFF' : 'Turn ON')}
                   </button>
                 )}
                 {d.ownerUserId === session?.user.userId && d.approvalStatus === 'APPROVED' && (
@@ -366,6 +373,40 @@ export function LabDevices({ administration = false }: { administration?: boolea
                     />
                     {t('Keep ON after restart')}
                   </label>
+                )}
+                {administration && d.approvalStatus === 'APPROVED' && (
+                  <button
+                    className="btn subtle-danger"
+                    disabled={action.isPending}
+                    onClick={() => {
+                      if (window.confirm(t('Revoke this device and request safe cancellation?')))
+                        action.mutate({
+                          path: '/api/v1/platform/devices/' + d.deviceId,
+                          patch: true,
+                          body: { approved: false },
+                        });
+                    }}
+                  >
+                    {t('Revoke device')}
+                  </button>
+                )}
+                {(administration || d.ownerUserId === session?.user.userId) && canRemoveDevice(d) && (
+                  <button
+                    className="btn subtle-danger"
+                    disabled={action.isPending || Boolean(d.allocatedTo)}
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          t(
+                            'Delete this device? It is revoked and removed at once: the computer has to be paired again to come back. Its history stays in the audit log.',
+                          ),
+                        )
+                      )
+                        action.mutate({ path: '/api/v1/devices/' + d.deviceId, remove: true });
+                    }}
+                  >
+                    {t(d.approvalStatus === 'PENDING' ? 'Decline and delete' : 'Delete')}
+                  </button>
                 )}
               </div>
               {d.ownerUserId === session?.user.userId && d.selfTest.coordinator && (

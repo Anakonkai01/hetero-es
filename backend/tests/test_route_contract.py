@@ -30,6 +30,8 @@ def test_product_route_contract_matches_archived_pre_split_inventory(tmp_path, m
         ).read_text()
     )
     expected_pairs = {(method, row["path"]) for row in baseline for method in row.get("methods", [])}
+    # The notebook now carries experiment templates. Only the old browser CRUD routes were retired.
+    expected_pairs = {p for p in expected_pairs if not p[1].startswith("/api/v1/experiment-templates")}
     expected_mounts = {row["path"] for row in baseline if row["kind"] == "Mount"}
     pairs, mounts = [], set()
 
@@ -46,6 +48,6 @@ def test_product_route_contract_matches_archived_pre_split_inventory(tmp_path, m
                 raise AssertionError(f"Unaccounted route type: {type(route).__name__}")
 
     walk(app.router)
-    assert len(pairs) == len(set(pairs)) == 111
+    assert len(pairs) == len(set(pairs)) == 108
     assert set(pairs) == expected_pairs
     assert mounts == expected_mounts

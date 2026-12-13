@@ -5,6 +5,7 @@ import { apiGet, apiPost } from '../../api/client';
 import { useScopeKey, useSession } from '../../app/session';
 
 interface ProbeDevice {
+  workerId: string;
   deviceId: string;
   displayName: string;
   status: string;
@@ -36,13 +37,21 @@ const v1 = 'numpy_pcg64_normal_f32_to_f16_v1';
 const strictDecoder = 'strict_b22_v1';
 const terminal = new Set(['COMPLETED', 'CANCELLED', 'FAILED']);
 
-export function ModelQualification({ assetId, manifestHash }: { assetId: string; manifestHash: string }) {
+export function ModelQualification({
+  assetId,
+  manifestHash,
+  workerId,
+}: {
+  workerId: string;
+  assetId: string;
+  manifestHash: string;
+}) {
   const { t } = useProduct();
   const scope = useScopeKey();
   const { session, workspace } = useSession();
   const cache = useQueryClient();
   const endpoint = '/api/v1/models/' + encodeURIComponent(assetId) + '/qualifications';
-  const [deviceId, setDeviceId] = useState('');
+
   const [engineChoice, setEngine] = useState(v2);
   const [decoder, setDecoder] = useState('hf_generate');
   // the strict decoder has one reference per noise engine; its runs use the new engine, so only v2 is offered
@@ -61,6 +70,10 @@ export function ModelQualification({ assetId, manifestHash }: { assetId: string;
     enabled: scope.every(Boolean),
     refetchInterval: 2500,
   });
+  const selected = devices.data?.find(
+    (d) => d.workerId === workerId && d.approvalStatus === 'APPROVED' && d.selfTest.recipeVersions?.includes(3),
+  );
+  const deviceId = selected?.deviceId;
   const refresh = () => cache.invalidateQueries({ predicate: (q) => q.queryKey[0] !== 'session' });
   const start = useMutation({
     mutationFn: () =>
@@ -71,9 +84,6 @@ export function ModelQualification({ assetId, manifestHash }: { assetId: string;
     mutationFn: (jobId: string) => apiPost(endpoint + '/' + jobId + '/cancel'),
     onSuccess: refresh,
   });
-  const eligible =
-    devices.data?.filter((d) => d.approvalStatus === 'APPROVED' && d.selfTest.recipeVersions?.includes(3)) ?? [];
-  const selected = eligible.find((d) => d.deviceId === deviceId);
   const active = checks.data?.jobs.find((j) => !terminal.has(j.status));
   const supportsEngine = selected?.selfTest.supportedNoiseEngines
     ? Boolean(selected.selfTest.supportedNoiseEngines[engine])
@@ -123,22 +133,6 @@ export function ModelQualification({ assetId, manifestHash }: { assetId: string;
           <option value={strictDecoder}>{t('Strict decoder (FP16, bit-exact)')}</option>
         </select>
       </label>
-      <label className="fg">
-        {t('Device for model check')}
-        <select
-          className="sel"
-          value={deviceId}
-          onChange={(e) => setDeviceId(e.target.value)}
-          disabled={Boolean(active)}
-        >
-          <option value="">{t('Select a computer')}</option>
-          {eligible.map((d) => (
-            <option key={d.deviceId} value={d.deviceId}>
-              {d.displayName}
-            </option>
-          ))}
-        </select>
-      </label>
       {selected && (
         <p className="hint">
           {(
@@ -162,24 +156,27 @@ export function ModelQualification({ assetId, manifestHash }: { assetId: string;
       >
         {strict ? t('Check compatibility for the strict decoder') : t('Check compatibility')}
       </button>
-      {checks.data?.jobs.slice(0, 5).map((job) => (
-        <div className="demo-item" key={job.jobId}>
-          <span>
-            {eligible.find((d) => d.deviceId === job.deviceId)?.displayName ?? t('Computer')}
-            {job.decoder === strictDecoder ? ` · ${t('strict decoder')}` : ''}
-          </span>
-          <span role="status">{jobStatus(job)}</span>
-          {!terminal.has(job.status) && (workspace?.role === 'ADMIN' || session?.user.userId === job.ownerUserId) && (
-            <button
-              className="btn"
-              disabled={cancel.isPending || job.status === 'CANCELLING'}
-              onClick={() => cancel.mutate(job.jobId)}
-            >
-              {t('Cancel model check')}
-            </button>
-          )}
-        </div>
-      ))}
+      {checks.data?.jobs
+        .filter((j) => j.deviceId === deviceId)
+        .slice(0, 5)
+        .map((job) => (
+          <div className="demo-item" key={job.jobId}>
+            <span>
+              {selected?.displayName ?? t('Computer')}
+              {job.decoder === strictDecoder ? ` · ${t('strict decoder')}` : ''}
+            </span>
+            <span role="status">{jobStatus(job)}</span>
+            {!terminal.has(job.status) && (workspace?.role === 'ADMIN' || session?.user.userId === job.ownerUserId) && (
+              <button
+                className="btn"
+                disabled={cancel.isPending || job.status === 'CANCELLING'}
+                onClick={() => cancel.mutate(job.jobId)}
+              >
+                {t('Cancel model check')}
+              </button>
+            )}
+          </div>
+        ))}
       {(checks.error || devices.error || start.error || cancel.error) && (
         <p role="alert">{(checks.error ?? devices.error ?? start.error ?? cancel.error)?.message}</p>
       )}

@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import { useModels } from '../hooks/useAccess';
+import { ModelQualification } from '../components/experiments/ModelQualification';
 import { ResourceTelemetry, useProduct } from '@heteroes/product-ui';
 import { Link, useParams } from 'react-router';
 import { isNotFoundError, isServerError } from '../api/client';
@@ -21,6 +24,7 @@ export function WorkerDetailPage() {
   const { workerId = '' } = useParams();
   const { retryRegion } = useAppState();
   const workerQuery = useWorker(workerId);
+  const [checks, setChecks] = useState(false);
   const eventsQuery = useEvents();
   if (isNotFoundError(workerQuery.error)) {
     return <ObjectNotFound backTo="/workers" backLabel="Back to Workers" />;
@@ -37,7 +41,7 @@ export function WorkerDetailPage() {
     >
       {worker && (
         <>
-          <Breadcrumbs crumbs={[{ label: 'Workers', to: '/workers' }, { label: worker.workerId }]} />
+          <Breadcrumbs crumbs={[{ label: t('GPU machines'), to: '/workers' }, { label: worker.workerId }]} />
 
           <PageHeader
             title={
@@ -72,6 +76,14 @@ export function WorkerDetailPage() {
             </div>
           </section>
           <div className="two">
+            <details
+              data-model-checks
+              className="card cb advanced-panel"
+              onToggle={(event) => setChecks(event.currentTarget.open)}
+            >
+              <summary>{t('Model compatibility')}</summary>
+              {checks && <DeviceChecks workerId={workerId} />}
+            </details>
             <section className="card" aria-label={t('GPU profile')}>
               <div className="ch">
                 <h2>{t('GPU profile')}</h2>
@@ -131,5 +143,36 @@ export function WorkerDetailPage() {
         </>
       )}
     </QueryState>
+  );
+}
+
+function DeviceChecks({ workerId }: { workerId: string }) {
+  const { t } = useProduct();
+  const models = useModels();
+  const [selected, setSelected] = useState('');
+  const choices = models.data?.filter((m) => m.recipeVersion === 3 && m.manifestHash) ?? [];
+  const model = choices.find((m) => m.modelArtifactId === selected) ?? choices[0];
+  if (models.isPending) return <p>{t('Loading…')}</p>;
+  if (models.error) return <p role="alert">{models.error.message}</p>;
+  if (!model?.manifestHash) return <p>{t('Submit a notebook to register a model first.')}</p>;
+  return (
+    <div data-model-id={model.modelArtifactId}>
+      <label className="fg">
+        {t('Model')}
+        <select className="sel" value={model.modelArtifactId} onChange={(e) => setSelected(e.target.value)}>
+          {choices.map((m) => (
+            <option key={m.modelArtifactId} value={m.modelArtifactId}>
+              {m.name} · {m.revision?.slice(0, 8)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <ModelQualification
+        key={model.modelArtifactId}
+        workerId={workerId}
+        assetId={model.modelArtifactId}
+        manifestHash={model.manifestHash}
+      />
+    </div>
   );
 }
