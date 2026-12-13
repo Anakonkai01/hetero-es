@@ -122,6 +122,9 @@ def quick(root, name, port, cloudflared, environment):
 
 
 def tunnel_names(config):
+    """`publicAccess: "none"` keeps the lab on its LAN/Tailscale address (no tunnel at all)."""
+    if config.get("publicAccess") == "none":
+        return []
     return ["named-tunnel"] if config.get("namedTunnelConfig") else ["web-quick", "compute-quick"]
 
 
@@ -294,8 +297,8 @@ def operate(args, root, config, plan):
     if args.action != "boot":
         idle(config)  # a boot may find reservations from before the shutdown; the queue then stays held
     if args.action in ("stop", "rotate", "restart"):
-        if args.action == "rotate" and config.get("namedTunnelConfig"):
-            raise RuntimeError("A named tunnel has fixed addresses; there is nothing to rotate")
+        if args.action == "rotate" and (config.get("namedTunnelConfig") or not tunnels):
+            raise RuntimeError("Only Quick Tunnel addresses rotate; this lab has fixed or no public addresses")
         selected = tunnels if args.action == "rotate" else servers if args.action == "restart" else names
         for name in selected:
             stop(root, name)
@@ -340,7 +343,10 @@ def operate(args, root, config, plan):
         "127.0.0.1",
         config.get("webEntryPort", 8080),
     )
-    if config.get("namedTunnelConfig"):
+    if not tunnels:
+        config.pop("publicWebUrl", None)
+        config.pop("publicComputeUrl", None)
+    elif config.get("namedTunnelConfig"):
         # Fixed host names come from the owner's tunnel configuration.
         named(root, "named-tunnel", config["namedTunnelConfig"], args.cloudflared, environment)
     else:
@@ -356,8 +362,8 @@ def operate(args, root, config, plan):
     print(
         json.dumps(
             {
-                "webUrl": config["publicWebUrl"],
-                "computeUrl": config["publicComputeUrl"],
+                "webUrl": config.get("publicWebUrl") or config["apiUrl"],
+                "computeUrl": config.get("publicComputeUrl"),
                 "privateBulkUrl": config["privateComputeUrl"],
                 "computeStarted": False,
                 "queue": "reopens when this action ends"

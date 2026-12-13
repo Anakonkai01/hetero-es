@@ -30,3 +30,12 @@ test('an address that could break out of the shell command is never shown', () =
     assert.equal(linuxInstallCommand(url, 'https://lab.example.org'), null, url);
   }
 });
+
+test('the Lab Server installer gets the same command, and a Worker script is not taken for it', () => {
+  assert.equal(
+    linuxInstallCommand('/downloads/install-lab.sh', 'https://lab.example.org', 'install-lab.sh'),
+    "curl -fsSL 'https://lab.example.org/downloads/install-lab.sh' | " +
+      "HETEROES_DOWNLOADS='https://lab.example.org/downloads' bash",
+  );
+  assert.equal(linuxInstallCommand('/downloads/install-worker.sh', 'https://lab.example.org', 'install-lab.sh'), null);
+});

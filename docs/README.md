@@ -17,6 +17,7 @@ Xem [trạng thái và phiên bản](HANDOFF.md) trước khi làm việc với 
 | --- | --- |
 | [demo-vi.md](guides/demo-vi.md) | Người mới: tự cài và chạy một thí nghiệm ES trên GPU của mình trong khoảng 20 phút. |
 | [quickstart-vi.md](guides/quickstart-vi.md) | Dùng bộ cài đã công bố gần nhất, dòng r10. |
+| [lab-setup-vi.md](guides/lab-setup-vi.md) | Người mới: dựng lab riêng trên Linux/WSL2 bằng một lệnh, tên miền Cloudflare riêng (`heteroes-lab`). |
 | [server-desktop-guide.md](guides/server-desktop-guide.md) | Ứng dụng Server (Electron). |
 | [worker-desktop-guide.md](guides/worker-desktop-guide.md) | Ứng dụng Worker (Electron). |
 | [local-lab-operations.md](guides/local-lab-operations.md) | Kiểm tra và vận hành bản triển khai riêng của workstation. |

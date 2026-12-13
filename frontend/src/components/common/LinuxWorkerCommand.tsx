@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { CopyValue, useProduct } from '@heteroes/product-ui';
 import type { Manifest } from '../../hooks/useInstallerManifest';
 import { linuxInstallCommand } from '../../lib/linuxInstall';
@@ -28,6 +29,42 @@ export function LinuxWorkerCommand({ manifest }: { manifest: Manifest | undefine
           )}
         </p>
         <pre className="mono">{`heteroes-worker status\nheteroes-worker on | off\nheteroes-worker doctor`}</pre>
+      </details>
+    </div>
+  );
+}
+
+/** The one-line Lab Server install for Linux and WSL2 when this lab publishes it; otherwise the handbook link. */
+export function LinuxLabCommand({ manifest }: { manifest: Manifest | undefined }) {
+  const { t } = useProduct();
+  const url = manifest?.labServer?.installer.url;
+  const command = url ? linuxInstallCommand(url, window.location.origin, 'install-lab.sh') : null;
+  if (!command)
+    return (
+      <>
+        <p>{t('On Linux the lab runs as a service from the command line (see the handbook).')}</p>
+        <Link className="btn" to="/get-started">
+          {t('Open setup guide')}
+        </Link>
+      </>
+    );
+  return (
+    <div className="linux-worker" data-linux-lab>
+      <b>{t('Linux or WSL2 (command line)')}</b>
+      <p className="hint">
+        {t(
+          'Paste this line into a terminal on the computer that will host the lab. It needs no GPU and no administrator password.',
+        )}
+      </p>
+      <CopyValue value={command} label="Copy command" />
+      <details className="install-details">
+        <summary>{t('Detailed instructions')}</summary>
+        <p className="hint">
+          {t(
+            'It asks for the address workers use (LAN or Tailscale), the administrator, the storage folder, the coordinator GPU machine and how to reach the lab from outside: your own domain on Cloudflare, a temporary address, or the private network only. Afterwards:',
+          )}
+        </p>
+        <pre className="mono">{`heteroes-lab status\nheteroes-lab config domain example.com\nheteroes-lab config coordinator 100.101.102.103\nheteroes-lab doctor`}</pre>
       </details>
     </div>
   );

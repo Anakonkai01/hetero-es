@@ -31,6 +31,8 @@ def fake_cloudflared(path, body):
 def test_tunnel_names_depend_on_the_named_tunnel_setting(lab_script):
     assert lab_script.tunnel_names({}) == ["web-quick", "compute-quick"]
     assert lab_script.tunnel_names({"namedTunnelConfig": "/x/named.yml"}) == ["named-tunnel"]
+    assert lab_script.tunnel_names({"publicAccess": "none"}) == []  # LAN/Tailscale only
+    assert lab_script.tunnel_names({"publicAccess": "quick"}) == ["web-quick", "compute-quick"]
 
 
 def test_named_tunnel_waits_for_the_registration_message(lab_script, tmp_path):

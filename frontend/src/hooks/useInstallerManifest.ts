@@ -6,6 +6,8 @@ export type Manifest = {
   serverInstallers?: Installer[];
   // The headless Linux/WSL Worker; older builds publish only the desktop apps.
   linuxWorker?: { installer: { name: string; url: string }; bundle: { name: string; url: string } };
+  // The headless Lab Server for Linux and WSL2 (heteroes-lab); a lab publishes it only when it offers it.
+  labServer?: { installer: { name: string; url: string }; bundle: { name: string; url: string } };
   privateTransferRequired?: boolean;
 };
 

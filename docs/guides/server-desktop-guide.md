@@ -6,10 +6,13 @@ Cloud access is not required for this local release.
 
 ## Start a new lab
 
-1. On Windows, use the last published per-user r10 installer when the lab's
-   download page is available. On Linux, operate the lab from source using the
-   [workstation guide](local-lab-operations.md). The unpacked Linux Electron
-   build is used for development and packaging checks.
+1. On Linux or WSL2, prefer the headless installer: one command
+   (`curl -fsSL <lab>/downloads/install-lab.sh | bash`) installs it and
+   `heteroes-lab setup` asks the same questions as this app, then sets up a
+   Cloudflare tunnel on your own domain and a systemd service
+   ([guide, Vietnamese](lab-setup-vi.md)). The Windows app is no longer
+   published on the lab's download page; the unpacked Linux Electron build is
+   used for development and packaging checks.
 2. Select **Install Server**. The app downloads hash-pinned standalone Python
    and CPU dependencies into its private directory. It does not modify system
    Python, a Conda environment or GPU drivers.

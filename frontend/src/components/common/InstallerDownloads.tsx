@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { useProduct } from '@heteroes/product-ui';
 import { useInstallerManifest } from '../../hooks/useInstallerManifest';
-import { LinuxWorkerCommand } from './LinuxWorkerCommand';
+import { LinuxLabCommand, LinuxWorkerCommand } from './LinuxWorkerCommand';
 
 export function InstallerDownloads() {
   const { t } = useProduct();
@@ -58,6 +58,10 @@ export function InstallerDownloads() {
           <p className="hint">
             {t('App downloads are unavailable on this server. Ask your administrator for the current installer.')}
           </p>
+        ) : os === 'windows' && app === 'server' && !windows ? (
+          <p className="hint">
+            {t('Run the lab inside WSL2 with Ubuntu: open Ubuntu, then use the Linux command (choose Linux above).')}
+          </p>
         ) : os === 'windows' ? (
           <>
             {windows ? (
@@ -78,12 +82,7 @@ export function InstallerDownloads() {
             {!manifest.data?.linuxWorker && <p className="hint">{t('No installer available')}</p>}
           </>
         ) : (
-          <>
-            <p>{t('On Linux the lab runs as a service from the command line (see the handbook).')}</p>
-            <Link className="btn" to="/get-started">
-              {t('Open setup guide')}
-            </Link>
-          </>
+          <LinuxLabCommand manifest={manifest.data} />
         )}
       </article>
     </section>

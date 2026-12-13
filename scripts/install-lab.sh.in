@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# HeteroES Lab Server for Linux and WSL2, without a window. Build @BUILD@.
+#
+#   curl -fsSL @DOWNLOADS@/install-lab.sh | bash
+#
+# Installs into HETEROES_LAB_HOME (default ~/.local/share/heteroes-labserver) and puts the `heteroes-lab` command in
+# HETEROES_BIN_DIR (default ~/.local/bin). It needs no GPU and no administrator password: a pinned Python, the lab's
+# CPU packages, Caddy and cloudflared, each checked against a pinned SHA-256. HETEROES_LAB_BUNDLE=<file> installs from
+# a local copy. In a terminal it then runs `heteroes-lab setup`; HETEROES_SKIP_SETUP=1 stops after the files.
+set -euo pipefail
+
+BUNDLE_NAME=@BUNDLE_NAME@
+BUNDLE_SHA256=@BUNDLE_SHA256@
+PYTHON_URL=@PYTHON_URL@
+PYTHON_SHA256=@PYTHON_SHA256@
+DOWNLOADS="${HETEROES_DOWNLOADS:-@DOWNLOADS@}"
+LAB_HOME="${HETEROES_LAB_HOME:-$HOME/.local/share/heteroes-labserver}"
+BIN_DIR="${HETEROES_BIN_DIR:-$HOME/.local/bin}"
+
+die() { echo "heteroes-lab install: $*" >&2; exit 1; }
+[ "$(uname -s)-$(uname -m)" = "Linux-x86_64" ] || die "only Linux x86_64 (or WSL2 on Windows) is supported"
+for tool in curl tar sha256sum; do command -v "$tool" >/dev/null || die "please install $tool first"; done
+
+# fetch URL SHA256 FILE: download once, keep only a file whose SHA-256 matches
+fetch() {
+  if [ -f "$3" ] && [ "$(sha256sum "$3" | cut -d' ' -f1)" = "$2" ]; then return; fi
+  echo "downloading $(basename "$3")"
+  curl -fL --retry 3 --progress-bar -o "$3.part" "$1"
+  [ "$(sha256sum "$3.part" | cut -d' ' -f1)" = "$2" ] || { rm -f "$3.part"; die "checksum mismatch for $(basename "$3")"; }
+  mv "$3.part" "$3"
+}
+
+umask 077
+mkdir -p "$LAB_HOME/downloads-cache" "$BIN_DIR"
+bundle="$LAB_HOME/downloads-cache/$BUNDLE_NAME"
+if [ -n "${HETEROES_LAB_BUNDLE:-}" ]; then
+  [ "$(sha256sum "$HETEROES_LAB_BUNDLE" | cut -d' ' -f1)" = "$BUNDLE_SHA256" ] || die "checksum mismatch for $HETEROES_LAB_BUNDLE"
+  cp "$HETEROES_LAB_BUNDLE" "$bundle"
+fi
+fetch "$DOWNLOADS/$BUNDLE_NAME" "$BUNDLE_SHA256" "$bundle"
+
+rm -rf "$LAB_HOME/bundle.new"
+mkdir "$LAB_HOME/bundle.new"
+tar -xzf "$bundle" -C "$LAB_HOME/bundle.new" --strip-components=1 --no-same-owner
+rm -rf "$LAB_HOME/bundle"
+mv "$LAB_HOME/bundle.new" "$LAB_HOME/bundle"
+
+runtime_sha="$(sha256sum "$LAB_HOME/bundle/runtime.tar.gz" | cut -d' ' -f1)"
+runtime="$LAB_HOME/runtimes/${runtime_sha:0:12}"
+if [ ! -d "$runtime/python" ]; then
+  # An update usually changes only HeteroES's own source: a previous runtime with the same pinned lock file lends its
+  # Python and packages as hard links (no download, almost no disk).
+  lock="$(sha256sum "$LAB_HOME/bundle/requirements-linux.txt" | cut -d' ' -f1)"
+  previous=""
+  for dir in "$LAB_HOME"/runtimes/*/; do
+    dir="${dir%/}"
+    if [ "$dir" != "$runtime" ] && [ -x "$dir/python/bin/python3.12" ] && [ -f "$dir/READY.json" ] \
+      && grep -q "\"lockSha256\": \"$lock\"" "$dir/READY.json"; then previous="$dir"; break; fi
+  done
+  rm -rf "$runtime.new"
+  mkdir -p "$runtime.new"
+  if [ -n "$previous" ]; then
+    echo "reusing the pinned Python and packages of $(basename "$previous")"
+    cp -al "$previous/python" "$runtime.new/python"
+    cp "$previous/READY.json" "$runtime.new/"
+  else
+    python_archive="$LAB_HOME/downloads-cache/$(basename "$PYTHON_URL" | sed 's/%2B/+/g')"
+    fetch "$PYTHON_URL" "$PYTHON_SHA256" "$python_archive"
+    tar -xzf "$python_archive" -C "$runtime.new" --no-same-owner
+  fi
+  tar -xzf "$LAB_HOME/bundle/runtime.tar.gz" -C "$runtime.new" --no-same-owner
+  rm -rf "$runtime"
+  mv "$runtime.new" "$runtime"
+fi
+
+cat > "$BIN_DIR/heteroes-lab.new" <<EOF
+#!/bin/sh
+export HETEROES_LAB_HOME="$LAB_HOME" PYTHONPATH="$runtime" PYTHONNOUSERSITE=1 PYTHONUTF8=1 CUDA_VISIBLE_DEVICES=
+exec "$runtime/python/bin/python3.12" -s -m backend.lab_server_cli "\$@"
+EOF
+chmod 755 "$BIN_DIR/heteroes-lab.new"
+mv "$BIN_DIR/heteroes-lab.new" "$BIN_DIR/heteroes-lab"
+
+"$BIN_DIR/heteroes-lab" install
+
+case ":$PATH:" in *":$BIN_DIR:"*) ;; *) echo "add $BIN_DIR to your PATH (for example in ~/.bashrc)";; esac
+if [ -z "${HETEROES_SKIP_SETUP:-}" ] && [ -t 1 ] && { : </dev/tty; } 2>/dev/null; then
+  echo
+  echo "Installed. Setting the lab up now (Ctrl-C stops; 'heteroes-lab setup' resumes later)."
+  exec "$BIN_DIR/heteroes-lab" setup </dev/tty
+fi
+cat <<EOF
+
+Installed. Next:
+  heteroes-lab setup     # address, administrator, storage, coordinator, public access, background service
+EOF

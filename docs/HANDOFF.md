@@ -62,6 +62,17 @@ Checked on the project workstation on 2026-12-12. See the [documentation map](RE
   `~/.local/share/heteroes-lab/builds/20261213-f6f07c7c/cli`, manifest cũ lưu cạnh đó (`manifest-before.json`). Lệnh
   `curl … | bash` công khai đã chạy đúng trên máy Thảo, rồi xoá sạch máy đó. Bản web trước ở `frontend/dist.bak-20261213`.
 - Worker của máy nhà (`5070ti-nhan`) vẫn dùng runtime `f4b86d49f513` cài tay; chưa cập nhật lên bản mới.
+- Nhánh `feat/lab-setup` (chưa phát hành lên lab): **Lab Server không cửa sổ cho Linux/WSL2**. Một lệnh
+  `curl … install-lab.sh | bash` cài Python + gói CPU đã ghim, Caddy 2.11.7 và cloudflared 2026.11.2 (hash trong
+  `deploy/lab-tools.json`, khớp bản lab đang chạy), rồi chạy `heteroes-lab setup`: địa chỉ LAN/Tailscale, admin, thư mục
+  lưu, máy coordinator, cách vào từ ngoài (tên miền riêng trên Cloudflare → `lab.<miền>` + `compute.<miền>`, Quick
+  Tunnel, hoặc chỉ mạng riêng), service systemd `heteroes-labserver.service`. `heteroes-lab config domain|quick|private|
+  coordinator` đổi thiết lập không cần sửa file; `status/start/stop/restart/logs/doctor`. Bên dưới vẫn là
+  `scripts/local-lab.py` (thêm `publicAccess: "none"`). Lab mới tự phát bộ cài Worker trong `/downloads` của nó. Kiến trúc
+  không đổi: phần nặng vẫn qua Tailscale/LAN. Bundle `scripts/build-lab-server.py` (~2 MB). Đã thử thật trên máy nhà
+  với `HETEROES_LAB_HOME` riêng, cổng 8003: cài 52 s, setup, đăng nhập, `config quick` ra địa chỉ trycloudflare chạy
+  được, `config private`, `doctor` sạch. **Chưa thử** tạo tunnel có tên trên tài khoản Cloudflare thật (cần chủ dự án
+  cho phép). Hướng dẫn: [lab-setup-vi.md](guides/lab-setup-vi.md).
 
 ## Cập nhật 12/12/2026
 

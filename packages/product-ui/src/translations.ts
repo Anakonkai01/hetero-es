@@ -1079,6 +1079,12 @@ export const translations: Record<string, string> = {
   'Copy address': 'Sao chép địa chỉ',
   'Copy command': 'Sao chép lệnh',
   'Linux or WSL2 (command line)': 'Linux hoặc WSL2 (dòng lệnh)',
+  'Run the lab inside WSL2 with Ubuntu: open Ubuntu, then use the Linux command (choose Linux above).':
+    'Chạy lab trong WSL2 với Ubuntu: mở Ubuntu rồi dùng lệnh Linux (chọn Linux ở trên).',
+  'Paste this line into a terminal on the computer that will host the lab. It needs no GPU and no administrator password.':
+    'Dán dòng này vào terminal trên máy sẽ chạy lab. Không cần GPU và không cần mật khẩu quản trị.',
+  'It asks for the address workers use (LAN or Tailscale), the administrator, the storage folder, the coordinator GPU machine and how to reach the lab from outside: your own domain on Cloudflare, a temporary address, or the private network only. Afterwards:':
+    'Lệnh sẽ hỏi địa chỉ worker dùng (LAN hoặc Tailscale), tài khoản quản trị, thư mục lưu, máy GPU làm coordinator và cách vào lab từ bên ngoài: tên miền riêng trên Cloudflare, địa chỉ tạm, hoặc chỉ mạng riêng. Sau đó:',
   'It installs vLLM, the default decoder, which needs gcc (sudo apt install gcc). On Windows, run it inside WSL2 with Ubuntu: the Windows app cannot run vLLM.':
     'Lệnh cài cả vLLM, bộ giải mã mặc định, cần có gcc (sudo apt install gcc). Trên Windows, chạy lệnh này trong WSL2 với Ubuntu: app Windows không chạy được vLLM.',
   'On Linux the lab runs as a service from the command line (see the handbook).':
