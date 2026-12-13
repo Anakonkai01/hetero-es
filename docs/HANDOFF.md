@@ -62,7 +62,7 @@ Checked on the project workstation on 2026-12-12. See the [documentation map](RE
   `~/.local/share/heteroes-lab/builds/20261213-f6f07c7c/cli`, manifest cũ lưu cạnh đó (`manifest-before.json`). Lệnh
   `curl … | bash` công khai đã chạy đúng trên máy Thảo, rồi xoá sạch máy đó. Bản web trước ở `frontend/dist.bak-20261213`.
 - Worker của máy nhà (`5070ti-nhan`) vẫn dùng runtime `f4b86d49f513` cài tay; chưa cập nhật lên bản mới.
-- Nhánh `feat/lab-setup` (chưa phát hành lên lab): **Lab Server không cửa sổ cho Linux/WSL2**. Một lệnh
+- `4a120971` (đã phát hành lên lab 13/12): **Lab Server không cửa sổ cho Linux/WSL2**. Một lệnh
   `curl … install-lab.sh | bash` cài Python + gói CPU đã ghim, Caddy 2.11.7 và cloudflared 2026.11.2 (hash trong
   `deploy/lab-tools.json`, khớp bản lab đang chạy), rồi chạy `heteroes-lab setup`: địa chỉ LAN/Tailscale, admin, thư mục
   lưu, máy coordinator, cách vào từ ngoài (tên miền riêng trên Cloudflare → `lab.<miền>` + `compute.<miền>`, Quick
@@ -73,6 +73,10 @@ Checked on the project workstation on 2026-12-12. See the [documentation map](RE
   với `HETEROES_LAB_HOME` riêng, cổng 8003: cài 52 s, setup, đăng nhập, `config quick` ra địa chỉ trycloudflare chạy
   được, `config private`, `doctor` sạch. **Chưa thử** tạo tunnel có tên trên tài khoản Cloudflare thật (cần chủ dự án
   cho phép). Hướng dẫn: [lab-setup-vi.md](guides/lab-setup-vi.md).
+- Phát hành lab 13/12: lab chạy mã `4a120971` (web dựng lại, không cần khởi động lại backend; web cũ ở
+  `frontend/dist.bak-20261213-f6f07c7c`). Bộ cài lab `20261213-4a120971` ở
+  `~/.local/share/heteroes-lab/builds/20261213-4a120971/lab`, manifest có thêm `labServer` (manifest cũ lưu cạnh đó).
+  `curl -fsSL https://lab.heteroes.site/downloads/install-lab.sh | bash` đã cài đúng từ địa chỉ công khai.
 
 ## Cập nhật 12/12/2026
 
