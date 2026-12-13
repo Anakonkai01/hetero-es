@@ -9,7 +9,7 @@ Checked on the project workstation on 2026-12-13. New here? Start with the [READ
 | Phạm vi | Phiên bản | Kết quả kiểm tra |
 | --- | --- | --- |
 | Bản cuối kỳ | Commit `a9bdf6fa` (nhánh cũ `feat/final-2026-12`, đã gộp vào `main`), nghiệm thu trên `472ef70f` = cây nguồn `src-e1f1527a…` (27/11) | [37/37 cặp đạt](acceptance/STATUS-src-e1f1527a.md) (26 tại 5070 Ti, 8 trên 3060 WSL2, 3 trên 3060 Windows); M3 và M5 còn đúng hai cổng mở như B-021. Lượt 26/11 trên `src-3fce794a…` (`83480c6d`) cũng 37/37, với hai lần trượt có biên nhận: native thiếu `nvdisasm`, `strict-e2e` lần đầu 3060 khởi động chậm. [Checklist](acceptance/FINAL-2026-12-CHECKLIST.md). |
-| Lab công khai | `https://lab.heteroes.site`, bản cài ở `~/.local/share/heteroes-lab/app` theo `main` 13/12 (`a7f0fb0e`); kho phục hồi `/mnt/sekai/HETEROES-LAB-KHONG-XOA/lab-storage-20261125` | Chạy. Trang tải phát hành: Worker Linux/WSL2 `20261213-f6f07c7c` (vLLM 0.32.0, runtime `ac72dee4b98e`), bộ cài Lab Server Linux/WSL2 `20261213-4a120971` (`install-lab.sh`), Worker Windows `20261127-472ef70f` (strict/HF, không vLLM). App Lab Server Windows đã gỡ khỏi trang tải 13/12. Cách vận hành và phát hành: [local-lab-operations.md](guides/local-lab-operations.md). |
+| Lab công khai | `https://lab.heteroes.site`, bản cài ở `~/.local/share/heteroes-lab/app` theo `main` 13/12 (`84ba17e1`); kho phục hồi `/mnt/sekai/HETEROES-LAB-KHONG-XOA/lab-storage-20261125` | Chạy. Trang **Tải về** `/install`: Worker Linux/WSL2 `20261213-84ba17e1` (vLLM 0.32.0, runtime `b79a790d3b5e`, lệnh coordinator `HETEROES_COORDINATOR_HOST`), Lab Server Linux/WSL2 `20261213-84ba17e1` (`install-lab.sh`), Worker Windows `20261127-472ef70f` (strict/HF; cũng ở [GitHub Releases](https://github.com/Anakonkai01/hetero-es/releases/tag/worker-windows-20261127-472ef70f), lab tự dựng trỏ về đó). Bản cũ giữ trong `builds/`. Cách vận hành và phát hành: [local-lab-operations.md](guides/local-lab-operations.md). |
 | Máy GPU của lab | `5070ti-nhan` (coordinator + worker, runtime cài tay `f4b86d49f513`, chưa lên bản 13/12); `5070ti-nhut`, `3060-quang` là máy mượn; `3060-quang-windows` là app Worker Windows (27/11). Máy Thảo (3060 WSL2) mượn lại 13/12 để thử bộ cài vLLM rồi xoá sạch | Chỉ RTX 5070 Ti tại nhà báo vLLM 0.32.0, đã duyệt và bật đóng góp. Các máy khác cần cài lại bộ cài 13/12. |
 | `main` | `a7f0fb0e` (13/12): Worker Linux/WSL2 có vLLM, Lab Server không cửa sổ `heteroes-lab`, tài liệu cho người mới. | `scripts/check-all.sh` đạt hết ở `4a120971`; sau đó chỉ đổi tài liệu. |
 | Nhánh trên GitHub | Từ 12/12 chỉ còn `main` (mã nguồn và tài liệu) và `evidence-archive` (bằng chứng, báo cáo, tài liệu cũ). 58 nhánh cũ đã có trong `main` nên được xoá; hai nhánh chưa gộp được chuyển thành tag `archive/fix-human-review-single-model-2026-10-24` và `archive/experiment-monitoring-ui-2026-09`. | Bản sao lưu mọi nhánh trước khi xoá: `/mnt/sekai/heteroes-archive-20261212/hetero-es-github-all-refs-20261212.bundle` (máy nhà). |
@@ -58,6 +58,12 @@ Checked on the project workstation on 2026-12-13. New here? Start with the [READ
   `heteroes-lab config domain|quick|private|coordinator` đổi thiết lập không cần sửa file. Lab mới tự phát bộ cài Worker.
   Kiến trúc không đổi: phần nặng vẫn qua mạng riêng. Đã thử thật trên máy nhà (thư mục và cổng riêng): cài, setup, đăng
   nhập, Quick Tunnel, chế độ chỉ mạng riêng, `doctor`; và `curl … | bash` từ địa chỉ công khai sau khi phát hành.
+- **Coordinator và worker tách rõ** (`84ba17e1`, sau lần thử trên vast.ai làm chủ dự án nhầm vai): lệnh cài riêng cho
+  coordinator (`HETEROES_COORDINATOR_HOST=<IP>`), setup in rõ đang ghép `WORKER` hay `COORDINATOR`, máy đã là worker mà
+  chạy `setup --coordinator` thì báo `PAIRED_AS_WORKER`, không có Tailscale thì gợi ý IP của chính máy. `heteroes-lab
+  connect` (cũng in ở cuối setup) cho cả hai lệnh. Trang `/install` của lab gom coordinator, worker, app Windows, Lab
+  Server. App Worker Windows phát hành trên GitHub Releases (tag `worker-windows-20261127-472ef70f`, chủ dự án cho phép
+  13/12), ghim ở `deploy/windows-worker.json`.
 - Tài liệu cho người mới: README viết lại (hệ thống là gì, ba vai, chọn đường), [how-it-works-vi.md](guides/how-it-works-vi.md),
   [lab-setup-vi.md](guides/lab-setup-vi.md), quickstart viết lại theo bộ cài hiện tại.
 
@@ -178,6 +184,8 @@ serially. Check the workstation lab before any authorized GPU work.
   userspace có thể không có địa chỉ `100.x`).
 - `heteroes-lab setup` chỉ hỏi tên miền gốc và dùng `lab.`/`compute.`; muốn tên con khác phải dùng `config domain
   --web-host/--compute-host` sau setup.
+- Lab chính chạy backend cũ hơn bản cài (chỉ khác `backend/api/web.py`, giữ link manifest trỏ ra ngoài); khởi động lại khi
+  lab rảnh nếu muốn link Windows của lab chính cũng trỏ về GitHub.
 - Cập nhật Worker máy nhà `5070ti-nhan` lên bộ cài 13/12 (đang chạy runtime cài tay `f4b86d49f513`).
 
 - Muốn kiểm tra chấm chéo vLLM giữa hai máy, cần hai GPU cùng loại, cùng phiên bản thư viện và cấu hình engine.
