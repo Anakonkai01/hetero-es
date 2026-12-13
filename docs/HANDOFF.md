@@ -191,6 +191,9 @@ serially. Check the workstation lab before any authorized GPU work.
     `ESConfig(eval_chunk=hint.eval_chunk, …)` của `researcher.ipynb` bị lab từ chối `422 unsupported prompts per
     generate() call`; cần `exact_chunks(eval_dtype, decoder)` trong `suggest` và sửa notebook;
   - SDK: `Dataset.from_rows` không báo prompt trùng; lab trả 422 sau khi đã upload.
+  - Web, tab Live của thí nghiệm qua Quick Tunnel: trắng trong lúc chạy, chỉ hiện khi đã xong. Nghi Quick Tunnel giữ
+    SSE `/api/v1/experiments/<id>/stream` tới khi đóng, mà `useRunTimeline` chờ stream mãi không chuyển sang polling;
+    cần hạn chờ sự kiện đầu tiên (vài giây) rồi polling. Chưa thử lại được (cloudflared thử 13/12 không lên).
 - Nghiệm thu `heteroes-lab` như người mới với 3 máy (máy nhà, máy Thảo WSL2, một máy vast.ai mới): lab, coordinator và
   worker trên máy khác nhau, một run đủ. Chưa thử: tunnel theo tên miền trên tài khoản Cloudflare thật, lab trên WSL2
   (WSL phải thấy địa chỉ Tailscale), lab hoặc coordinator trong container (không systemd: `--no-service`; Tailscale chế độ
