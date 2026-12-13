@@ -70,6 +70,7 @@ lỗi có ghi cách tái hiện và chỗ trong code. Dòng "Đã kiểm" = Clau
 | L6 | `heteroes-lab setup` không chọn được subdomain khác `lab.`/`compute.` | `backend/lab_server_cli.py` | Đã kiểm |
 | L7 | Trang `/install` hiện dấu backtick nguyên văn trong vài câu | `frontend/src/pages/InstallPage.tsx` + translations | Đã kiểm |
 | L8 | Duyệt máy đòi có workspace trước, người mới không biết; đã thêm chữ vào `connect_text` và guide, nhưng web vẫn không chỉ ra | Operations "Approve device" | Đã kiểm |
+| L9 | `heteroes-worker uninstall` bỏ sót: linger (`loginctl enable-linger` do `on --keep-after-reboot` bật), `~/.local/share/heteroes-power`, cache vLLM/torch/triton/flashinfer/tilelang (`~/.cache/vllm`, `~/.triton`, `~/.nv`, `~/.tilelang`, `~/.humming`, `/tmp/torchinductor_<user>`), `~/.config/vllm`. Claude xoá tay trên máy Thảo 13/12 | `worker_cli.py uninstall`, `worker_service.py` | Đã kiểm |
 
 ## 4. Trang web (`frontend/`, `packages/product-ui/`)
 
@@ -131,7 +132,7 @@ nói; chữ trạng thái kỹ thuật ("Control API", "Runtime service", "Dispa
   Python của worker runtime: `R=$(ls -d ~/.local/share/heteroes-worker/runtimes/*/ | head -1); PYTHONPATH=$R/src
   $R/python/bin/python3.12 -s` rồi `Lab.connect(...)`, `lab.run(id).derive_model(Model.from_hf(...).path, out)`, rồi
   `scp` thư mục `out` về.
-- Sau buổi thử (owner làm): máy Thảo `heteroes-worker off` + `uninstall` (đã đặt bật lại sau khởi động) và xoá sạch
-  (máy mượn); huỷ máy vast.
+- Máy Thảo đã xoá sạch 13/12 ~19:00 (uninstall + dọn tay theo L9, linger tắt, `.bashrc` về mặc định, home 132K).
+  Còn lại cho owner: huỷ máy vast.
 - Lab chính `lab.heteroes.site`: web dist từ `d84646a3` + `notebooks/` vá tay; Windows Worker đã chuyển sang GitHub
   Release `worker-windows-20261127-472ef70f`.
