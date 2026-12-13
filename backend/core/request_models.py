@@ -3,6 +3,7 @@
 from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from .models import Strict
+from heteroes.v3.options import LAB_LIMITS
 from heteroes.catalog import DEFAULT_SCHEDULER_POLICY, DEFAULT_V3_DECODER, SYNC_MODES, VLLM_DECODER
 
 
@@ -13,7 +14,7 @@ class Login(BaseModel):
 
 class BackupPolicy(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    interval: int = Field(ge=1, le=1000, strict=True)
+    interval: int = Field(ge=LAB_LIMITS["backup_interval"][0], le=LAB_LIMITS["backup_interval"][1], strict=True)
     retain: int = Field(ge=1, le=1000, strict=True)
 
 
@@ -32,8 +33,12 @@ class Configuration(BaseModel):
     syncMode: str = SYNC_MODES[0]
     workerIds: list[str] = Field(min_length=1, max_length=10)
     task: str = "arith16"
-    maxGenerations: int = Field(default=3, ge=1, le=1000, strict=True)
-    candidatesPerGeneration: int = Field(default=8, ge=2, le=256, strict=True)
+    maxGenerations: int = Field(
+        default=3, ge=LAB_LIMITS["generations"][0], le=LAB_LIMITS["generations"][1], strict=True
+    )
+    candidatesPerGeneration: int = Field(
+        default=8, ge=LAB_LIMITS["population"][0], le=LAB_LIMITS["population"][1], strict=True
+    )
     alpha: float = Field(default=0.001, gt=0, le=1)
     sigma: float = Field(default=0.001, gt=0, le=1)
     decodeEngine: str = "hf_generate"
@@ -43,11 +48,13 @@ class Configuration(BaseModel):
     recipeVersion: int = Field(default=1, ge=1, le=3, strict=True)
     continueFrom: Continuation | None = None
     noiseEngineVersion: Literal["numpy_pcg64_normal_f32_to_f16_v1", "pcg64_u32_to_f16_normal_quantile_v2"] | None = None
-    batchSize: int = Field(default=32, ge=1, le=1024, strict=True)
-    batchSeed: int = Field(default=11, ge=0, lt=2**53, strict=True)
+    batchSize: int = Field(default=32, ge=LAB_LIMITS["batch_size"][0], le=LAB_LIMITS["batch_size"][1], strict=True)
+    batchSeed: int = Field(default=11, ge=LAB_LIMITS["batch_seed"][0], le=LAB_LIMITS["batch_seed"][1], strict=True)
     sigmaSchedule: str = "constant"
     sigmaMinimum: float = Field(default=0.00025, gt=0, le=1)
-    maxNewTokens: int = Field(default=512, ge=1, le=2048, strict=True)
+    maxNewTokens: int = Field(
+        default=512, ge=LAB_LIMITS["max_new_tokens"][0], le=LAB_LIMITS["max_new_tokens"][1], strict=True
+    )
     weightSpace: dict = Field(default_factory=lambda: {"kind": "full"})
     antithetic: bool = Field(default=False, strict=True)
     scorer: dict | None = None
@@ -56,7 +63,9 @@ class Configuration(BaseModel):
     alphaSchedule: str = "constant"
     alphaMinimum: float | None = Field(default=None, gt=0, le=1)
     momentumBeta: float | None = Field(default=None, gt=0, lt=1)
-    momentumWindow: int = Field(default=4, ge=2, le=8, strict=True)
+    momentumWindow: int = Field(
+        default=4, ge=LAB_LIMITS["momentum_window"][0], le=LAB_LIMITS["momentum_window"][1], strict=True
+    )
     evalDtype: Literal["float32", "float16"] | None = None  # strict_b22_v1 requires float16 (ADR-013)
     evalChunk: int | None = Field(default=None, strict=True)
     evalChunks: list[int] | None = Field(default=None, max_length=8)  # ADR-010: chunks a worker may use
@@ -64,7 +73,9 @@ class Configuration(BaseModel):
     candidateSeedNamespace: str | None = Field(default=None, pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$")
     systemPrompt: str | None = Field(default=None, max_length=4000)
     promptFormat: Literal["chat", "raw"] | None = None
-    validationInterval: int = Field(default=1, ge=1, le=1000, strict=True)
+    validationInterval: int = Field(
+        default=1, ge=LAB_LIMITS["validation_interval"][0], le=LAB_LIMITS["validation_interval"][1], strict=True
+    )
     auditRate: float = Field(default=0.05, ge=0, le=1, strict=True)
     # D11 watchdog: explicit finite hard cap per generation and stage-progress stall time (operational, seconds)
     hardCapSeconds: float | None = Field(default=None, ge=60, le=7 * 86400)

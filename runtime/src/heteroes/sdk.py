@@ -18,7 +18,8 @@ different experiment. A declarative scorer (`scorer={"name": "answer-line-last-n
 `train()` runs on this machine with the lab's own coordinator, workers and protocol (`heteroes.v3.local`); nothing is
 sent anywhere. `submit(lab, ...)` runs the same configuration on a shared lab (`heteroes.sdk_lab`).
 
-To continue a finished run with other settings, make a model from its weights and train on that model:
+To start a new run on the lab, pass continue_from=run.checkpoint() to ESConfig and use submit().
+To continue a finished run locally with other settings, make a model from its weights and train on that model:
 `continue_from("runs/first", "models/my-model", "models/after-first")` (a run on this machine), or
 `Run(lab, run_id).derive_model("models/my-model", "models/after-first")` (a lab run).
 """
@@ -88,6 +89,8 @@ class ESConfig:
     validation_interval: int | None = None  # a lab run: score the validation split every this many generations
     backup_interval: int | None = None  # a lab run: keep a recovery point every this many generations (lab default 10)
     audit_rate: float = 0.05  # operational re-execution coverage, 0..1; zero disables audits
+
+    continue_from: dict | None = None  # Lab only, a reference returned by Run.checkpoint()
 
     def __post_init__(self):
         from heteroes.v3.options import validate_audit_rate
@@ -251,7 +254,24 @@ class ESTrainer:
 
     def lab_spec(self, name=None) -> dict:
         """The configuration a shared lab receives (`heteroes.v3.lab_cli.offer_experiment`)."""
+        import re
+        from heteroes.v3.lab_cli import managed_configuration
+        from heteroes.v3.options import validate_lab_limits, validate_options
+
+        validate_lab_limits(self.args)
         spec = self.config()
+        reference = self.args.continue_from
+        if reference is not None:
+            if (
+                not isinstance(reference, dict)
+                or set(reference) != {"runId", "pointId"}
+                or not isinstance(reference["runId"], str)
+                or not 1 <= len(reference["runId"]) <= 128
+                or not isinstance(reference["pointId"], str)
+                or not re.fullmatch("[a-f0-9]{32}", reference["pointId"])
+            ):
+                raise ValueError("continue_from requires a lab run.checkpoint() reference")
+            spec["continueFrom"] = dict(reference)
         model = self.args.model
         if model is not None:
             spec["model"] = {**spec["model"], "revision": model.revision, "source": model.source}
@@ -259,7 +279,13 @@ class ESTrainer:
             spec["validationInterval"] = self.args.validation_interval
         if self.args.backup_interval is not None:
             spec["backupPolicy"] = {"interval": self.args.backup_interval, "retain": 3}
-        return {**spec, "name": name or f"{self.args.model_id} ES"}
+        spec["name"] = name or f"{self.args.model_id} ES"
+        if not 3 <= len(spec["name"]) <= 160:
+            raise ValueError("name must have 3 to 160 characters")
+        # Validate the actual wire format before resolving devices or registering inputs.
+        body = managed_configuration(spec, None, [], {"id": None}, {"datasetId": None})
+        validate_options(body, allow_python=True)
+        return spec
 
     def submit(self, lab, coordinator, workers, name=None, directory=None, qualify=True, log=print):
         """Run on a shared lab: returns a `heteroes.sdk_lab.Run` at once (watch(), results(), cancel())."""
@@ -271,6 +297,8 @@ class ESTrainer:
         from heteroes.catalog import DECODE_ENGINES
         from heteroes.v3.local import run_local
 
+        if self.args.continue_from is not None:
+            raise ValueError("A lab checkpoint requires submit(). To train locally, first export with derive_model().")
         if device is None:
             device = "cpu" if self.args.decoder in DECODE_ENGINES else "cuda"
 

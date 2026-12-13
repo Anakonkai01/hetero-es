@@ -22,7 +22,35 @@ def exact_chunks(eval_dtype, decoder=None):
     return STRICT_CHUNKS if decoder in STRICT_DECODERS else EXACT_CHUNKS[eval_dtype]
 
 
-MAX_WINDOW = 8
+# Inclusive integer bounds shared by HTTP request models and the lab SDK.
+LAB_LIMITS = {
+    "population": (2, 256),
+    "generations": (1, 1000),
+    "batch_size": (1, 1024),
+    "batch_seed": (0, 9007199254740991),
+    "max_new_tokens": (1, 2048),
+    "validation_interval": (1, 1000),
+    "backup_interval": (1, 1000),
+    "momentum_window": (2, 8),
+}
+MAX_WINDOW = LAB_LIMITS["momentum_window"][1]
+
+
+def validate_lab_limits(args):
+    for name, (low, high) in LAB_LIMITS.items():
+        value = getattr(args, name)
+        if name in ("backup_interval", "validation_interval") and value is None:
+            continue
+        if type(value) is not int or not low <= value <= high:
+            raise ValueError(f"{name} must be an integer from {low} to {high}, got {value!r}")
+    for name in ("alpha", "sigma", "alpha_minimum", "sigma_minimum"):
+        value = getattr(args, name)
+        if name.endswith("_minimum") and value is None:
+            continue
+        if type(value) not in (float, int) or not 0 < value <= 1:
+            raise ValueError(f"{name} must be greater than zero and at most 1")
+    if args.eval_chunks is not None and (not args.eval_chunks or len(args.eval_chunks) > 8):
+        raise ValueError("eval_chunks needs one to eight entries")
 
 
 def validate_audit_rate(value):

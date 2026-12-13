@@ -16,6 +16,7 @@ import os
 import shutil
 import sqlite3
 import urllib.request
+import urllib.error
 import uuid
 from pathlib import Path
 
@@ -63,7 +64,7 @@ def _download(url, target, sha256, size):
     try:
         digest, total = hashlib.sha256(), 0
         request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-        with temporary.open("xb") as out, opener(proxy=False).open(request, timeout=600) as response:
+        with temporary.open("xb") as out, opener(proxy=False).open(request, timeout=20) as response:
             while chunk := response.read(1 << 20):
                 total += len(chunk)
                 if total > size:
@@ -73,6 +74,13 @@ def _download(url, target, sha256, size):
         if total != size or digest.hexdigest() != sha256:
             raise ValueError(f"{target.name} does not match its manifest")
         os.replace(temporary, target)
+    except urllib.error.HTTPError as error:
+        raise RuntimeError(f"Checkpoint download refused (HTTP {error.code}). Check your access and retry.") from None
+    except (urllib.error.URLError, TimeoutError, ConnectionError):
+        raise RuntimeError(
+            "Cannot reach checkpoint storage. Connect to the lab via LAN/Tailscale "
+            "or export on a machine with private access and copy the model back."
+        ) from None
     finally:
         temporary.unlink(missing_ok=True)
     return target

@@ -30,6 +30,7 @@ import urllib.error
 import urllib.request
 
 from heteroes.canonical import canonical_json_hash
+from heteroes.catalog import DEFAULT_V3_DECODER, VLLM_DECODER
 from heteroes.http_safety import opener
 
 TERMINAL = ("COMPLETED", "FAILED", "CANCELLED")
@@ -185,19 +186,28 @@ class Lab:
                 found[worker] = job["chunkMemory"]
         return found
 
-    def suggest(self, model, dataset=None, max_new_tokens=256, devices=None, prompt_tokens=None):
+    def suggest(
+        self, model, dataset=None, max_new_tokens=256, devices=None, prompt_tokens=None, *, decoder=DEFAULT_V3_DECODER
+    ):
         """A batch size and the chunks each GPU may use, from what the GPUs measured for this model (see Suggestion)."""
-        from heteroes.v3.options import EXACT_CHUNKS
+        from heteroes.v3.options import exact_chunks
+        from heteroes.v3.lab_cli import managed_dtype
 
+        dtype = managed_dtype(decoder)
+        counts = dataset.counts if dataset is not None else {}
+        train_rows = (counts["all"] * 8 // 10) if "all" in counts else counts.get("train")
+        if decoder == VLLM_DECODER:
+            batch = min(64, train_rows) if train_rows is not None else 64
+            return Suggestion(batch, None, None, {}, ["vLLM batches prompts automatically."])
         chosen = [self.device(d) if isinstance(d, str) else d for d in devices] if devices else self.devices()
         if prompt_tokens is None:
             prompt_tokens = dataset.prompt_tokens() if dataset is not None else 200
         return suggest(
             chosen,
             self.measurements(model),
-            EXACT_CHUNKS["float32"],
+            exact_chunks(dtype, decoder),
             prompt_tokens + max_new_tokens,
-            dataset.counts.get("train") if dataset is not None else None,
+            train_rows,
         )
 
     def qualify(
@@ -252,6 +262,8 @@ class Lab:
         if config.model is None or config.dataset is None:
             raise ValueError("a lab run needs ESConfig(model=Model..., dataset=Dataset...)")
         spec = trainer.lab_spec(name)
+        if not 1 <= len(workers) <= 10:
+            raise ValueError("Select 1 to 10 workers")
         coordinator = self.device(coordinator) if isinstance(coordinator, str) else coordinator
         members = [self.device(w) if isinstance(w, str) else w for w in workers]
         root = Path(directory or Path("heteroes-runs") / canonical_json_hash(spec)[:12])
@@ -375,13 +387,23 @@ class Dataset:
         if (rows is None) == (train is None) or any(v is None for v in splits.values()):
             raise ValueError("give rows, or train, validation and test")
         lines = {}
+        seen = {}
         for name, items in splits.items():
             items = list(items)
             if not items:
                 raise ValueError(f"the {name} rows are empty")
-            for row in items:
-                if not isinstance(row, dict) or not isinstance(row.get(prompt_field), str) or not row[prompt_field]:
+            for index, row in enumerate(items, 1):
+                if (
+                    not isinstance(row, dict)
+                    or not isinstance(row.get(prompt_field), str)
+                    or not row[prompt_field].strip()
+                ):
                     raise ValueError(f"every row is a dict with a non-empty text {prompt_field!r}")
+                prompt = " ".join(row[prompt_field].split())
+                position = f"{name} row {index}"
+                if prompt in seen:
+                    raise ValueError(f"Duplicate prompt at {seen[prompt]} and {position}: {prompt[:100]!r}")
+                seen[prompt] = position
             lines[name] = "".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in items).encode()
         digest = hashlib.sha256(b"".join(hashlib.sha256(lines[n]).digest() for n in sorted(lines))).hexdigest()
         root = Path(directory or Path("heteroes-data") / digest[:12])
@@ -411,12 +433,14 @@ class Dataset:
 @dataclass
 class Suggestion:
     batch_size: int
-    eval_chunk: int
-    eval_chunks: list
+    eval_chunk: int | None
+    eval_chunks: list | None
     per_device: dict
     notes: list
 
     def __str__(self):
+        if self.eval_chunk is None:
+            return f"batch_size={self.batch_size}  " + " ".join(self.notes)
         lines = [
             f"batch_size={self.batch_size}  eval_chunks={self.eval_chunks}  (eval_chunk={self.eval_chunk})",
             *(f"  {w}: chunk {c}" for w, c in self.per_device.items()),
@@ -479,6 +503,16 @@ class Run:
 
     def timeline(self):
         return self.lab.request("GET", f"/api/v1/experiments/{self.id}/timeline")
+
+    def checkpoints(self):
+        """List recovery points without fetching any weights."""
+        return self.lab.request("GET", f"/api/v1/experiments/{self.id}/recovery-points")
+
+    def checkpoint(self, point=None):
+        """A verified reference for ESConfig(continue_from=...). Only the coordinator needs private access."""
+        from heteroes.v3.derive import choose_point
+
+        return {"runId": self.id, "pointId": choose_point(self.checkpoints(), point)["pointId"]}
 
     def derive_model(self, base_model_path, out, point=None, cache=None, download=None):
         """A model directory holding this run's verified weights (the final point by default) and their lineage: give it

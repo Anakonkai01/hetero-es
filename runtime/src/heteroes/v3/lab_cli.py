@@ -88,18 +88,21 @@ def _live_fp16(decoder):
     return decoder in (STRICT_B22_DECODER, VLLM_DECODER)  # they read the live FP16 weights
 
 
-def _managed_choices(spec):
-    from heteroes.v3.options import validate_audit_rate
-
-    validate_audit_rate(spec.get("auditRate", 0.05))
+def managed_dtype(decoder):
     from heteroes.catalog import V3_DECODE_ENGINES
 
-    decoder = decoder_of(spec)
     if decoder == "strict_int8_lora_v1":
         raise ValueError("The lab does not offer strict_int8_lora_v1 yet: run it standalone or with the SDK")
     if decoder not in V3_DECODE_ENGINES:
         raise ValueError(f"Unknown decoder {decoder!r}: choose one of {', '.join(V3_DECODE_ENGINES)}")
-    dtype = "float16" if _live_fp16(decoder) else "float32"
+    return "float16" if _live_fp16(decoder) else "float32"
+
+
+def _managed_choices(spec):
+    from heteroes.v3.options import validate_audit_rate
+
+    validate_audit_rate(spec.get("auditRate", 0.05))
+    dtype = managed_dtype(decoder_of(spec))
     if spec.get("evalDtype", dtype) != dtype or spec.get("noiseEngine", "cpu") != "cpu":
         raise ValueError(
             "The managed lab uses FP16 evaluation for the vLLM and strict decoders, FP32 for the Hugging Face ones, "
@@ -190,6 +193,7 @@ def managed_configuration(spec, coordinator, workers, model, dataset):
                 "allowJoin",
                 "schedulerPolicy",
                 "backupPolicy",
+                "continueFrom",
             )
             if key in spec
         },

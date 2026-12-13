@@ -109,7 +109,15 @@ def test_rows_from_any_loader_are_frozen_with_their_counts_and_a_content_hash(tm
 def test_a_lab_spec_carries_the_pinned_hub_model_the_frozen_splits_and_the_chosen_chunks(tmp_path):
     model = Model("org/m", str(tmp_path), "c" * 40, "REFERENCE", {"files": {}})
     data = Dataset.from_rows(train=rows(8), validation=rows(2, "v"), test=rows(2, "t"), directory=tmp_path / "d")
-    args = ESConfig(model=model, dataset=data, batch_size=4, eval_chunk=16, eval_chunks=[16, 32], validation_interval=5)
+    args = ESConfig(
+        model=model,
+        dataset=data,
+        decoder="hf_generate",
+        batch_size=4,
+        eval_chunk=16,
+        eval_chunks=[16, 32],
+        validation_interval=5,
+    )
     spec = ESTrainer(args, scorer={"name": "answer-line-last-number"}).lab_spec("first")
     assert spec["model"] == {"path": str(tmp_path), "id": "org/m", "revision": "c" * 40, "source": "REFERENCE"}
     assert spec["data"]["splits"] == data.files and "path" not in spec["data"]
@@ -370,3 +378,152 @@ def test_a_notebook_keeps_working_after_signing_in_again_when_its_session_expire
     saved.write_text(json.dumps({"url": "https://lab.example", "token": "new", "workspace": "w"}))
     assert lab.request("POST", "/api/v1/experiments", {}) == {"ok": True}
     assert seen == ["Bearer old", "Bearer old", "Bearer new"]
+
+
+@pytest.mark.parametrize("decoder", ["vllm_greedy_v1", "strict_b22_v1", "hf_compact", "hf_generate"])
+def test_notebook_suggestion_survives_managed_validation(decoder, tmp_path):
+    from heteroes.sdk_lab import Lab
+    from heteroes.v3.lab_cli import managed_configuration
+    from heteroes.v3.options import validate_options
+
+    lab = Lab("https://example.invalid", "", "lab")
+    lab.measurements = lambda _: {}
+    data = Dataset.from_rows(rows(50), directory=tmp_path)
+    model = Model("org/m", str(tmp_path), "c" * 40, "REFERENCE", {})
+    choices = {} if decoder == "vllm_greedy_v1" else {"decoder": decoder}
+    hint = lab.suggest(model, data, devices=[device("gpu", 12)], **choices)
+    args = ESConfig(
+        model=model,
+        dataset=data,
+        batch_size=hint.batch_size,
+        eval_chunk=hint.eval_chunk,
+        eval_chunks=hint.eval_chunks,
+        **choices,
+    )
+    spec = ESTrainer(args, scorer={"name": "last-integer"}).lab_spec()
+    payload = managed_configuration(spec, "c", ["w"], {"id": "m"}, {"datasetId": "d"})
+    validate_options(payload)
+    assert hint.batch_size == 40
+    if decoder == "vllm_greedy_v1":
+        assert "evalChunk" not in payload and "evalChunks" not in payload
+    else:
+        assert hint.eval_chunk == 32
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("population", 257),
+        ("population", 1),
+        ("population", True),
+        ("generations", 1001),
+        ("max_new_tokens", 2049),
+        ("batch_size", 1025),
+        ("backup_interval", 0),
+        ("validation_interval", 0),
+        ("batch_seed", -1),
+        ("alpha", 0),
+        ("sigma", 1.1),
+        ("eval_chunk", 16),
+    ],
+)
+def test_invalid_lab_submission_stops_before_device_lookup(tmp_path, field, value):
+    from heteroes.sdk_lab import Lab
+
+    lab = Lab("https://example.invalid", "", "lab")
+    lab.request = lambda *_: pytest.fail("must not reach the lab")
+    args = ESConfig(
+        model=Model("org/m", str(tmp_path), "c" * 40, "REFERENCE", {}),
+        dataset=Dataset.from_rows(rows(30), directory=tmp_path),
+        **{field: value},
+    )
+    with pytest.raises(ValueError, match="prompts" if field == "eval_chunk" else field):
+        ESTrainer(args, scorer={"name": "last-integer"}).submit(lab, "c", ["w"])
+
+
+def test_duplicate_error_locates_both_rows_before_writing(tmp_path):
+    with pytest.raises(ValueError, match="train.*2.*test.*1.*a b"):
+        Dataset.from_rows(
+            train=[{"q": "z"}, {"q": "a b"}],
+            validation=[{"q": "x"}],
+            test=[{"q": "  a\nb "}],
+            prompt_field="q",
+            directory=tmp_path,
+        )
+    with pytest.raises(ValueError, match="all.*1.*all.*2"):
+        Dataset.from_rows([{"prompt": "a"}, {"prompt": "a"}], directory=tmp_path)
+    assert not list(tmp_path.iterdir())
+
+
+def test_reference_to_verified_lab_point_never_downloads_it():
+    from heteroes.sdk_lab import Lab
+    from heteroes.v3.lab_cli import managed_configuration
+
+    lab = Lab("https://example.invalid", "", "lab")
+    calls = []
+
+    def request(method, path):
+        calls.append((method, path))
+        return [
+            {"status": "READY", "pointId": "a" * 32, "generation": 1},
+            {"status": "PENDING", "pointId": "b" * 32, "generation": 2},
+        ]
+
+    lab.request = request
+    run = lab.run("source")
+    with pytest.raises(ValueError, match="not READY"):
+        run.checkpoint("b" * 32)
+    args = ESConfig(model_path="m", model_id="m", train_dataset="rows", continue_from=run.checkpoint("a" * 32))
+    spec = ESTrainer(args, scorer={"name": "last-integer"}).lab_spec()
+    payload = managed_configuration(spec, "c", ["w"], {"id": "m"}, {"datasetId": "d"})
+    assert payload["continueFrom"] == {"runId": "source", "pointId": "a" * 32}
+    assert calls == [("GET", "/api/v1/experiments/source/recovery-points")] * 2
+
+
+def test_unreachable_checkpoint_explains_route_without_leaking_url(tmp_path, monkeypatch):
+    from heteroes.v3 import derive
+    from heteroes import http_safety
+
+    def refuse(*args, **kwargs):
+        raise TimeoutError("private link")
+
+    monkeypatch.setattr(http_safety, "opener", lambda **_: type("Client", (), {"open": refuse})())
+    with pytest.raises(RuntimeError, match="LAN/Tailscale") as error:
+        derive._download("http://lab.invalid/private", tmp_path / "model", "a" * 64, 12)
+    assert "private link" not in str(error.value) and not list(tmp_path.iterdir())
+
+
+def test_sample_notebook_prepares_a_small_valid_lab_run(tmp_path, monkeypatch):
+    from pathlib import Path
+    from heteroes.sdk_lab import Lab
+
+    monkeypatch.chdir(tmp_path)
+    cells = json.loads((Path(__file__).resolve().parents[2] / "notebooks/researcher.ipynb").read_text())["cells"]
+    ns = {
+        "lab": Lab("https://lab.invalid", "", "lab"),
+        "model": Model("org/m", "m", "c" * 40, "REFERENCE", {}),
+        "data": Dataset.from_rows(rows(100)),
+        "input": lambda _: "worker",
+        "ESConfig": ESConfig,
+        "ESTrainer": ESTrainer,
+    }
+    for idx, c in enumerate(cells):
+        if c["cell_type"] == "code":
+            source = "".join(c["source"])
+            filename = f"<ipython-input-{idx}>"
+            linecache.cache[filename] = (len(source), None, source.splitlines(True), filename)
+            code = compile(source, filename, "exec")
+            if any(k in source for k in ["def last_number", "hint = lab.suggest", "args = ESConfig"]):
+                exec(code, ns)
+    spec = ns["trainer"].lab_spec()
+    assert (spec["population"], spec["generations"]) == (8, 3)
+    assert "evalChunk" not in spec
+    assert any("completedPerDevice" in "".join(c["source"]) for c in cells)
+
+
+def test_lab_reference_is_never_silently_ignored_by_local_training():
+    config = ESConfig(
+        model_path="m", model_id="m", train_dataset="rows", continue_from={"runId": "source", "pointId": "a" * 32}
+    )
+    with pytest.raises(ValueError, match="submit"):
+        ESTrainer(config, scorer={"name": "last-integer"}).train("unused", device="cpu")
