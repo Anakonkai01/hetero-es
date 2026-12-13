@@ -12,6 +12,7 @@ beside the desktop runtime; a reference made from a test model only proves the m
 import hashlib
 import importlib.metadata
 import json
+import os
 from pathlib import Path
 import shutil
 import sys
@@ -27,15 +28,24 @@ ADAPTER_FILE = "reference-v3-adapter.bin"
 ADAPTER_SPACE = {"kind": "lora", "rank": 4, "alpha": 8, "targetModules": ["q_proj", "v_proj"]}
 
 
-def vllm_version():
+def c_compiler(environ=None, which=shutil.which):
+    """The C compiler Triton builds its CUDA launcher with the first time vLLM runs (CC, else gcc, else clang, as in
+    triton.runtime.build), else None. The pinned Python ships its headers; the compiler itself comes from the system."""
+    environ = os.environ if environ is None else environ
+    return environ.get("CC") or which("gcc") or which("clang")
+
+
+def vllm_version(compiler=c_compiler):
     """The vLLM installed beside this runtime on Linux (WSL2 included), else None: a device offers the vLLM decoder
-    (ADR-015) only with it. Not imported, only looked up, so a device without a GPU answers quickly."""
+    (ADR-015) only with it, and only when a C compiler is there for Triton (without one vLLM stops at its first kernel).
+    Not imported, only looked up, so a device without a GPU answers quickly."""
     if not sys.platform.startswith("linux"):
         return None
     try:
-        return importlib.metadata.version("vllm")
+        version = importlib.metadata.version("vllm")
     except importlib.metadata.PackageNotFoundError:
         return None
+    return version if compiler() else None
 
 
 def reference_rows():

@@ -4,8 +4,8 @@ An Evolution Strategies runtime for evaluating and post-training language models
 with a CPU Lab Server, web interface and Electron Worker/Server apps. The system evaluates and records candidates,
 applies reproducible updates and supports replay across qualified devices. Both original Git histories are retained.
 
-Recipe v3 defaults to **vLLM** on NVIDIA GPUs with Linux or WSL2. Install vLLM separately on the coordinator
-and workers and refresh their self-tests. Choose `strict_b22_v1` for cross-GPU-model audits or a Hugging Face
+Recipe v3 defaults to **vLLM** on NVIDIA GPUs with Linux or WSL2. The command-line Worker for Linux and WSL2
+installs vLLM 0.32.0 (it needs `gcc` for Triton); a lab coordinator installs it separately. Choose `strict_b22_v1` for cross-GPU-model audits or a Hugging Face
 decoder for CPU runs. Native Windows workers can use strict or Hugging Face. See the
 [decoder decision](runtime/docs/adr/ADR-015-vllm-default-decoder.md) and
 [RTX 5070 Ti measurements](https://github.com/Anakonkai01/hetero-es/blob/evidence-archive/docs/evidence/2026-12-12-vllm-default/README.md).

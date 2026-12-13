@@ -251,3 +251,24 @@ def test_the_shipped_profile_pins_exactly_its_lock_file_including_the_strict_dec
         assert [n for n in names if n.startswith(prefix)], prefix
     if platform == "windows":
         assert all(n.endswith(("-win_amd64.whl", "-none-any.whl")) for n in names)
+
+
+def test_rebuilding_only_linux_copies_the_reviewed_windows_entry_and_lock_file_unchanged(builder, inputs):
+    selection = ["--profile", "desktop-v3", "--reference-dir", str(inputs["reference"])]
+    first = inputs["tmp"] / "first"
+    builder.main([*inputs["common"], *selection, "--out", str(first)])
+    reports = Path(inputs["common"][3])
+    (reports / "linux.json").write_text(json.dumps(report("vllm-0.32.0-linux.whl", "torch-2.13.0-linux.whl")))
+    (reports / "windows.json").write_text("not read")  # Windows is not resolved again
+    out = inputs["tmp"] / "linux-only"
+    pinned = ["--pinned-profile", str(first / "profile.json")]
+    builder.main([*inputs["common"], *selection, *pinned, "--platforms", "linux", "--out", str(out)])
+    before, after = (json.loads((d / "profile.json").read_text())["platforms"] for d in (first, out))
+    assert after["windows"] == before["windows"]
+    assert (out / "requirements-windows.txt").read_bytes() == (first / "requirements-windows.txt").read_bytes()
+    assert [w["name"] for w in after["linux"]["wheels"]] == ["vllm-0.32.0-linux.whl", "torch-2.13.0-linux.whl"]
+    assert "vllm==0.32.0 --hash=sha256:" in (out / "requirements-linux.txt").read_text()
+    for wrong in (["--platforms", "linux"], [*pinned, "--platforms", "macos"], [*pinned, "--platforms", "linux,linux"]):
+        with pytest.raises(ValueError):
+            builder.main([*inputs["common"], *selection, *wrong, "--out", str(inputs["tmp"] / "refused")])
+        assert not (inputs["tmp"] / "refused").exists()

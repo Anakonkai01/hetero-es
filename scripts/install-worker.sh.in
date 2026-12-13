@@ -5,7 +5,8 @@
 #
 # Installs into HETEROES_WORKER_HOME (default ~/.local/share/heteroes-worker) and puts the `heteroes-worker` command
 # in HETEROES_BIN_DIR (default ~/.local/bin). Every download is checked against a pinned SHA-256; nothing needs root
-# and no NVIDIA package is installed. HETEROES_BUNDLE=<file> installs from a local copy. In a terminal it then runs
+# and no NVIDIA package is installed. On Linux and WSL2 the packages include vLLM 0.32.0 (the default decoder); vLLM
+# also needs a C compiler (gcc) for Triton, which the installer only checks for. HETEROES_BUNDLE=<file> installs from a local copy. In a terminal it then runs
 # `heteroes-worker setup` (self-test, pairing, service, ON); HETEROES_SKIP_SETUP=1 stops after the files.
 set -euo pipefail
 
@@ -19,7 +20,10 @@ BIN_DIR="${HETEROES_BIN_DIR:-$HOME/.local/bin}"
 
 die() { echo "heteroes-worker install: $*" >&2; exit 1; }
 [ "$(uname -s)-$(uname -m)" = "Linux-x86_64" ] || die "only Linux x86_64 is supported"
-grep -qi microsoft /proc/version 2>/dev/null && die "WSL is not supported: install the HeteroES Worker app on Windows"
+# WSL2 lends its GPU through /dev/dxg (Windows NVIDIA driver; no Linux driver inside WSL); WSL 1 has no GPU at all
+if grep -qi microsoft /proc/version 2>/dev/null && [ ! -e /dev/dxg ]; then
+  die "WSL 1 has no GPU: in Windows PowerShell run 'wsl --set-version <distribution> 2', then install again"
+fi
 for tool in curl tar sha256sum; do command -v "$tool" >/dev/null || die "please install $tool first"; done
 
 # fetch URL SHA256 FILE: download once, keep only a file whose SHA-256 matches
@@ -84,6 +88,10 @@ mv "$BIN_DIR/heteroes-worker.new" "$BIN_DIR/heteroes-worker"
 
 "$BIN_DIR/heteroes-worker" install
 
+if [ -z "${CC:-}" ] && ! command -v gcc >/dev/null && ! command -v clang >/dev/null; then
+  echo "note: no C compiler found. vLLM (the default decoder) needs one for Triton; without it this machine runs only"
+  echo "      the strict and HF decoders. Install it with 'sudo apt install gcc', then run 'heteroes-worker selftest'."
+fi
 case ":$PATH:" in *":$BIN_DIR:"*) ;; *) echo "add $BIN_DIR to your PATH (for example in ~/.bashrc)";; esac
 if [ -z "${HETEROES_SKIP_SETUP:-}" ] && [ -t 1 ] && { : </dev/tty; } 2>/dev/null; then
   echo

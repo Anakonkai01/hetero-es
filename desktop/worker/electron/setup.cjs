@@ -197,6 +197,8 @@ class Setup {
           'pip',
           'install',
           '--no-index',
+          // the lock file is the complete reviewed set (Linux: vLLM without the torchaudio it declares)
+          '--no-deps',
           '--find-links',
           wheelhouse,
           '--require-hashes',

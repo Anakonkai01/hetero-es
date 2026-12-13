@@ -9,6 +9,9 @@ PEP 508 environment markers). No code from reports is executed by this generator
 The output directory must not exist: resources are reviewed there and copied into
 desktop/worker/resources separately. desktop-v1 keeps the legacy reference; desktop-v3
 ships the selected v3 reference as reference.json beside its pinned adapter file.
+
+--platforms linux rebuilds only Linux from its report (for example to add vLLM, which has no native Windows build):
+every other platform, entry and lock file, is copied unchanged from --pinned-profile and the directory it is in.
 """
 
 import argparse
@@ -36,6 +39,7 @@ MODEL_FILES = [
     "merges.txt",
 ]
 SIZE_ATTEMPTS = 4
+PLATFORMS = {"windows": "x86_64-pc-windows-msvc", "linux": "x86_64-unknown-linux-gnu"}
 LEGACY_REFERENCE = "references/desktop-v1-reference.json"  # was artifacts/regression/2026-10-10-m3-native-profile
 
 
@@ -166,6 +170,11 @@ def main(argv=None):
         help="a reviewed profile.json whose hash is used for a report row without one, only for the identical URL",
     )
     parser.add_argument(
+        "--platforms",
+        default="windows,linux",
+        help="comma-separated platforms to resolve from reports; the others are copied from --pinned-profile",
+    )
+    parser.add_argument(
         "--model-snapshot",
         type=pathlib.Path,
         default=pathlib.Path.home()
@@ -174,6 +183,11 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if (args.profile == "desktop-v3") != (args.reference_dir is not None):
         raise ValueError("--reference-dir is required for desktop-v3 and refused for desktop-v1")
+    selected = args.platforms.split(",")
+    if not selected or set(selected) - set(PLATFORMS) or len(set(selected)) != len(selected):
+        raise ValueError("--platforms takes windows and/or linux")
+    if set(selected) != set(PLATFORMS) and not args.pinned_profile:
+        raise ValueError("A platform that is not rebuilt is copied from --pinned-profile, which is missing")
     if args.out.exists():
         raise FileExistsError(args.out)
     partial = args.out.with_name(args.out.name + ".partial")
@@ -184,7 +198,12 @@ def main(argv=None):
         release = fetch_release()
         reviewed = json.loads(args.pinned_profile.read_text())["platforms"] if args.pinned_profile else {}
         platforms = {}
-        for platform, target in [("windows", "x86_64-pc-windows-msvc"), ("linux", "x86_64-unknown-linux-gnu")]:
+        for platform, target in PLATFORMS.items():
+            if platform not in selected:
+                kept = reviewed[platform]
+                shutil.copyfile(args.pinned_profile.parent / kept["lockFile"], partial / kept["lockFile"])
+                platforms[platform] = kept
+                continue
             report = json.loads((args.reports / f"{platform}.json").read_text())
             pinned = {wheel["url"]: wheel["sha256"] for wheel in reviewed.get(platform, {}).get("wheels", [])}
             platforms[platform] = platform_entry(platform, target, release, report, args.reports, partial, pinned)

@@ -1078,7 +1078,9 @@ export const translations: Record<string, string> = {
   'Lab connection': 'Kết nối lab',
   'Copy address': 'Sao chép địa chỉ',
   'Copy command': 'Sao chép lệnh',
-  'Linux (command line)': 'Linux (dòng lệnh)',
+  'Linux or WSL2 (command line)': 'Linux hoặc WSL2 (dòng lệnh)',
+  'It installs vLLM, the default decoder, which needs gcc (sudo apt install gcc). On Windows, run it inside WSL2 with Ubuntu: the Windows app cannot run vLLM.':
+    'Lệnh cài cả vLLM, bộ giải mã mặc định, cần có gcc (sudo apt install gcc). Trên Windows, chạy lệnh này trong WSL2 với Ubuntu: app Windows không chạy được vLLM.',
   'On Linux the lab runs as a service from the command line (see the handbook).':
     'Trên Linux, lab chạy như một service bằng dòng lệnh (xem tài liệu hướng dẫn).',
   'Paste this line into a terminal. It needs no administrator password and checks every download.':

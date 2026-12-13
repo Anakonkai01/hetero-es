@@ -179,6 +179,9 @@ class Worker:
                 "install",
                 "--quiet",
                 "--no-index",
+                # the lock file is the complete, reviewed set: vLLM 0.32.0 declares torchaudio 2.11.0, which needs another
+                # torch, and runs without it (the 2026-12-12 lab runtime), so pip must not resolve dependencies again
+                "--no-deps",
                 "--find-links",
                 str(p["wheels"]),
                 "--require-hashes",
@@ -458,12 +461,13 @@ class Worker:
             rows.append({"level": level, "check": check, "detail": detail, "fix": fix})
 
         machine = f"{platform.system()} {platform.machine()}"
+        wsl = wsl_version()
         if machine != "Linux x86_64":
             row("fail", "system", machine, "Only Linux x86_64 is supported; use the Windows app on Windows.")
-        elif "microsoft" in platform.release().lower():
-            row("fail", "system", "WSL", "WSL is no longer supported: install the HeteroES Worker app on Windows.")
+        elif wsl == 1:
+            row("fail", "system", "WSL 1 (no GPU)", "In Windows PowerShell: wsl --set-version <distribution> 2")
         else:
-            row("ok", "system", f"{machine}, {platform.release()}")
+            row("ok", "system", f"{machine}, {platform.release()}" + (" (WSL2)" if wsl == 2 else ""))
         try:
             gpus = run(
                 ["nvidia-smi", "--query-gpu=name,driver_version,memory.total", "--format=csv,noheader"],
@@ -483,6 +487,17 @@ class Worker:
                 "nvidia-smi is missing",
                 "Install the NVIDIA driver (sudo ubuntu-drivers install), reboot.",
             )
+        from .qualification_v3 import c_compiler
+
+        compiler = c_compiler()
+        row(
+            "ok" if compiler else "warn",
+            "vLLM",
+            f"C compiler {compiler}"
+            if compiler
+            else "no C compiler: this machine runs only the strict and HF decoders",
+            "" if compiler else "Install gcc (sudo apt install gcc), then run `heteroes-worker selftest` again.",
+        )
         self.root.mkdir(parents=True, exist_ok=True, mode=0o700)
         free = shutil.disk_usage(self.root).free
         if self.installed():
@@ -581,6 +596,14 @@ class Worker:
                 freed += decided["bytes"] if decided["eligible"] else 0
         kept = size(p["artifacts"] / "coordinators") if (p["artifacts"] / "coordinators").exists() else 0
         return {"freedBytes": freed, "runDataBytes": kept, "runs": runs, "dryRun": dry_run}
+
+
+def wsl_version(release=None, dxg=Path("/dev/dxg")):
+    """None outside WSL; 2 for WSL2, whose GPU appears as /dev/dxg; 1 for WSL 1, which has no GPU."""
+    release = platform.release() if release is None else release
+    if "microsoft" not in release.lower():
+        return None
+    return 2 if dxg.exists() or "wsl2" in release.lower() else 1
 
 
 def launcher():

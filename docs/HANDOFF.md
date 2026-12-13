@@ -42,6 +42,20 @@ Checked on the project workstation on 2026-12-12. See the [documentation map](RE
 - Báo cáo, slide và video demo nằm ngoài repo, ở `~/projects/bao-cao/heteroes-cuoi-ky-2026-12`. Báo cáo v2 (10/12) có
   bản PDF/DOCX trên nhánh evidence-archive (xem mục Cập nhật 10/12/2026).
 
+## Cập nhật 13/12/2026
+
+- Nhánh `feat/worker-vllm-linux-wsl`: Worker dòng lệnh cho Linux **và WSL2** cài sẵn vLLM 0.32.0. File khoá
+  `requirements-linux.txt` có thêm 127 gói, lấy đúng bộ gói của môi trường Worker máy nhà đã chạy trên lab ngày 12/12
+  (`f4b86d49f513`, vLLM + torch 2.13.0+cu132 + torchvision 0.28.0 bản PyPI). 56 gói cũ giữ nguyên URL và hash; tải thêm
+  khoảng 0,85 GB. Profile Windows giữ nguyên từng byte (`build-worker-profile.py --platforms linux`).
+- Cài bằng `pip --no-deps` (CLI và app): vLLM khai báo `torchaudio==2.11.0` cần torch khác, và chạy được khi không có nó.
+- `install-worker.sh` nhận WSL2 (có `/dev/dxg`), từ chối WSL 1. Thiếu trình biên dịch C thì in lưu ý `sudo apt install gcc`:
+  Triton cần `gcc` khi vLLM chạy lần đầu. Self-test chỉ báo `vllmVersion` khi có vLLM **và** có `CC`/`gcc`/`clang`.
+  `heteroes-worker doctor` có dòng `vLLM` và chấp nhận WSL2.
+- Trang tải của lab: mục *Linux or WSL2 (command line)*, ghi rõ app Windows không chạy vLLM.
+- Chưa làm: phát hành bản cài mới lên lab (cần build bằng `scripts/build-apps.sh` và chủ dự án đồng ý), thử trên một máy
+  WSL2 thật.
+
 ## Cập nhật 12/12/2026
 
 - Tối 12/12: notebook demo `runtime/notebooks/demo.ipynb` chạy lại được với vLLM mặc định, và có kịch bản cho người
@@ -68,7 +82,7 @@ Checked on the project workstation on 2026-12-12. See the [documentation map](RE
 - Audit của run vLLM chỉ ghép hai worker cùng "lớp chấm" (loại GPU, bản vLLM/PyTorch/CUDA, cấu hình engine); không có
   cặp nào thì đóng audit ngay, không chờ 30 giây.
 - Lab: mọi thiết bị được chọn phải báo `vllmVersion` trong self-test (Linux/WSL2); coordinator phải có GPU, giữ một
-  engine vLLM nhỏ để kiểm định, kiểm tra và xuất mô hình. App Worker chưa tự cài vLLM.
+  engine vLLM nhỏ để kiểm định, kiểm tra và xuất mô hình. (13/12: Worker dòng lệnh Linux/WSL2 đã tự cài vLLM.)
 
 - Kiểm tra ngày 12/12 trên một RTX 5070 Ti với hai worker cùng cấu hình khớp 16/16 lượt chấm lại. Khi thay
   tỉ lệ bộ nhớ, cả hai thế hệ đóng kiểm tra do thiếu worker phù hợp. Coordinator cập nhật trên GPU rồi xuất
@@ -122,7 +136,7 @@ Checked on the project workstation on 2026-12-12. See the [documentation map](RE
   điểm cuối đã kiểm chứng trên kho lab.
 - App Worker Windows: thư mục dữ liệu là `%APPDATA%\@heteroes\worker` (cố ý: script gỡ cài và Lab Server dựa vào tên này); chọn
   ổ khác trước khi cài khi ổ C: nhỏ. Điều khiển app không cần GUI: `--remote-debugging-port` + `window.worker.call` (xem bằng chứng 27/11).
-- (Máy Thảo đã trả 10/12; giữ lại ghi chú dưới đây cho máy WSL2 khác.) Máy Thảo (WSL2): bộ cài worker từ chối WSL. Cập nhật tay: tải `install-worker.sh`, bỏ dòng "WSL is not supported", chạy
+- (Máy Thảo đã trả 10/12; giữ lại ghi chú dưới đây cho máy WSL2 khác.) Máy Thảo (WSL2): bộ cài worker khi đó từ chối WSL (từ 13/12 nhận WSL2). Cập nhật tay khi đó: tải `install-worker.sh`, bỏ dòng "WSL is not supported", chạy
   với `HETEROES_WORKER_HOME=~/.local/share/heteroes-c4-cpu HETEROES_SKIP_SETUP=1`, rồi `heteroes-worker selftest` (PATH và
   LD_LIBRARY_PATH có `/usr/lib/wsl/lib`) và `heteroes-worker restart`. Đừng chạy `heteroes-worker clean` ở đó: nghiệm thu
   3060-wsl dùng Python của runtime cũ `9a553d2dfae9`. Các tệp nghiệm thu nằm đúng đường dẫn của `acceptance/hosts.py`

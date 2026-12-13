@@ -212,3 +212,28 @@ def test_the_desktop_entry_point_reports_a_v3_failure_as_a_code(tmp_path, monkey
     monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps(request)))
     assert legacy.main() == 1
     assert called and json.loads(capsys.readouterr().out.strip())["code"] == "CUDA_UNAVAILABLE"
+
+
+def test_a_device_offers_vllm_only_with_vllm_installed_and_a_c_compiler_for_triton(monkeypatch):
+    import importlib.metadata
+
+    from heteroes.product import qualification_v3 as q
+
+    assert q.c_compiler({"CC": "/opt/cc"}, which=lambda name: None) == "/opt/cc"
+    assert q.c_compiler({}, which=lambda name: "/usr/bin/" + name) == "/usr/bin/gcc"
+    assert q.c_compiler({}, which=lambda name: "/usr/bin/clang" if name == "clang" else None) == "/usr/bin/clang"
+    assert q.c_compiler({}, which=lambda name: None) is None
+
+    monkeypatch.setattr(q.sys, "platform", "linux")
+    monkeypatch.setattr(q.importlib.metadata, "version", lambda name: "0.32.0" if name == "vllm" else None)
+    assert q.vllm_version(compiler=lambda: "/usr/bin/gcc") == "0.32.0"
+    assert q.vllm_version(compiler=lambda: None) is None  # vLLM would stop at its first Triton kernel
+
+    def missing(name):
+        raise importlib.metadata.PackageNotFoundError(name)
+
+    monkeypatch.setattr(q.importlib.metadata, "version", missing)
+    assert q.vllm_version(compiler=lambda: "/usr/bin/gcc") is None
+    monkeypatch.setattr(q.importlib.metadata, "version", lambda name: "0.32.0")
+    monkeypatch.setattr(q.sys, "platform", "win32")
+    assert q.vllm_version(compiler=lambda: "cl.exe") is None  # native Windows never offers vLLM

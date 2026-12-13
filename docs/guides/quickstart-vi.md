@@ -26,9 +26,11 @@ Bạn muốn làm gì?
 7. **Bật ON** chỉ khi bạn muốn chia sẻ GPU. Mỗi lần mở lại app, trạng thái luôn về OFF.
 8. Trước khi tắt máy hoặc trả máy: bấm **Stop safely**, chờ app báo đã dừng, rồi **Quit safely**.
 
-**Linux.** Với bản công bố r10, Linux dùng dòng lệnh và Windows dùng bộ cài native.
-WSL trong biên bản nghiệm thu là môi trường kiểm thử của mã nguồn upstream.
-dán dòng lệnh ở mục *Linux (command line)* trên trang chủ vào terminal. Một lệnh làm hết: kiểm tra máy, cài, tự kiểm GPU,
+**Linux và WSL2.** Linux và WSL2 dùng dòng lệnh; Windows thuần dùng bộ cài native. Từ 13/12/2026 bộ cài dòng lệnh cài cả
+vLLM 0.32.0 (bộ giải mã mặc định của Recipe v3), nên máy Windows muốn nhận run vLLM thì cài trong WSL2 (Ubuntu), không
+dùng app Windows. vLLM cần `gcc` (`sudo apt install gcc`); thiếu `gcc` thì máy chỉ nhận run strict/HF và
+`heteroes-worker doctor` báo cách sửa. WSL 1 không có GPU nên bị từ chối. Mở trang chủ lab và
+dán dòng lệnh ở mục *Linux or WSL2 (command line)* vào terminal. Một lệnh làm hết: kiểm tra máy, cài, tự kiểm GPU,
 hỏi mã ghép cặp (tạo ở *Workers → Add a GPU computer*), chạy nền như một service (tự chạy lại khi máy khởi động), chờ quản
 trị viên duyệt, rồi hỏi có bật ON không (và có giữ ON sau khi khởi động lại không). Dừng giữa chừng thì chạy
 `heteroes-worker setup` để làm tiếp. Sau đó:

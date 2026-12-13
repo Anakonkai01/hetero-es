@@ -61,6 +61,7 @@ def test_install_verifies_the_runtime_then_installs_the_lock_file_with_hashes_an
 
     [pip] = calls
     assert pip[1:4] == ["-m", "pip", "install"] and "--no-index" in pip and "--require-hashes" in pip
+    assert "--no-deps" in pip  # the lock file is the whole reviewed set (vLLM's torchaudio pin is left out on purpose)
     assert pip[-1].endswith("requirements-linux.txt")
     assert worker.installed()
     (worker.bundle / "runtime.tar.gz").write_bytes(b"tampered")
@@ -170,3 +171,48 @@ def test_recipe_v3_admission_is_bound_to_the_boot_and_a_busy_lab_is_retried(tmp_
     with pytest.raises(LabError):
         answers[:] = [LabError(422)]
         worker.declare_qualification(Bridge(), worker.settings(), "secret-token", call)
+
+
+def test_wsl_is_told_apart_from_linux_and_wsl1_has_no_gpu(tmp_path):
+    dxg = tmp_path / "dxg"
+    assert worker_cli.wsl_version("6.8.0-48-generic", dxg) is None
+    assert worker_cli.wsl_version("5.15.167.4-microsoft-standard-WSL2", dxg) == 2
+    assert worker_cli.wsl_version("4.4.0-19041-Microsoft", dxg) == 1
+    dxg.touch()  # a custom WSL2 kernel without the suffix still has the GPU device
+    assert worker_cli.wsl_version("6.6.36-microsoft-custom", dxg) == 2
+
+
+class NoService:
+    def available(self):
+        return False
+
+
+@pytest.mark.parametrize(
+    ("wsl", "compiler", "system", "vllm"),
+    [
+        (None, "/usr/bin/gcc", "ok", "ok"),
+        (2, "/usr/bin/gcc", "ok", "ok"),
+        (1, "/usr/bin/gcc", "fail", "ok"),
+        (2, None, "ok", "warn"),
+    ],
+)
+def test_doctor_accepts_wsl2_refuses_wsl1_and_warns_when_vllm_has_no_c_compiler(
+    tmp_path, monkeypatch, wsl, compiler, system, vllm
+):
+    from heteroes.product import qualification_v3
+
+    monkeypatch.setattr(worker_cli.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(worker_cli.platform, "machine", lambda: "x86_64")
+    monkeypatch.setattr(worker_cli, "wsl_version", lambda: wsl)
+    monkeypatch.setattr(qualification_v3, "c_compiler", lambda: compiler)
+
+    class Done:
+        returncode, stdout = 0, "NVIDIA GeForce RTX 3060, 581.57, 12288 MiB\n"
+
+    worker = bundle(tmp_path)
+    worker.service = NoService()
+    rows = {row["check"]: row for row in worker.doctor(run=lambda *a, **k: Done())}
+    assert rows["system"]["level"] == system
+    assert rows["vLLM"]["level"] == vllm
+    if vllm == "warn":
+        assert "gcc" in rows["vLLM"]["fix"]

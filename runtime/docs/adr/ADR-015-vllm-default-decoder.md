@@ -40,5 +40,8 @@ workers of the same GPU model, and between different GPU models rewards that dif
   are impossible with this decoder; a run that needs them chooses `strict_b22_v1`.
 - A device without vLLM (native Windows, no CUDA) cannot join a vLLM run; the lab says so and suggests another decoder.
 - A local SDK run defaults to the GPU (`train(device=None)`); a CPU run names a Hugging Face decoder.
-- Not done here: installing vLLM with the Worker app, and a coordinator engine shared with a worker for models whose
+- The command-line Worker for Linux and WSL2 installs vLLM 0.32.0 from its pinned lock file (2026-12-13, `--no-deps`:
+  vLLM declares a torchaudio built for another torch and runs without it). A device reports `vllmVersion` only when a
+  C compiler is there for Triton. The native Windows app does not install vLLM.
+- Not done here: a coordinator engine shared with a worker for models whose
   two weight sets do not fit on one GPU (such a worker then fails to start and the lab reports it).
