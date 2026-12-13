@@ -46,6 +46,7 @@ const DashboardPage = lazy(() =>
 );
 const EventsPage = lazy(() => import('../pages/EventsPage').then((module) => ({ default: module.EventsPage })));
 const ExplainPage = lazy(() => import('../pages/ExplainPage').then((module) => ({ default: module.ExplainPage })));
+const InstallPage = lazy(() => import('../pages/InstallPage').then((module) => ({ default: module.InstallPage })));
 const ComparePage = lazy(() => import('../pages/ComparePage').then((module) => ({ default: module.ComparePage })));
 const GetStartedPage = lazy(() =>
   import('../pages/GetStartedPage').then((module) => ({ default: module.GetStartedPage })),
@@ -60,6 +61,7 @@ export function AppRouter() {
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/explain" element={<ExplainPage />} />
+        <Route path="/install" element={<InstallPage />} />
         {
           <Route
             path="/register"

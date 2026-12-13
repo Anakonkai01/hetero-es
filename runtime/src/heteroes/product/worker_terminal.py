@@ -39,6 +39,11 @@ EXPLAIN = {
         "This machine is already paired with a lab.",
         "`heteroes-worker status` shows which; `heteroes-worker forget` unpairs it.",
     ),
+    "PAIRED_AS_WORKER": (
+        "This machine is already paired as a worker, so it cannot become the coordinator by running setup again.",
+        "Run `heteroes-worker forget`, remove the old device on the lab's Devices page, then run"
+        " `heteroes-worker setup --coordinator --host <address>` (installed packages and the self-test are kept).",
+    ),
     "LAB_AGENT_MODE_REQUIRED": (
         "That address answers, but it is not a HeteroES lab that accepts devices.",
         f"Check the address; the HeteroES lab is {DEFAULT_LAB}.",

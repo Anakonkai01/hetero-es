@@ -44,6 +44,7 @@ export function HomePage() {
         <nav aria-label={t('Primary navigation')}>
           <Link to="/explain">{t('How it works')}</Link>
           <a href="#capabilities">{t('Capabilities')}</a>
+          <Link to="/install">{t('Downloads')}</Link>
         </nav>
         <div className="acts">
           <PreferencesControl />

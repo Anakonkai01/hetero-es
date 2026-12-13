@@ -62,11 +62,15 @@ uv venv -p 3.12 .venv-demo && uv pip install -p .venv-demo -e "runtime[demo]"
 
 ## Lend a GPU to a lab
 
-Open the lab's home page (for example <https://lab.heteroes.site>), register, then *Connect a GPU*:
+Open the lab's *Downloads* page (for example <https://lab.heteroes.site/install>) and register:
 
 - **Linux or WSL2** (recommended): one pasted command installs the Worker with vLLM 0.32.0 (needs `gcc`), tests the
   GPU, pairs the machine and runs it as a service. Then `heteroes-worker status | on | off | doctor`.
-- **Windows** app: strict and Hugging Face decoders only (no vLLM). For vLLM, use WSL2 with Ubuntu.
+- **Windows** app ([GitHub Releases](https://github.com/Anakonkai01/hetero-es/releases)): strict and Hugging Face decoders
+  only (no vLLM). For vLLM, use WSL2 with Ubuntu.
+- The lab's **coordinator** (exactly one GPU machine, Linux or WSL2, 11 GB or more) uses its own command with
+  `HETEROES_COORDINATOR_HOST=<its address>`: the lab's *Downloads* page (`<lab>/install`) or `heteroes-lab connect`
+  shows it.
 
 A lab administrator approves the machine; contribution stays OFF until its owner turns it ON.
 
@@ -80,7 +84,7 @@ curl -fsSL https://lab.heteroes.site/downloads/install-lab.sh | bash
 
 `heteroes-lab setup` then asks for the LAN/Tailscale address, the administrator, the storage folder, the coordinator
 GPU machine and public access: your own domain on Cloudflare (`lab.<domain>`), a temporary trycloudflare.com address,
-or the private network only. GPU machines join from the new lab's home page. Step-by-step guide in Vietnamese:
+or the private network only. It ends by printing the coordinator and worker commands (`heteroes-lab connect`). Step-by-step guide in Vietnamese:
 [docs/guides/lab-setup-vi.md](docs/guides/lab-setup-vi.md).
 
 ## What has been verified

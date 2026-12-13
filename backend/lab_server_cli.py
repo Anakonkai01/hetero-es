@@ -3,6 +3,7 @@
     curl -fsSL https://lab.heteroes.site/downloads/install-lab.sh | bash     # installs, then runs `setup`
 
     heteroes-lab setup                       address, administrator, storage, coordinator, public access, service, start
+    heteroes-lab connect                     the commands for the coordinator and the workers
     heteroes-lab status | start | stop | restart | logs [-f] | doctor
     heteroes-lab config                      show the current settings
     heteroes-lab config domain example.com   lab.example.com + compute.example.com through your Cloudflare account
@@ -335,7 +336,16 @@ class Lab:
                 raise LabError(f"CHECKSUM_MISMATCH: {name} in the lab bundle")
             shutil.copyfile(source / name, downloads / name)
             entries[key] = {"name": name, "url": "/downloads/" + name, **meta}
-        manifest = {"version": "0.1.0", "build": receipt["build"], "installers": [], "linuxWorker": entries}
+        links = read_json(self.bundle / "downloads.json", {})
+        manifest = {
+            "version": "0.1.0",
+            "build": receipt["build"],
+            # the Windows Worker app is published once, on GitHub Releases; this lab links to it (address and SHA-256)
+            "installers": [links["windowsWorker"]] if links.get("windowsWorker") else [],
+            "linuxWorker": entries,
+        }
+        if links.get("labServer"):
+            manifest["labServer"] = links["labServer"]  # so another group can host its own lab from this page too
         (downloads / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
     # --- the deployed services --------------------------------------------------------------------------------------
@@ -708,7 +718,29 @@ def setup(lab, args):
     url = shown.get("webUrl") or config["apiUrl"]
     lab.say(
         f"\nDone. Open {url} and sign in as the administrator. The queue starts held: release it in Operations\n"
-        "once workers are approved. A GPU machine joins from the lab's home page (Connect a GPU → Linux or WSL2)."
+        "once the GPU machines are approved.\n"
+    )
+    lab.say(connect_text(lab.config()))
+
+
+def connect_text(config):
+    """The commands that bring GPU machines into this lab: the coordinator first (its address is the one the lab
+    forwards coordinator traffic to), then any number of workers. `heteroes-lab connect` prints the same."""
+    web = (config.get("publicWebUrl") or config["apiUrl"]).rstrip("/")
+    downloads = web + "/downloads"
+    install = f"curl -fsSL '{downloads}/install-worker.sh' | HETEROES_DOWNLOADS='{downloads}'"
+    host = config["privateComputeUrl"].removeprefix("http://").rsplit(":", 1)[0]
+    here = host == config.get("serverHost")
+    return (
+        "Next, bring GPU machines in. Each command installs the Worker, tests the GPU and pairs the machine;\n"
+        "make a pairing code on the lab's Devices page when it asks.\n\n"
+        f"1. The COORDINATOR (exactly one; {'this machine' if here else 'the machine'} at {host}, as set by\n"
+        "   `heteroes-lab config coordinator`; Linux or WSL2, 11 GB of GPU memory or more). Run it there:\n\n"
+        f"   {install} HETEROES_COORDINATOR_HOST={host} bash\n\n"
+        "2. WORKERS (every other GPU machine, Linux or WSL2), or use the lab's Downloads page:\n\n"
+        f"   {install} bash\n\n"
+        f"   On Windows: the Worker app from {web}/install (strict and Hugging Face runs only), or WSL2 for vLLM.\n"
+        "\nWithout systemd (containers), run `heteroes-worker run` inside tmux when setup says so."
     )
 
 
@@ -737,6 +769,7 @@ def main(argv=None):
     s.add_argument("--overwrite-dns", action="store_true", help="replace existing DNS records for lab./compute.")
     s.add_argument("--yes", action="store_true", help="take the defaults instead of asking")
     s.add_argument("--no-service", action="store_true", help="no systemd unit: start it yourself after a reboot")
+    sub.add_parser("connect", help="print the commands that bring the coordinator and the workers in")
     for name in ("status", "start", "stop", "restart", "doctor"):
         sub.add_parser(name)
     logs = sub.add_parser("logs")
@@ -767,6 +800,10 @@ def main(argv=None):
             print(lab.local_lab("status").stdout.strip())
         elif args.command == "doctor":
             return show_doctor(lab.doctor())
+        elif args.command == "connect":
+            if not lab.config() or not lab.config().get("privateComputeUrl"):
+                raise LabError("The lab is not set up: run `heteroes-lab setup`")
+            print(connect_text(lab.config()))
         elif args.command == "logs":
             log = lab.private / "local-deployment/cpu-server.log"
             command = ["tail", "-n", "200"] + (["-f"] if args.follow else []) + [str(log)]

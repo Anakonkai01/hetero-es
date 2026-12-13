@@ -7,7 +7,7 @@ nhóm bạn). Muốn tự dựng lab thì đọc [lab-setup-vi.md](lab-setup-vi.
 ## 1. Đăng ký và chọn cách cài
 
 1. Mở trang chủ lab, bấm *Register an account*, đặt mật khẩu từ 8 ký tự. Tài khoản chờ quản trị viên duyệt.
-2. Trên trang chủ (mục *Connect a GPU*) hoặc trang *Workers* sau khi đăng nhập, chọn cách cài:
+2. Mở trang **Tải về** của lab (`<lab>/install`), trang chủ (mục *Connect a GPU*) hoặc trang *Workers*, chọn cách cài:
 
 | Máy của bạn | Nên dùng | Nhận được loại run nào |
 | --- | --- | --- |
@@ -42,16 +42,14 @@ Một lệnh làm hết: kiểm tra máy, cài Python và thư viện đã ghim 
 | `heteroes-worker update` | Cài bản mới nhất của lab |
 | `heteroes-worker forget` / `uninstall` | Bỏ ghép cặp / gỡ hẳn |
 
-Máy làm **coordinator** (điều phối một thí nghiệm) phải là Linux/WSL2, có VRAM ≥ 11 GB và có địa chỉ LAN/Tailscale mà
-các worker khác tới được:
-
-```bash
-heteroes-worker setup --coordinator --host <địa chỉ Tailscale hoặc LAN của máy này>
-```
+Lệnh trên cài máy làm **worker**. Máy làm **coordinator** của lab (đúng một máy, Linux/WSL2, VRAM ≥ 11 GB) dùng lệnh riêng
+có thêm `HETEROES_COORDINATOR_HOST=<địa chỉ LAN/Tailscale của máy đó>`: lấy ở trang **Tải về** (`<lab>/install`) hoặc
+lệnh `heteroes-lab connect` trên máy lab. Xem [lab-setup-vi.md](lab-setup-vi.md#bước-3-nối-máy-gpu-coordinator-trước-rồi-worker).
 
 ## 3. App Windows
 
-1. Tải file `.exe` ở trang chủ lab. Bộ cài **chưa ký số**: khi Windows báo "Windows protected your PC", bấm
+1. Tải file `.exe` ở trang **Tải về** của lab, hoặc ở mục
+   [Releases trên GitHub](https://github.com/Anakonkai01/hetero-es/releases) (kèm mã SHA-256). Bộ cài **chưa ký số**: khi Windows báo "Windows protected your PC", bấm
    *More info* → *Run anyway*. Báo thiếu DLL thì cài *Microsoft Visual C++ x64 runtime* (app có đường dẫn).
 2. Nhập địa chỉ lab, đăng nhập.
 3. Bấm **Install isolated runtime** (chỉ lần đầu), rồi **Run compatibility check**: máy chạy thử GPU và so với kết quả

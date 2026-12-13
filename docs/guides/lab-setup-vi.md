@@ -46,17 +46,30 @@ Cài xong, lệnh tự chạy `heteroes-lab setup`.
 Setup tạo service systemd (`heteroes-labserver.service`), khởi động lab và in địa chỉ. Mở địa chỉ đó và đăng nhập bằng
 tài khoản quản trị. Hàng đợi bắt đầu ở trạng thái **giữ**: duyệt máy GPU xong thì mở hàng đợi ở mục Operations.
 
-## Bước 3. Nối máy GPU
+## Bước 3. Nối máy GPU: coordinator trước, rồi worker
 
-Trên mỗi máy GPU (Linux hoặc WSL2), mở trang chủ lab của bạn, vào _Connect a GPU → Linux or WSL2_, rồi dán lệnh ở đó
-vào terminal. Lệnh này tải bộ cài Worker từ chính lab của bạn rồi chạy `heteroes-worker setup --lab <lab của bạn>`.
-Bạn duyệt máy trên trang lab (Devices). Máy làm coordinator thì cài như trên, rồi chạy:
+Mỗi lab có **đúng một coordinator** (máy GPU chạy thí nghiệm, Linux/WSL2, VRAM ≥ 11 GB) và bao nhiêu **worker** cũng được.
+Hai vai dùng **hai lệnh khác nhau**. Setup in sẵn cả hai lệnh ở cuối; lúc nào cũng xem lại được bằng:
 
 ```bash
-heteroes-worker setup --lab <địa chỉ lab của bạn> --coordinator --host <địa chỉ Tailscale của máy này>
+heteroes-lab connect
 ```
 
-Địa chỉ Tailscale của máy coordinator phải trùng với địa chỉ đã khai ở `heteroes-lab config coordinator`.
+1. **Coordinator.** Chạy lệnh có `HETEROES_COORDINATOR_HOST=<địa chỉ>` **trên máy coordinator**. Địa chỉ đó là địa chỉ
+   coordinator đã khai cho lab (dòng `privateComputeUrl` trong `heteroes-lab config`; mặc định là chính máy lab).
+   ```bash
+   curl -fsSL '<lab>/downloads/install-worker.sh' | HETEROES_DOWNLOADS='<lab>/downloads' HETEROES_COORDINATOR_HOST=<địa chỉ> bash
+   ```
+   Khi setup hỏi mã ghép cặp, tạo mã ở trang *Devices* của lab. Setup in rõ `4/6 pairing as the COORDINATOR`.
+2. **Worker.** Trên mỗi máy GPU khác: mở trang **Tải về** của lab (`<lab>/install`) hoặc trang chủ → *Connect a GPU*, dán
+   lệnh Linux/WSL2 (không có `HETEROES_COORDINATOR_HOST`). Máy Windows tải app Worker cho Windows ở cùng trang (chỉ
+   strict/Hugging Face); muốn vLLM thì dùng WSL2.
+3. Trên trang *Devices*: duyệt từng máy, bật ON. Mở hàng đợi ở *Operations*.
+
+Máy đã ghép nhầm thành worker thì `heteroes-worker setup --coordinator` sẽ báo `PAIRED_AS_WORKER` thay vì bỏ qua: chạy
+`heteroes-worker forget`, xoá thiết bị cũ trên *Devices*, rồi chạy lại lệnh coordinator (gói đã cài và self-test được giữ).
+
+Không có systemd (container như vast.ai): setup dừng ở bước 5/6 và bảo chạy `heteroes-worker run` trong `tmux`.
 
 ## Đổi thiết lập sau này
 

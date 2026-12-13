@@ -1079,6 +1079,32 @@ export const translations: Record<string, string> = {
   'Copy address': 'Sao chép địa chỉ',
   'Copy command': 'Sao chép lệnh',
   'Linux or WSL2 (command line)': 'Linux hoặc WSL2 (dòng lệnh)',
+  'All downloads, including the coordinator': 'Tất cả bộ cài, kể cả cho coordinator',
+  'This sets the machine up as a worker. The lab’s coordinator uses its own command:':
+    'Lệnh này cài máy làm worker. Coordinator của lab dùng lệnh riêng:',
+  Downloads: 'Tải về',
+  'Bring your computers into this lab.': 'Đưa máy của bạn vào lab này.',
+  'A lab has exactly one coordinator (the GPU machine that runs the experiments) and any number of workers (GPU machines that score candidates for it). Set up the coordinator first.':
+    'Mỗi lab có đúng một coordinator (máy GPU chạy các thí nghiệm) và bao nhiêu worker cũng được (máy GPU chấm điểm biến thể cho coordinator). Cài coordinator trước.',
+  '1. The coordinator': '1. Coordinator',
+  'One Linux or WSL2 machine with 11 GB of GPU memory or more. Enter the LAN or Tailscale address the lab sends coordinator traffic to: on the lab computer, `heteroes-lab connect` prints this command with the right address.':
+    'Một máy Linux hoặc WSL2 có GPU từ 11 GB trở lên. Nhập địa chỉ LAN hoặc Tailscale mà lab chuyển lưu lượng coordinator tới: trên máy lab, lệnh `heteroes-lab connect` in sẵn lệnh này với đúng địa chỉ.',
+  'Coordinator address (IPv4)': 'Địa chỉ coordinator (IPv4)',
+  'Type an IPv4 address such as 192.168.1.20 to see the command.':
+    'Nhập một địa chỉ IPv4, ví dụ 192.168.1.20, để thấy lệnh.',
+  '2. Workers': '2. Worker',
+  'Every other GPU machine. Linux or WSL2 runs every decoder, vLLM included.':
+    'Mọi máy GPU còn lại. Linux hoặc WSL2 chạy được mọi decoder, kể cả vLLM.',
+  'Windows app': 'App Windows',
+  'Strict and Hugging Face runs only (no vLLM). Not code-signed yet: choose More info, then Run anyway. Enter this lab’s address in the app.':
+    'Chỉ nhận run strict và Hugging Face (không có vLLM). Bộ cài chưa ký số: chọn More info rồi Run anyway. Nhập địa chỉ lab này trong app.',
+  '3. A lab of your own': '3. Lab của riêng bạn',
+  'For another group: the web page, accounts, queue and storage on a computer without a GPU.':
+    'Cho nhóm khác: trang web, tài khoản, hàng đợi và kho lưu trên một máy không cần GPU.',
+  Guides: 'Hướng dẫn',
+  'How the system works': 'Hệ thống chạy thế nào',
+  'Lend a GPU (Vietnamese)': 'Cho mượn GPU',
+  'Host your own lab (Vietnamese)': 'Dựng lab riêng',
   'Run the lab inside WSL2 with Ubuntu: open Ubuntu, then use the Linux command (choose Linux above).':
     'Chạy lab trong WSL2 với Ubuntu: mở Ubuntu rồi dùng lệnh Linux (chọn Linux ở trên).',
   'Paste this line into a terminal on the computer that will host the lab. It needs no GPU and no administrator password.':

@@ -18,6 +18,9 @@ export function InstallerDownloads() {
           <span className="eyebrow">{t('Get started')}</span>
           <h2>{t('Bring your computers into the lab.')}</h2>
           <p>{t('Use Worker on GPU computers and Lab Server on the computer hosting your lab.')}</p>
+          <p>
+            <Link to="/install">{t('All downloads, including the coordinator')} →</Link>
+          </p>
         </div>
       </div>
       <div className="install-picker" role="group" aria-label={t('Choose an app')}>

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { linuxInstallCommand } from '../src/lib/linuxInstall.ts';
+import { coordinatorInstallCommand, linuxInstallCommand } from '../src/lib/linuxInstall.ts';
 
 test('a same-origin installer fetches its bundle from this lab, not the address baked into the script', () => {
   assert.equal(
@@ -38,4 +38,19 @@ test('the Lab Server installer gets the same command, and a Worker script is not
       "HETEROES_DOWNLOADS='https://lab.example.org/downloads' bash",
   );
   assert.equal(linuxInstallCommand('/downloads/install-worker.sh', 'https://lab.example.org', 'install-lab.sh'), null);
+});
+
+test('the coordinator command adds its address, and only a plain IPv4 address', () => {
+  assert.equal(
+    coordinatorInstallCommand('/downloads/install-worker.sh', 'https://lab.example.org', ' 172.17.0.2 '),
+    "curl -fsSL 'https://lab.example.org/downloads/install-worker.sh' | " +
+      "HETEROES_DOWNLOADS='https://lab.example.org/downloads' HETEROES_COORDINATOR_HOST=172.17.0.2 bash",
+  );
+  for (const host of ['', '256.1.1.1', '1.2.3', '1.2.3.4; rm -rf ~', 'gpu.example.org']) {
+    assert.equal(
+      coordinatorInstallCommand('/downloads/install-worker.sh', 'https://lab.example.org', host),
+      null,
+      host,
+    );
+  }
 });

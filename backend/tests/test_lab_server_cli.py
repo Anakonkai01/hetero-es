@@ -173,6 +173,27 @@ def test_a_reconfiguration_stops_and_starts_only_a_running_lab(tmp_path, monkeyp
     assert actions == ["stop", "start"] and lab.config()["publicAccess"] == "none"
 
 
+def test_connect_prints_the_coordinator_command_with_the_labs_coordinator_address_then_the_worker_command():
+    config = {
+        "apiUrl": "http://172.17.0.2:8002",
+        "serverHost": "172.17.0.2",
+        "publicWebUrl": "https://quiet-river.trycloudflare.com",
+        "privateComputeUrl": "http://172.17.0.2:8765",
+    }
+    text = lab_cli.connect_text(config)
+    downloads = "https://quiet-river.trycloudflare.com/downloads"
+    coordinator = (
+        f"curl -fsSL '{downloads}/install-worker.sh' | HETEROES_DOWNLOADS='{downloads}'"
+        " HETEROES_COORDINATOR_HOST=172.17.0.2 bash"
+    )
+    worker = f"curl -fsSL '{downloads}/install-worker.sh' | HETEROES_DOWNLOADS='{downloads}' bash"
+    assert coordinator in text and worker in text and text.index(coordinator) < text.index(worker)
+    assert "this machine at 172.17.0.2" in text
+    elsewhere = lab_cli.connect_text({**config, "publicWebUrl": None, "privateComputeUrl": "http://100.70.0.9:8765"})
+    assert "HETEROES_COORDINATOR_HOST=100.70.0.9" in elsewhere and "the machine at 100.70.0.9" in elsewhere
+    assert "http://172.17.0.2:8002/downloads/install-worker.sh" in elsewhere
+
+
 def test_config_private_and_quick_drop_the_named_tunnel_settings(tmp_path, monkeypatch):
     lab = configured_lab(tmp_path, FakeCloudflared())
     lab.save_config(lab.use_domain("example.com"))
@@ -278,6 +299,10 @@ def test_the_installer_puts_the_runtime_tools_command_and_the_labs_own_worker_in
     assert os.access(home / "tools/caddy", os.X_OK) and os.access(home / "tools/cloudflared", os.X_OK)
     manifest = json.loads((home / "downloads/manifest.json").read_text())
     assert manifest["linuxWorker"]["bundle"]["name"] == "heteroes-worker-linux-w1.tar.gz"
+    # the Windows app is linked where it is published, with its pinned SHA-256; the page also offers this lab's installer
+    pin = json.loads((ROOT / "deploy/windows-worker.json").read_text())
+    assert manifest["installers"] == [pin] and pin["url"].startswith("https://github.com/")
+    assert manifest["labServer"]["installer"]["url"] == "https://lab.invalid/downloads/install-lab.sh"
     assert (home / "downloads/heteroes-worker-linux-w1.tar.gz").read_bytes() == b"worker bundle"
     assert not (home / "downloads-cache/wheels").exists()  # wheel files are removed once installed
     doctor = subprocess.run(

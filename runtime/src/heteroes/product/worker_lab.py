@@ -23,6 +23,20 @@ def tailscale_ip(run=subprocess.run):
     return lines[0] if shown.returncode == 0 and lines else None
 
 
+def local_ip():
+    """The IPv4 address this machine uses for its default route (a container's own address without Tailscale).
+    A UDP socket only chooses a route: nothing is sent."""
+    import socket
+
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+            probe.connect(("192.0.2.1", 9))  # TEST-NET-1, never routed anywhere
+            address = probe.getsockname()[0]
+    except OSError:
+        return None
+    return None if address.startswith(("127.", "0.")) else address
+
+
 class LabError(RuntimeError):
     def __init__(self, status):
         super().__init__(f"LAB_HTTP_{status}")

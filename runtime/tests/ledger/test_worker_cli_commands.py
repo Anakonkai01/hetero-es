@@ -216,6 +216,31 @@ def test_setup_without_a_service_tells_how_to_run_by_hand(tmp_path, monkeypatch)
     assert any("tmux" in line for line in said) and lab.state["contributionDesired"] is False
 
 
+def test_setup_says_which_role_it_pairs_and_a_worker_cannot_silently_become_the_coordinator(tmp_path, monkeypatch):
+    worker, lab = ready(tmp_path, monkeypatch), FakeLab(approve_after=1)
+    said = []
+    worker.say = said.append
+    setup(worker, options(), call=lab, sleep=lambda _: None)
+    assert "4/6 pairing as a WORKER" in said
+    assert any("heteroes-worker setup --coordinator" in line for line in said)  # how to be the coordinator instead
+    assert worker.settings()["compute"] == {"coordinator": False, "host": "127.0.0.1"}
+    with pytest.raises(RuntimeError, match="PAIRED_AS_WORKER"):
+        setup(worker, options(coordinator=True, host="10.0.0.5"), call=lab, sleep=lambda _: None)
+    assert "forget" in explain(RuntimeError("PAIRED_AS_WORKER"))
+
+
+def test_a_coordinator_without_tailscale_is_offered_this_machines_own_address(tmp_path, monkeypatch):
+    worker, lab = ready(tmp_path, monkeypatch), FakeLab(approve_after=1)
+    worker.say = lambda *_: None
+    asked = []
+    monkeypatch.setattr(worker_cli, "tailscale_ip", lambda *a: None)
+    monkeypatch.setattr(worker_cli, "local_ip", lambda: "172.17.0.2")
+    monkeypatch.setattr(worker_cli, "ask", lambda prompt, default=None: asked.append(default) or default)
+    setup(worker, options(coordinator=True), call=lab, sleep=lambda _: None)
+    assert asked == ["172.17.0.2"]
+    assert worker.settings()["compute"] == {"coordinator": True, "host": "172.17.0.2"}
+
+
 def test_on_off_rename_and_forget_act_as_the_device(tmp_path, monkeypatch):
     worker, lab = ready(tmp_path, monkeypatch), FakeLab(approve_after=1)
     worker.join("https://lab.example", "C", "box", call=lab)

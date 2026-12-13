@@ -6,7 +6,8 @@
 
 The bundle holds the Lab Server's reviewed CPU pins (desktop/server/resources: Python, wheels), a runtime archive of
 this source (backend, the shared runtime modules, the web UI and scripts/local-lab.py), the pinned Caddy and
-cloudflared (deploy/lab-tools.json) and the Linux/WSL2 Worker installer the new lab serves to its own GPU machines.
+cloudflared (deploy/lab-tools.json) and the Linux/WSL2 Worker installer the new lab serves to its own GPU machines;
+the Windows Worker app is linked from GitHub Releases (deploy/windows-worker.json), not copied.
 `install-lab.sh` carries the bundle's SHA-256 and the pinned Python's URL and SHA-256.
 """
 
@@ -59,6 +60,7 @@ def build(
     downloads,
     resources=ROOT / "desktop/server/resources",
     tools=ROOT / "deploy/lab-tools.json",
+    windows_worker=ROOT / "deploy/windows-worker.json",
 ):
     out, web, worker_cli, resources = Path(out), Path(web), Path(worker_cli), Path(resources)
     if not (web / "index.html").is_file():
@@ -86,6 +88,21 @@ def build(
     ]
     members += [("bundle/worker/" + name, (worker_cli / name).read_bytes(), 0o644) for name in worker_files]
     members.append(("bundle/worker/linux-worker.json", (worker_cli / "linux-worker.json").read_bytes(), 0o644))
+    windows = json.loads(Path(windows_worker).read_text())
+    if windows.get("platform") != "windows" or not str(windows.get("url", "")).startswith("https://"):
+        raise RuntimeError("The Windows Worker pin needs platform windows and an https address")
+    links = {
+        "windowsWorker": windows,
+        # where the lab's own page sends a group that wants its own lab: this release's installer
+        "labServer": {
+            "installer": {"name": "install-lab.sh", "url": downloads.rstrip("/") + "/install-lab.sh"},
+            "bundle": {
+                "name": f"heteroes-lab-linux-{build_name}.tar.gz",
+                "url": downloads.rstrip("/") + f"/heteroes-lab-linux-{build_name}.tar.gz",
+            },
+        },
+    }
+    members.append(("bundle/downloads.json", (json.dumps(links, indent=2) + "\n").encode(), 0o644))
     bundle = out / f"heteroes-lab-linux-{build_name}.tar.gz"
     tar_gz(bundle, members)
     python = server["platforms"]["linux"]["python"]

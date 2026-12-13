@@ -1,3 +1,5 @@
+import json
+
 from fastapi.testclient import TestClient
 from backend.apps.factory import create_app
 from backend.services.devices import AgentRuntime
@@ -74,6 +76,18 @@ def test_installer_links_stay_private_behind_a_public_web_address_by_default(tmp
     assert manifest["serverInstallers"][0]["url"] == "http://100.64.0.1:8002/downloads/s.exe"
     assert manifest["linuxWorker"]["installer"]["url"] == "http://100.64.0.1:8002/downloads/install-worker.sh"
     assert manifest["linuxWorker"]["bundle"]["url"] == "http://100.64.0.1:8002/downloads/worker.tar.gz"
+
+
+def test_an_installer_published_elsewhere_keeps_its_own_address_behind_a_public_web_address(tmp_path, monkeypatch):
+    app = installer_app(tmp_path, monkeypatch)
+    manifest_file = tmp_path / "downloads/manifest.json"
+    manifest = json.loads(manifest_file.read_text())
+    github = "https://github.com/o/r/releases/download/t/w.exe"
+    manifest["installers"].append({"platform": "windows", "name": "w.exe", "url": github})
+    manifest_file.write_text(json.dumps(manifest))
+    with TestClient(app) as client:
+        served = client.get("/downloads/manifest.json").json()
+    assert [item["url"] for item in served["installers"]] == ["http://100.64.0.1:8002/downloads/a.exe", github]
 
 
 def test_installer_links_use_the_public_origin_when_public_downloads_are_enabled(tmp_path, monkeypatch):

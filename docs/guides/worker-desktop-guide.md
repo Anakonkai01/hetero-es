@@ -1,6 +1,6 @@
 # Worker desktop app (Windows)
 
-The lab's download page publishes the Windows Worker `20261127-472ef70f`. It runs the strict and Hugging Face decoders;
+The Windows Worker `20261127-472ef70f` is published on [GitHub Releases](https://github.com/Anakonkai01/hetero-es/releases/tag/worker-windows-20261127-472ef70f) and linked from every lab's *Downloads* page. It runs the strict and Hugging Face decoders;
 it does not install vLLM, the default decoder of Recipe v3. On Windows, the command-line Worker inside WSL2 with Ubuntu
 runs all decoders. The Vietnamese [quickstart](quickstart-vi.md) covers both.
 

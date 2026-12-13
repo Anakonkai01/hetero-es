@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
-export type Installer = { platform: string; name: string; url: string };
+export type Installer = { platform: string; name: string; url: string; sha256?: string; sizeBytes?: number };
 export type Manifest = {
   installers: Installer[];
   serverInstallers?: Installer[];

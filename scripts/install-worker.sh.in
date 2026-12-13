@@ -8,6 +8,7 @@
 # and no NVIDIA package is installed. On Linux and WSL2 the packages include vLLM 0.32.0 (the default decoder); vLLM
 # also needs a C compiler (gcc) for Triton, which the installer only checks for. HETEROES_BUNDLE=<file> installs from a local copy. In a terminal it then runs
 # `heteroes-worker setup` (self-test, pairing, service, ON); HETEROES_SKIP_SETUP=1 stops after the files.
+# HETEROES_COORDINATOR_HOST=<IPv4> sets this machine up as the lab's coordinator, reached at that address.
 set -euo pipefail
 
 BUNDLE_NAME=@BUNDLE_NAME@
@@ -19,6 +20,9 @@ WORKER_HOME="${HETEROES_WORKER_HOME:-$HOME/.local/share/heteroes-worker}"
 BIN_DIR="${HETEROES_BIN_DIR:-$HOME/.local/bin}"
 
 die() { echo "heteroes-worker install: $*" >&2; exit 1; }
+if [ -n "${HETEROES_COORDINATOR_HOST:-}" ] && ! [[ "$HETEROES_COORDINATOR_HOST" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]]; then
+  die "HETEROES_COORDINATOR_HOST must be this machine's LAN or Tailscale IPv4 address, like 100.101.102.103"
+fi
 [ "$(uname -s)-$(uname -m)" = "Linux-x86_64" ] || die "only Linux x86_64 is supported"
 # WSL2 lends its GPU through /dev/dxg (Windows NVIDIA driver; no Linux driver inside WSL); WSL 1 has no GPU at all
 if grep -qi microsoft /proc/version 2>/dev/null && [ ! -e /dev/dxg ]; then
@@ -96,10 +100,14 @@ case ":$PATH:" in *":$BIN_DIR:"*) ;; *) echo "add $BIN_DIR to your PATH (for exa
 if [ -z "${HETEROES_SKIP_SETUP:-}" ] && [ -t 1 ] && { : </dev/tty; } 2>/dev/null; then
   echo
   echo "Installed. Setting this machine up now (Ctrl-C stops; 'heteroes-worker setup' resumes later)."
+  if [ -n "${HETEROES_COORDINATOR_HOST:-}" ]; then
+    exec "$BIN_DIR/heteroes-worker" setup --lab "${DOWNLOADS%/downloads}" --coordinator --host "$HETEROES_COORDINATOR_HOST" </dev/tty
+  fi
   exec "$BIN_DIR/heteroes-worker" setup --lab "${DOWNLOADS%/downloads}" </dev/tty
 fi
 cat <<EOF
 
 Installed. Next:
   heteroes-worker setup     # self-test, pairing with the lab, background service, contribution ON
+  (the lab's coordinator: heteroes-worker setup --coordinator --host <its LAN or Tailscale IP>)
 EOF

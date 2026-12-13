@@ -22,3 +22,12 @@ export function linuxInstallCommand(
   const downloads = href.slice(0, -('/' + script).length);
   return `curl -fsSL '${href}' | HETEROES_DOWNLOADS='${downloads}' bash`;
 }
+
+const IPV4 = /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
+
+/** The Worker install that sets the machine up as the lab's coordinator at `host` (its LAN or Tailscale IPv4). */
+export function coordinatorInstallCommand(installerUrl: string, origin: string, host: string): string | null {
+  const command = linuxInstallCommand(installerUrl, origin);
+  if (!command || !IPV4.test(host.trim())) return null;
+  return command.replace(/ bash$/, ` HETEROES_COORDINATOR_HOST=${host.trim()} bash`);
+}

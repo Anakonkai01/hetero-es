@@ -38,7 +38,7 @@ from .downloads import DOWNLOAD_ATTEMPTS, TRANSIENT, Progress, sha256_file, veri
 from . import run_cleanup
 from .files import read_json, write_json
 from .worker_service import Service
-from .worker_lab import DEFAULT_LAB, LabError, lab_health, lab_request, tailscale_ip
+from .worker_lab import DEFAULT_LAB, LabError, lab_health, lab_request, local_ip, tailscale_ip
 from .worker_terminal import EXPLAIN, ask, confirm, error_code, explain, read_code, render_status, watch
 
 WORKER_PORT = 8765
@@ -697,16 +697,31 @@ def setup(worker, args, call=None, sleep=time.sleep):
         worker.say("3/6 self-test")
         worker.selftest(device="cpu" if args.cpu else "cuda")
     if worker.settings().get("device"):
-        worker.say(f"4/6 paired already with {worker.settings()['serverUrl']}")
+        paired = worker.settings()
+        if args.coordinator and not (paired.get("compute") or {}).get("coordinator"):
+            raise RuntimeError("PAIRED_AS_WORKER")
+        role = "coordinator" if (paired.get("compute") or {}).get("coordinator") else "worker"
+        worker.say(f"4/6 paired already with {paired['serverUrl']} as a {role}")
     else:
-        worker.say("4/6 pairing")
+        worker.say("4/6 pairing as " + ("the COORDINATOR" if args.coordinator else "a WORKER"))
+        if args.coordinator:
+            worker.say("  the coordinator runs the lab's experiments and keeps their weights; one per lab")
+        else:
+            worker.say(
+                "  a worker scores candidates for the coordinator. If this machine should BE the lab's coordinator,"
+                " stop now (Ctrl-C) and run: heteroes-worker setup --coordinator"
+            )
         url = confirm_lab(args.lab or ask("Lab address", DEFAULT_LAB), call, args.yes)
         gpu = getattr(args, "gpu", None)
         name = args.name or ask("Name for this GPU", socket.gethostname() + (f"-gpu{gpu}" if gpu else ""))
         host = args.host
         if args.coordinator and not host:
-            # a coordinator outside the lab machine is reached on a private network (LAN or Tailscale), never by default
-            host = ask("Address other machines reach this one at (LAN or Tailscale IP)", tailscale_ip())
+            # the address the lab forwards coordinator traffic to: `heteroes-lab config` shows it as privateComputeUrl
+            host = ask(
+                "Address the lab and workers reach this machine at (LAN or Tailscale IP; it must match the"
+                " coordinator address set on the lab)",
+                tailscale_ip() or local_ip(),
+            )
         print(f"Make a pairing code on {url}/devices (it works once, for 10 minutes).")
         worker.join(url, read_code(), name, args.coordinator, host, call=call)
     worker.say("5/6 starting the service")

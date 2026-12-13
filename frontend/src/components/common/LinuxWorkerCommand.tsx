@@ -21,6 +21,10 @@ export function LinuxWorkerCommand({ manifest }: { manifest: Manifest | undefine
         )}
       </p>
       <CopyValue value={command} label="Copy command" />
+      <p className="hint">
+        {t('This sets the machine up as a worker. The lab’s coordinator uses its own command:')}{' '}
+        <Link to="/install">{t('Downloads')}</Link>
+      </p>
       <details className="install-details">
         <summary>{t('Detailed instructions')}</summary>
         <p className="hint">

@@ -25,11 +25,11 @@ def install_routes(app, web_directory, downloads_directory):
                 if config.get("publicWebUrl") and not config.get("publicDownloads"):
                     bulk = config.get("bulkApiUrl", config.get("apiUrl"))
                     manifest["privateTransferRequired"] = True
-                    for group in ("installers", "serverInstallers"):
-                        for item in manifest.get(group, []):
+                    # files this lab serves move to its private address; links elsewhere (GitHub Releases) stay
+                    items = [item for group in ("installers", "serverInstallers") for item in manifest.get(group, [])]
+                    for item in [*items, *manifest.get("linuxWorker", {}).values()]:
+                        if item["url"].startswith("/downloads/"):
                             item["url"] = bulk + "/downloads/" + Path(item["name"]).name
-                    for item in manifest.get("linuxWorker", {}).values():
-                        item["url"] = bulk + "/downloads/" + Path(item["name"]).name
                 return manifest
 
             # The publisher links installers from another disk; Starlette refuses such symlinks by default.
