@@ -732,8 +732,10 @@ def connect_text(config):
     host = config["privateComputeUrl"].removeprefix("http://").rsplit(":", 1)[0]
     here = host == config.get("serverHost")
     return (
-        "Next, bring GPU machines in. Each command installs the Worker, tests the GPU and pairs the machine;\n"
-        "make a pairing code on the lab's Devices page when it asks.\n\n"
+        "Next, bring GPU machines in. First, on the web page: Workspaces → Create workspace (a GPU machine is approved\n"
+        "into a workspace). Each command below installs the Worker, tests the GPU and pairs the machine: when it asks\n"
+        "for a pairing code, make one on the Workers page (+ Add a GPU computer → Create pairing code). Then approve\n"
+        "the machine on the Operations page (Approve device) and let setup turn it ON.\n\n"
         f"1. The COORDINATOR (exactly one; {'this machine' if here else 'the machine'} at {host}, as set by\n"
         "   `heteroes-lab config coordinator`; Linux or WSL2, 11 GB of GPU memory or more). Run it there:\n\n"
         f"   {install} HETEROES_COORDINATOR_HOST={host} bash\n\n"

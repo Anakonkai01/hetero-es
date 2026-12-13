@@ -81,6 +81,8 @@ export function AppRouter() {
 
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/workers" element={<MyWorkersPage />} />
+            {/* Worker CLIs print <lab>/devices for pairing codes */}
+            <Route path="/devices" element={<Navigate to="/workers" replace />} />
             <Route path="/workers/:workerId" element={<WorkerDetailPage />} />
             <Route path="/experiments" element={<ExperimentsPage />} />
             <Route path="/experiments/compare" element={<ComparePage />} />
