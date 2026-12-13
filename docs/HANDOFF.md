@@ -187,6 +187,10 @@ serially. Check the workstation lab before any authorized GPU work.
   - thông báo lỗi ghép cặp nhắc "Devices page" và `lab.heteroes.site`, không nói mỗi mã chỉ dùng cho một máy; ô nhập mã
     ẩn hoàn toàn;
   - `heteroes-worker status` báo `Service stopped` khi worker đang chạy bằng `heteroes-worker run` trong tmux.
+  - SDK: `Lab.suggest` luôn tính chunk theo FP32 (16/32/64) nên với decoder mặc định vLLM (FP16, chỉ chunk 1) ô
+    `ESConfig(eval_chunk=hint.eval_chunk, …)` của `researcher.ipynb` bị lab từ chối `422 unsupported prompts per
+    generate() call`; cần `exact_chunks(eval_dtype, decoder)` trong `suggest` và sửa notebook;
+  - SDK: `Dataset.from_rows` không báo prompt trùng; lab trả 422 sau khi đã upload.
 - Nghiệm thu `heteroes-lab` như người mới với 3 máy (máy nhà, máy Thảo WSL2, một máy vast.ai mới): lab, coordinator và
   worker trên máy khác nhau, một run đủ. Chưa thử: tunnel theo tên miền trên tài khoản Cloudflare thật, lab trên WSL2
   (WSL phải thấy địa chỉ Tailscale), lab hoặc coordinator trong container (không systemd: `--no-service`; Tailscale chế độ
