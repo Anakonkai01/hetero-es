@@ -272,3 +272,13 @@ def test_rebuilding_only_linux_copies_the_reviewed_windows_entry_and_lock_file_u
         with pytest.raises(ValueError):
             builder.main([*inputs["common"], *selection, *wrong, "--out", str(inputs["tmp"] / "refused")])
         assert not (inputs["tmp"] / "refused").exists()
+
+
+def test_the_linux_lock_ships_vllm_with_what_it_imports_at_run_time_and_without_torchaudio():
+    lock = (RESOURCES / "requirements-linux.txt").read_text()
+    names = {line.split("==")[0].lower() for line in lock.splitlines()}
+    # flashinfer imports pynvml (nvidia-ml-py) when vLLM builds its sampler; both were in the runtime vLLM ran in
+    assert {"vllm", "flashinfer-python", "nvidia-ml-py", "nvidia-cudnn-frontend", "torchvision"} <= names
+    assert "torchaudio" not in names  # vLLM's pin needs another torch; the runtime works without it (--no-deps)
+    windows = (RESOURCES / "requirements-windows.txt").read_text()
+    assert "vllm==" not in windows  # no native Windows build of vLLM

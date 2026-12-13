@@ -468,9 +468,19 @@ class Worker:
             row("fail", "system", "WSL 1 (no GPU)", "In Windows PowerShell: wsl --set-version <distribution> 2")
         else:
             row("ok", "system", f"{machine}, {platform.release()}" + (" (WSL2)" if wsl == 2 else ""))
+        # WSL2 mounts the Windows driver's nvidia-smi in /usr/lib/wsl/lib, which a non-login shell's PATH may not hold
+        smi = "nvidia-smi"
+        if wsl == 2 and not shutil.which(smi) and Path(WSL_NVIDIA_SMI).is_file():
+            smi = WSL_NVIDIA_SMI
+        driver_fix = (
+            "Install or update the NVIDIA driver on Windows (never a Linux NVIDIA driver inside WSL), then run "
+            "`wsl --shutdown` in PowerShell."
+            if wsl
+            else None
+        )
         try:
             gpus = run(
-                ["nvidia-smi", "--query-gpu=name,driver_version,memory.total", "--format=csv,noheader"],
+                [smi, "--query-gpu=name,driver_version,memory.total", "--format=csv,noheader"],
                 capture_output=True,
                 text=True,
                 timeout=20,
@@ -479,13 +489,18 @@ class Worker:
             if gpus.returncode == 0 and lines:
                 row("ok", "GPU", "; ".join(lines))
             else:
-                row("fail", "GPU", "nvidia-smi found no GPU", "Install or repair the NVIDIA driver, then reboot.")
+                row(
+                    "fail",
+                    "GPU",
+                    "nvidia-smi found no GPU",
+                    driver_fix or "Install or repair the NVIDIA driver, then reboot.",
+                )
         except (FileNotFoundError, subprocess.TimeoutExpired):
             row(
                 "fail",
                 "GPU",
                 "nvidia-smi is missing",
-                "Install the NVIDIA driver (sudo ubuntu-drivers install), reboot.",
+                driver_fix or "Install the NVIDIA driver (sudo ubuntu-drivers install), reboot.",
             )
         from .qualification_v3 import c_compiler
 
@@ -596,6 +611,9 @@ class Worker:
                 freed += decided["bytes"] if decided["eligible"] else 0
         kept = size(p["artifacts"] / "coordinators") if (p["artifacts"] / "coordinators").exists() else 0
         return {"freedBytes": freed, "runDataBytes": kept, "runs": runs, "dryRun": dry_run}
+
+
+WSL_NVIDIA_SMI = "/usr/lib/wsl/lib/nvidia-smi"
 
 
 def wsl_version(release=None, dxg=Path("/dev/dxg")):

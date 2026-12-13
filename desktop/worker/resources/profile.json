@@ -1374,6 +1374,18 @@
           "url": "https://files.pythonhosted.org/packages/21/c9/bb51a96af0091324c81b803f16c49f719f9f6ea0b0bb52200f5c97ec4892/z3_solver-4.15.4.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
           "sha256": "7e103a6f203f505b8b8b8e5c931cc407c95b61556512d4921c1ddc0b3f41b08e",
           "sizeBytes": 29268352
+        },
+        {
+          "name": "nvidia_ml_py-13.615.71-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/53/a1/1681dfa1c904d4e3e72e51b55a0ff012d50b766843ef832d584abe2113c6/nvidia_ml_py-13.615.71-py3-none-any.whl",
+          "sha256": "959bf4adf6fe1308e4bd739e722236b0d1ec8392e2cefad33ff70c311380b9b6",
+          "sizeBytes": 58132
+        },
+        {
+          "name": "nvidia_cudnn_frontend-1.34.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+          "url": "https://files.pythonhosted.org/packages/fd/d2/bc97d8792e0e4eb806ecaf7717d46715ffca0a56c962d9e5cc6bc092bfea/nvidia_cudnn_frontend-1.34.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+          "sha256": "6d1d1d411b8c621a364d0b0d98d6fb36b70644d611679db4491fbf1bb79b4b8f",
+          "sizeBytes": 29721793
         }
       ],
       "lockFile": "requirements-linux.txt"

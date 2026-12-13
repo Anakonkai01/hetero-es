@@ -216,3 +216,35 @@ def test_doctor_accepts_wsl2_refuses_wsl1_and_warns_when_vllm_has_no_c_compiler(
     assert rows["vLLM"]["level"] == vllm
     if vllm == "warn":
         assert "gcc" in rows["vLLM"]["fix"]
+
+
+def test_doctor_on_wsl2_finds_the_windows_nvidia_smi_and_never_suggests_a_linux_driver(tmp_path, monkeypatch):
+    from heteroes.product import qualification_v3
+
+    monkeypatch.setattr(worker_cli.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(worker_cli.platform, "machine", lambda: "x86_64")
+    monkeypatch.setattr(worker_cli, "wsl_version", lambda: 2)
+    monkeypatch.setattr(qualification_v3, "c_compiler", lambda: "/usr/bin/gcc")
+    monkeypatch.setattr(worker_cli.shutil, "which", lambda name: None)  # /usr/lib/wsl/lib is not on PATH
+    smi = tmp_path / "nvidia-smi"
+    smi.write_text("")
+    monkeypatch.setattr(worker_cli, "WSL_NVIDIA_SMI", str(smi))
+    called = []
+
+    class Done:
+        returncode, stdout = 0, "NVIDIA GeForce RTX 3060, 617.42, 12288 MiB\n"
+
+    def run(argv, **kwargs):
+        called.append(argv[0])
+        if argv[0] == "nvidia-smi":
+            raise FileNotFoundError(argv[0])
+        return Done()
+
+    worker = bundle(tmp_path)
+    worker.service = NoService()
+    rows = {row["check"]: row for row in worker.doctor(run=run)}
+    assert rows["GPU"]["level"] == "ok" and called[0] == str(smi)
+    smi.unlink()  # no driver at all: the fix names the Windows driver, not ubuntu-drivers
+    rows = {row["check"]: row for row in worker.doctor(run=run)}
+    assert rows["GPU"]["level"] == "fail"
+    assert "Windows" in rows["GPU"]["fix"] and "ubuntu-drivers" not in rows["GPU"]["fix"]
