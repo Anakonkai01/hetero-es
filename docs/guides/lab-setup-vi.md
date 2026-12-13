@@ -27,6 +27,7 @@ curl -fsSL https://lab.heteroes.site/downloads/install-lab.sh | bash
 
 Lệnh tải Python riêng, các gói CPU của lab, Caddy và cloudflared. Mọi tệp được kiểm SHA-256 với bản đã ghim. Lệnh không
 cần mật khẩu quản trị và không đụng tới Python hay driver của máy. Mọi thứ nằm trong `~/.local/share/heteroes-labserver`.
+Nếu thiếu PATH, dùng lệnh `export PATH=...` in ra cho terminal hiện tại. Bộ cài hỏi trước khi sửa cấu hình cho các lần sau.
 Cài xong, lệnh tự chạy `heteroes-lab setup`.
 
 ## Bước 2. Trả lời các câu hỏi của `heteroes-lab setup`
@@ -36,7 +37,7 @@ Cài xong, lệnh tự chạy `heteroes-lab setup`.
 3. **Thư mục lưu checkpoint và dataset:** mặc định trong thư mục của lab. Có thể chọn ổ khác.
 4. **Máy coordinator:** địa chỉ LAN/Tailscale của máy GPU sẽ điều phối run. Mặc định là chính máy lab (cổng 8765).
 5. **Cách vào lab từ bên ngoài:**
-   - _Tên miền riêng trên Cloudflare_ (khuyên dùng). Bạn gõ tên miền gốc, ví dụ `example.com`. Lab sẽ có
+   - _Tên miền riêng trên Cloudflare_ (khuyên dùng). Bạn gõ tên miền gốc, ví dụ `example.com`. Chọn hai tên con khác nhau cho web và compute hoặc nhấn Enter để dùng
      `https://lab.example.com` và `https://compute.example.com`. Lần đầu, cloudflared in ra một đường link: mở link đó
      trên trình duyệt bất kỳ, đăng nhập Cloudflare và chọn tên miền. Setup tự tạo tunnel và bản ghi DNS.
      Không cần mở cổng router.
@@ -44,7 +45,7 @@ Cài xong, lệnh tự chạy `heteroes-lab setup`.
    - _Chỉ mạng riêng_: lab chỉ mở trên địa chỉ LAN/Tailscale.
 
 Setup tạo service systemd (`heteroes-labserver.service`), khởi động lab và in địa chỉ. Mở địa chỉ đó và đăng nhập bằng
-tài khoản quản trị. Hàng đợi bắt đầu ở trạng thái **giữ**: duyệt máy GPU xong thì mở hàng đợi ở mục Operations.
+tài khoản quản trị. Hàng đợi bắt đầu ở trạng thái **giữ**: duyệt máy GPU xong thì mở hàng đợi ở mục Quản trị → Vận hành.
 
 ## Bước 3. Nối máy GPU: coordinator trước, rồi worker
 
@@ -60,20 +61,20 @@ heteroes-lab connect
    ```bash
    curl -fsSL '<lab>/downloads/install-worker.sh' | HETEROES_DOWNLOADS='<lab>/downloads' HETEROES_COORDINATOR_HOST=<địa chỉ> bash
    ```
-   Khi setup hỏi mã ghép cặp, tạo mã ở trang *Devices* của lab. Setup in rõ `4/6 pairing as the COORDINATOR`.
+   Khi setup hỏi mã ghép cặp, tạo mã ở trang *Máy GPU* của lab. Một mã chỉ dùng một lần cho một thiết bị, trong 10 phút. Setup in rõ `4/6 pairing as the COORDINATOR`.
 2. **Worker.** Trên mỗi máy GPU khác: mở trang **Tải về** của lab (`<lab>/install`) hoặc trang chủ → *Connect a GPU*, dán
    lệnh Linux/WSL2 (không có `HETEROES_COORDINATOR_HOST`). Máy Windows tải app Worker cho Windows ở cùng trang (chỉ
    strict/Hugging Face); muốn vLLM thì dùng WSL2.
-3. Trên trang *Devices*: duyệt từng máy, bật ON. Mở hàng đợi ở *Operations*.
+3. Trên trang *Máy GPU*: chủ máy phải thuộc workspace đích. Quản trị viên lab duyệt từng máy, sau đó chủ máy tự bật ON. Mở hàng đợi ở *Quản trị → Vận hành*.
 
 Máy đã ghép nhầm thành worker thì `heteroes-worker setup --coordinator` sẽ báo `PAIRED_AS_WORKER` thay vì bỏ qua: chạy
-`heteroes-worker forget`, xoá thiết bị cũ trên *Devices*, rồi chạy lại lệnh coordinator (gói đã cài và self-test được giữ).
+`heteroes-worker forget`, xoá thiết bị cũ trên *Máy GPU*, rồi chạy lại lệnh coordinator (gói đã cài và self-test được giữ).
 
 Không có systemd (container như vast.ai): setup dừng ở bước 5/6 và bảo chạy `heteroes-worker run` trong `tmux`.
 
 ## Bước 4. Chạy thí nghiệm
 
-Mở hàng đợi ở **Operations**, rồi tạo thí nghiệm bằng notebook trên máy của bạn: [notebook-vi.md](notebook-vi.md).
+Mở hàng đợi ở **Quản trị → Vận hành**, rồi tạo thí nghiệm bằng notebook trên máy của bạn: [notebook-vi.md](notebook-vi.md).
 
 ## Đổi thiết lập sau này
 

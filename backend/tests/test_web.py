@@ -17,6 +17,10 @@ def test_same_origin_web_keeps_api_auth_and_unknown_paths(tmp_path):
     )
     with TestClient(app) as client:
         assert "Lab UI" in client.get("/workspaces/lab").text
+        assert client.get("/notebooks/missing.whl").status_code == 404
+        assert client.get("/notebooks/missing.ipynb").status_code == 404
+        assert client.get("/missing.png").status_code == 404
+        assert client.get("/workers/box.1").status_code == 200
         assert client.get("/assets/app.js").text == "window.lab=true;"
         assert client.get("/assets/missing.js").status_code == 404
         assert client.get("/api/v1/experiments").status_code == 401

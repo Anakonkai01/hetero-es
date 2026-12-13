@@ -56,7 +56,11 @@ def build(resources, out, build_name, downloads):
         "PYTHON_SHA256": python["sha256"],
         "DOWNLOADS": downloads.rstrip("/"),
     }
-    script = (ROOT / "scripts/install-worker.sh.in").read_text()
+    script = (
+        (ROOT / "scripts/install-worker.sh.in")
+        .read_text()
+        .replace("@SETUP_PATH@", (ROOT / "scripts/setup-path.sh").read_text().rstrip())
+    )
     for key, value in values.items():
         if not re.fullmatch(r"[A-Za-z0-9_.:/%+-]+", value):
             raise ValueError("Unsafe value for " + key)

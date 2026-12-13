@@ -181,6 +181,7 @@ def test_connect_prints_the_coordinator_command_with_the_labs_coordinator_addres
         "privateComputeUrl": "http://172.17.0.2:8765",
     }
     text = lab_cli.connect_text(config)
+    assert "one device" in text and "owner" in text and "GPU machines" in text
     downloads = "https://quiet-river.trycloudflare.com/downloads"
     coordinator = (
         f"curl -fsSL '{downloads}/install-worker.sh' | HETEROES_DOWNLOADS='{downloads}'"
@@ -296,6 +297,13 @@ def test_the_installer_puts_the_runtime_tools_command_and_the_labs_own_worker_in
     [runtime] = list((home / "runtimes").iterdir())
     assert (runtime / "backend/lab_server_cli.py").is_file() and (runtime / "scripts/local-lab.py").is_file()
     assert (runtime / "web/index.html").is_file()
+    import zipfile
+
+    notebooks = runtime / "web/notebooks"
+    assert (notebooks / "researcher.ipynb").read_bytes() == (ROOT / "runtime/notebooks/researcher.ipynb").read_bytes()
+    with zipfile.ZipFile(notebooks / "heteroes-0.0.1-py3-none-any.whl") as wheel:
+        assert wheel.read("heteroes/sdk_lab.py") == (ROOT / "runtime/src/heteroes/sdk_lab.py").read_bytes()
+    assert "export PATH=" in installed.stdout and not (Path(env["HOME"]) / ".bashrc").exists()
     assert os.access(home / "tools/caddy", os.X_OK) and os.access(home / "tools/cloudflared", os.X_OK)
     manifest = json.loads((home / "downloads/manifest.json").read_text())
     assert manifest["linuxWorker"]["bundle"]["name"] == "heteroes-worker-linux-w1.tar.gz"
@@ -341,3 +349,13 @@ def test_the_builder_refuses_a_worker_build_that_differs_from_its_receipt(releas
             tools=tmp_path / "lab-tools.json",
         )
     assert not (tmp_path / "out2").exists()
+
+
+def test_setup_can_use_two_custom_subdomains_without_a_second_config_command(monkeypatch):
+    args = SimpleNamespace(domain="example.com", web_host="team", compute_host="gpu", yes=True)
+    assert lab_cli.setup_domain(args) == ("example.com", "team", "gpu")
+    args.web_host = args.compute_host = None
+    assert lab_cli.setup_domain(args) == ("example.com", "lab", "compute")
+    args.yes = False
+    monkeypatch.setattr(lab_cli, "ask", lambda prompt, default: {"lab": "web", "compute": "pool"}[default])
+    assert lab_cli.setup_domain(args) == ("example.com", "web", "pool")

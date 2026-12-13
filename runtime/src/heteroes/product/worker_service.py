@@ -72,13 +72,16 @@ class Service:
         self.systemctl("enable", self.unit)
         return self.ensure_linger()
 
-    def ensure_linger(self):
+    def ensure_linger(self, *, enable=True):
         user = getpass.getuser()
         try:
             shown = self._run(["loginctl", "show-user", user, "-p", "Linger"], capture_output=True, text=True)
             if shown.stdout.strip() == "Linger=yes":
                 return None
-            if self._run(["loginctl", "enable-linger", user], capture_output=True, text=True).returncode == 0:
+            if (
+                enable
+                and self._run(["loginctl", "enable-linger", user], capture_output=True, text=True).returncode == 0
+            ):
                 return None
         except FileNotFoundError:
             pass

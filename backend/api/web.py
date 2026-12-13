@@ -50,4 +50,9 @@ def install_routes(app, web_directory, downloads_directory):
             candidate = web / route
             if candidate.is_file() and candidate.resolve().is_relative_to(web):
                 return FileResponse(candidate)
+            # Dotted GPU names are valid SPA routes. Missing download files must never look like a successful install.
+            if route.startswith("notebooks/") or (
+                candidate.suffix and not route.startswith(("workers/", "experiments/", "workspace/"))
+            ):
+                raise HTTPException(404, "File not found")
             return FileResponse(web / "index.html", headers={"Cache-Control": "no-cache"})

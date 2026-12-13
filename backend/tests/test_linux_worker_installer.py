@@ -80,6 +80,7 @@ def test_the_installer_puts_the_pinned_runtime_model_and_command_in_place(releas
     out, env = release
     installed = subprocess.run(["bash", out / "install-worker.sh"], env=env, capture_output=True, text=True)
     assert installed.returncode == 0, installed.stderr
+    assert "export PATH=" in installed.stdout and not (Path(env["HOME"]) / ".bashrc").exists()
 
     home = Path(env["HETEROES_WORKER_HOME"])
     assert (home / "models/rev1/model.safetensors").read_bytes() == b"weights"

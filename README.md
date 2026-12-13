@@ -40,7 +40,7 @@ reproducible and measurable when machines differ, join late, crash or leave.
 | Goal | Start here | Time |
 | --- | --- | --- |
 | Run ES on your own GPU, no lab | [Try it in about 20 minutes](#try-it-in-about-20-minutes) · [demo-vi.md](docs/guides/demo-vi.md) | 20 min |
-| Lend a GPU to a lab | Open the lab's home page → *Connect a GPU* · [quickstart-vi.md](docs/guides/quickstart-vi.md) | 15–30 min |
+| Lend a GPU to a lab | Open the lab's home page → *Contribute a GPU* · [quickstart-vi.md](docs/guides/quickstart-vi.md) | 15–30 min |
 | Run an experiment from a notebook (on a lab) | [notebook-vi.md](docs/guides/notebook-vi.md) | 15 min |
 | Host your own lab (your domain) | [Host your own lab](#host-your-own-lab) · [lab-setup-vi.md](docs/guides/lab-setup-vi.md) | 10 min |
 | Understand the design | [how-it-works-vi.md](docs/guides/how-it-works-vi.md) → [numerical contract](runtime/docs/numerical-contract.md) → [ADRs](runtime/docs/adr) | 1 h |

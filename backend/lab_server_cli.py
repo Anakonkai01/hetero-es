@@ -615,6 +615,14 @@ def read_password(stdin=False):
         print("  the two passwords differ")
 
 
+def setup_domain(args):
+    domain = args.domain or ask("Your domain on Cloudflare (for example example.com)")
+    web = args.web_host or ("lab" if args.yes else ask(f"Web subdomain under {domain}", "lab"))
+    compute = args.compute_host or ("compute" if args.yes else ask(f"Compute subdomain under {domain}", "compute"))
+    domain_hosts(domain, web, compute)
+    return domain, web, compute
+
+
 def setup(lab, args):
     if not lab.installed():
         raise LabError("The lab is not installed: run install-lab.sh")
@@ -705,8 +713,7 @@ def setup(lab, args):
             )
         )
         if access == "domain":
-            domain = args.domain or ask("Your domain on Cloudflare (for example example.com)")
-            config = lab.use_domain(domain, overwrite=args.overwrite_dns, ask=ask)
+            config = lab.use_domain(*setup_domain(args), overwrite=args.overwrite_dns, ask=ask)
         elif access == "private":
             config["publicAccess"] = "none"
         else:
@@ -717,7 +724,7 @@ def setup(lab, args):
     shown = lab.start()
     url = shown.get("webUrl") or config["apiUrl"]
     lab.say(
-        f"\nDone. Open {url} and sign in as the administrator. The queue starts held: release it in Operations\n"
+        f"\nDone. Open {url} and sign in as the administrator. The queue starts held: release it in Administration → Operations\n"
         "once the GPU machines are approved.\n"
     )
     lab.say(connect_text(lab.config()))
@@ -732,10 +739,10 @@ def connect_text(config):
     host = config["privateComputeUrl"].removeprefix("http://").rsplit(":", 1)[0]
     here = host == config.get("serverHost")
     return (
-        "Next, bring GPU machines in. First, on the web page: Workspaces → Create workspace (a GPU machine is approved\n"
-        "into a workspace). Each command below installs the Worker, tests the GPU and pairs the machine: when it asks\n"
-        "for a pairing code, make one on the Workers page (+ Add a GPU computer → Create pairing code). Then approve\n"
-        "the machine on the Operations page (Approve device) and let setup turn it ON.\n\n"
+        "Next, bring GPU machines in. Create a workspace or join one. Each device owner must belong to the target\n"
+        "workspace before approval. During setup, open GPU machines → Add GPU to create a pairing code.\n"
+        "One code pairs one device and expires after 10 minutes. A lab administrator approves it under GPU machines.\n"
+        "The owner can then turn contribution ON.\n\n"
         f"1. The COORDINATOR (exactly one; {'this machine' if here else 'the machine'} at {host}, as set by\n"
         "   `heteroes-lab config coordinator`; Linux or WSL2, 11 GB of GPU memory or more). Run it there:\n\n"
         f"   {install} HETEROES_COORDINATOR_HOST={host} bash\n\n"
@@ -768,6 +775,8 @@ def main(argv=None):
     s.add_argument("--coordinator", help="LAN/Tailscale address of the coordinator GPU machine")
     s.add_argument("--access", choices=["domain", "quick", "private"])
     s.add_argument("--domain")
+    s.add_argument("--web-host", help="web subdomain label (default: lab)")
+    s.add_argument("--compute-host", help="compute subdomain label (default: compute)")
     s.add_argument("--overwrite-dns", action="store_true", help="replace existing DNS records for lab./compute.")
     s.add_argument("--yes", action="store_true", help="take the defaults instead of asking")
     s.add_argument("--no-service", action="store_true", help="no systemd unit: start it yourself after a reboot")

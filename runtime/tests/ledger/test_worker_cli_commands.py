@@ -75,6 +75,7 @@ def test_a_download_that_keeps_failing_says_so_and_a_missing_file_is_not_retried
 
 def test_errors_say_what_happened_and_what_to_do_and_keep_the_code():
     text = explain(RuntimeError("PAIRING_REFUSED"))
+    assert "one device" in text and "lab.heteroes.site" not in text
     assert "refused the pairing code" in text and "10 minutes" in text and "[PAIRING_REFUSED]" in text
     assert "[LAB_HTTP_401]" in explain(LabError(401)) and "forget" in explain(LabError(401))
     assert "busy" in explain(LabError(524))
@@ -374,7 +375,7 @@ def test_setup_against_an_older_lab_ends_with_the_web_steps(tmp_path, monkeypatc
         return lab(url, path, token, body, method)
 
     setup(worker, options(), call=older, sleep=lambda _: None)
-    assert "start" in worker.service.calls and "Devices page" in said[-1]
+    assert "start" in worker.service.calls and "GPU machines" in said[-1]
 
 
 def test_another_gpu_is_its_own_device_sharing_the_runtime_and_model(tmp_path, monkeypatch):
@@ -390,3 +391,58 @@ def test_another_gpu_is_its_own_device_sharing_the_runtime_and_model(tmp_path, m
     assert "CUDA_VISIBLE_DEVICES=1" in unit and "CUDA_DEVICE_ORDER=PCI_BUS_ID" in unit
     assert worker_service.Service(gpu=1).unit == "heteroes-worker-gpu1.service"
     assert worker_service.Service().unit == "heteroes-worker.service"
+
+
+def test_retry_remembers_coordinator_but_never_the_code(tmp_path, monkeypatch):
+    worker, lab = ready(tmp_path, monkeypatch), FakeLab(approve_after=1)
+
+    def refused(url, path, *args):
+        if path.endswith("/enroll"):
+            raise LabError(409)
+        return lab(url, path, *args)
+
+    with pytest.raises(RuntimeError, match="PAIRING_REFUSED"):
+        setup(worker, options(coordinator=True, host="10.0.0.5"), call=refused)
+    assert "CODE-9" not in json.dumps(worker.settings())
+    monkeypatch.setattr(worker_cli, "ask", lambda *args: pytest.fail("should reuse confirmed choices"))
+    setup(worker, options(lab=None, name=None, coordinator=None), call=lab)
+    assert worker.settings()["compute"] == {"coordinator": True, "host": "10.0.0.5"}
+    assert worker.settings()["serverUrl"] == "https://lab.example"
+    assert "pendingSetup" not in worker.settings()
+
+
+def test_manual_agent_uses_fresh_contact_not_systemd(tmp_path, monkeypatch):
+    worker = ready(tmp_path, monkeypatch)
+    status = worker.status()
+    status["connection"] = {"status": "ONLINE", "t": time.time()}
+    text = render_status(status)
+    assert "manual" in text and "stopped" not in text
+    status["connection"]["t"] -= 65
+    assert "running" not in render_status(status)
+
+
+def test_doctor_never_enables_linger_and_uninstall_leaves_shared_files(tmp_path, monkeypatch):
+    worker = bundle(tmp_path)
+    calls = []
+
+    def fake(argv, **kwargs):
+        calls.append(argv)
+        return SimpleNamespace(returncode=0, stdout="Linger=no")
+
+    worker.service = worker_service.Service(run=fake)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+    worker.doctor(run=fake)
+    assert not any("enable-linger" in call for call in calls)
+    worker.service = FakeService()
+    shared = tmp_path / ".cache/vllm"
+    shared.mkdir(parents=True)
+    private = worker_cli.cache_environment(worker.root)
+    assert all(str(worker.root / "cache") in value for value in private.values())
+    assert {"VLLM_CACHE_ROOT", "TRITON_CACHE_DIR", "TORCHINDUCTOR_CACHE_DIR"} <= set(private)
+    (worker.root / "cache").mkdir(exist_ok=True)
+    said = []
+    worker.say = said.append
+    worker_cli.uninstall(worker, SimpleNamespace(yes=True, keep_run_data=False))
+    assert shared.exists() and not worker.root.exists()
+    assert "vllm" in " ".join(said) and "linger" in " ".join(said)

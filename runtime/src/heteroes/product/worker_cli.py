@@ -51,13 +51,35 @@ def home():
 SHARED = ("bundle", "runtimes", "models", "downloads")
 
 
-def gpu_home(gpu=None):
+def cache_environment(root):
+    """Redirect GPU compilation and configuration files into the worker's removable directory."""
+    cache = Path(root) / "cache"
+    return {
+        name: str(cache / subdir)
+        for name, subdir in {
+            "VLLM_CACHE_ROOT": "vllm",
+            "VLLM_CONFIG_ROOT": "vllm-config",
+            "TRITON_CACHE_DIR": "triton/cache",
+            "TRITON_HOME": "triton",
+            "TORCHINDUCTOR_CACHE_DIR": "torchinductor",
+            "CUDA_CACHE_PATH": "cuda",
+            "FLASHINFER_WORKSPACE_BASE": "flashinfer",
+            "TILELANG_CACHE_DIR": "tilelang",
+            "XDG_CACHE_HOME": "xdg",
+            "TORCH_HOME": "torch",
+        }.items()
+    }
+
+
+def gpu_home(gpu=None, *, create=True):
     """GPU 0 lives in the main home. Another lent GPU of the same machine is its own device (pairing, token, agent state,
     service) in `gpu<N>` beside it, sharing the main home's runtime, model and downloads through links."""
     main = home()
     if not gpu:
         return main
     root = main / f"gpu{gpu}"
+    if not create:
+        return root
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
     for name in SHARED:
         link = root / name
@@ -303,6 +325,7 @@ class Worker:
         with os.fdopen(descriptor, "w") as stream:
             stream.write(device["deviceToken"])
         public = {k: v for k, v in device.items() if k != "deviceToken"}
+        settings.pop("pendingSetup", None)
         self.save_settings({**settings, "device": public})
         self.say(f"paired with {server_url} as '{name}'")
         return public
@@ -513,8 +536,7 @@ class Worker:
             else "no C compiler: this machine runs only the strict and HF decoders",
             "" if compiler else "Install gcc (sudo apt install gcc), then run `heteroes-worker selftest` again.",
         )
-        self.root.mkdir(parents=True, exist_ok=True, mode=0o700)
-        free = shutil.disk_usage(self.root).free
+        free = shutil.disk_usage(next(path for path in (self.root, *self.root.parents) if path.exists())).free
         if self.installed():
             row("ok", "disk", f"{free / 1e9:.1f} GB free in {self.root}")
         else:
@@ -526,7 +548,7 @@ class Worker:
                 "" if free >= need else "Free space, or install with HETEROES_WORKER_HOME on a larger disk.",
             )
         if self.service.available():
-            fix = self.service.ensure_linger()
+            fix = self.service.ensure_linger(enable=False)
             row(
                 "ok" if fix is None else "warn",
                 "service",
@@ -672,6 +694,12 @@ def wait_until(check, timeout, every=5, sleep=time.sleep):
 
 def setup(worker, args, call=None, sleep=time.sleep):
     """Every step that is not done yet, in order; a step already done is skipped, so running it again resumes."""
+    pending = worker.settings().get("pendingSetup", {})
+    if args.lab and args.lab.rstrip("/") != pending.get("lab"):
+        pending = {}
+    if args.coordinator is None:
+        args.coordinator = pending.get("coordinator", False)
+    args.lab = args.lab or pending.get("lab")
     worker.say("1/6 checking this machine")
     rows = worker.doctor(args.lab, call=call)
     for row in rows:
@@ -713,8 +741,12 @@ def setup(worker, args, call=None, sleep=time.sleep):
             )
         url = confirm_lab(args.lab or ask("Lab address", DEFAULT_LAB), call, args.yes)
         gpu = getattr(args, "gpu", None)
-        name = args.name or ask("Name for this GPU", socket.gethostname() + (f"-gpu{gpu}" if gpu else ""))
-        host = args.host
+        name = (
+            args.name
+            or pending.get("name")
+            or ask("Name for this GPU", socket.gethostname() + (f"-gpu{gpu}" if gpu else ""))
+        )
+        host = args.host or pending.get("host")
         if args.coordinator and not host:
             # the address the lab forwards coordinator traffic to: `heteroes-lab config` shows it as privateComputeUrl
             host = ask(
@@ -722,8 +754,21 @@ def setup(worker, args, call=None, sleep=time.sleep):
                 " coordinator address set on the lab)",
                 tailscale_ip() or local_ip(),
             )
-        print(f"Make a pairing code on {url}/devices (it works once, for 10 minutes).")
-        worker.join(url, read_code(), name, args.coordinator, host, call=call)
+        # Store only the choices, before reading a code, so Ctrl-C and failed enrollments are resumable.
+        choices = {
+            "lab": url,
+            "name": name,
+            "coordinator": args.coordinator,
+            "host": host if args.coordinator else None,
+        }
+        worker.save_settings({**worker.settings(), "pendingSetup": choices})
+        worker.say(f"Open GPU machines at {url}/workers. One code pairs one device and expires after 10 minutes.")
+        worker.say("You can pair now. Join the target workspace before the lab administrator approves this GPU.")
+        code = read_code()
+        if not code:
+            raise RuntimeError("PAIRING_REFUSED")
+        worker.say("Code received. Pairing with the lab…")
+        worker.join(url, code, name, args.coordinator, host, call=call)
     worker.say("5/6 starting the service")
     try:
         start_service(worker)
@@ -738,12 +783,12 @@ def setup(worker, args, call=None, sleep=time.sleep):
     except LabError as error:
         if error.status != 404:
             raise
-        worker.say("  this lab is older than this worker: approve and turn it ON on the lab's Devices page")
+        worker.say("  this lab is older than this worker: approve and turn it ON on the lab's GPU machines page")
         return
     if summary["approvalStatus"] == "PENDING":
         worker.say(
             f"  waiting for an administrator to approve '{summary['displayName']}' on {worker.settings()['serverUrl']}"
-            "/devices (Ctrl-C stops waiting; the service keeps running)"
+            "/workers (Ctrl-C stops waiting; the service keeps running)"
         )
         try:
             summary = (
@@ -823,7 +868,9 @@ def uninstall(worker, args, call=None):
     command = Path(launcher())
     if worker.root == home() and command.is_file() and "HETEROES_WORKER_HOME" in command.read_text(errors="ignore"):
         command.unlink()  # another GPU's uninstall keeps the command the others use
-    worker.say("removed")
+    worker.say("Removed the worker. Left shared or unverified user data and settings untouched:")
+    worker.say("  loginctl linger, ~/.local/share/heteroes-power, ~/.config/vllm, ~/.cache/{vllm,torch,flashinfer},")
+    worker.say("  ~/.triton, ~/.nv, ~/.tilelang, ~/.humming and /tmp/torchinductor_<user>")
 
 
 def show_doctor(rows):
@@ -844,7 +891,12 @@ def main(argv=None):
     s = commands.add_parser("setup", help="set this machine up from scratch, or resume where setup stopped")
     s.add_argument("--lab", help=f"lab address (default: ask, suggesting {DEFAULT_LAB})")
     s.add_argument("--name", help="name shown on the lab (default: ask, suggesting the host name)")
-    s.add_argument("--coordinator", action="store_true", help="also offer this machine as a coordinator")
+    s.add_argument(
+        "--coordinator",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="also offer this machine as a coordinator",
+    )
     s.add_argument(
         "--host",
         help="with --coordinator: the LAN or Tailscale address other machines reach this one at (default: ask)",
@@ -914,8 +966,12 @@ def main(argv=None):
         # the self-test and the agent see only that GPU, numbered as nvidia-smi numbers it
         os.environ.update(CUDA_DEVICE_ORDER="PCI_BUS_ID", CUDA_VISIBLE_DEVICES=str(args.gpu))
     worker = Worker(  # `run` is often logged to a file
-        gpu_home(args.gpu), say=lambda *values: print(*values, flush=True), service=Service(gpu=args.gpu)
+        gpu_home(args.gpu, create=args.command != "doctor"),
+        say=lambda *values: print(*values, flush=True),
+        service=Service(gpu=args.gpu),
     )
+    if args.command in ("setup", "selftest", "run", "start", "restart", "install", "update"):
+        os.environ.update(cache_environment(worker.root))
     try:
         if args.command == "setup":
             setup(worker, args)

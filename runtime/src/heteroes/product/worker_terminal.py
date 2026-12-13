@@ -6,7 +6,7 @@ import sys
 import time
 import urllib.error
 
-from .worker_lab import DEFAULT_LAB, LabError
+from .worker_lab import LabError
 
 
 # --- words for people ------------------------------------------------------------------------------------------------
@@ -41,17 +41,17 @@ EXPLAIN = {
     ),
     "PAIRED_AS_WORKER": (
         "This machine is already paired as a worker, so it cannot become the coordinator by running setup again.",
-        "Run `heteroes-worker forget`, remove the old device on the lab's Devices page, then run"
+        "Run `heteroes-worker forget`, remove the old device on the lab's GPU machines page, then run"
         " `heteroes-worker setup --coordinator --host <address>` (installed packages and the self-test are kept).",
     ),
     "LAB_AGENT_MODE_REQUIRED": (
         "That address answers, but it is not a HeteroES lab that accepts devices.",
-        f"Check the address; the HeteroES lab is {DEFAULT_LAB}.",
+        "Check the address shown on your lab’s Downloads page.",
     ),
     "PAIRING_REFUSED": (
         "The lab refused the pairing code.",
-        "A code works once and expires after 10 minutes: make a new one on the lab's Devices page. Also check the"
-        f" address is the lab you mean (the HeteroES lab is {DEFAULT_LAB}, not a test lab).",
+        "One code pairs one device and expires after 10 minutes. Open GPU machines on this lab, create a new code"
+        " and run `heteroes-worker setup` again.",
     ),
     "LAB_UNREACHABLE": (
         "The lab does not answer.",
@@ -81,7 +81,7 @@ EXPLAIN = {
     "LAB_HTTP_403": ("The lab refused this action for this machine.", "Ask the lab administrator."),
     "LAB_HTTP_404": (
         "The lab does not know this request; the address may be another service or an older lab.",
-        f"Check the address (the HeteroES lab is {DEFAULT_LAB}) or update the worker: `heteroes-worker update`.",
+        "Check your lab address or update the worker: `heteroes-worker update`.",
     ),
     "LAB_HTTP_409": ("The lab refused in its current state.", "`heteroes-worker status` shows the machine's state."),
     "LAB_HTTP_422": ("The lab rejected what this machine sent.", "Update the worker: `heteroes-worker update`."),
@@ -154,18 +154,16 @@ def render_status(s):
         if not lab.get("runs"):
             line("Run", "none")
     service = s["service"]
-    line(
-        "Service",
-        ("running" if service["active"] else "stopped")
-        + (
-            ", starts at boot"
-            if service["startsAtBoot"]
-            else ", not started at boot"
-            if service["installed"]
-            else " (no service: started by hand)"
-        ),
-    )
     connection = s.get("connection") or {}
+    if service["active"] or service["installed"]:
+        line(
+            "systemd",
+            ("running" if service["active"] else "stopped")
+            + (", starts at boot" if service["startsAtBoot"] else ", not started at boot"),
+        )
+    if not service["active"]:
+        fresh = connection.get("status") == "ONLINE" and time.time() - connection.get("t", 0) < 60
+        line("Worker", "manual run, recent lab contact" if fresh else "no recent lab contact")
     if connection.get("t"):
         stale = time.time() - connection["t"] > 60  # the agent writes it every ~10 s while it runs
         line(
@@ -250,7 +248,7 @@ def confirm(question, default=True, tty=None):
 def read_code():
     if sys.stdin.isatty() or terminal() is not None:
         try:
-            return getpass.getpass("Pairing code from the lab's Devices page (hidden): ").strip()
+            return getpass.getpass("Pairing code from the lab's GPU machines page (hidden): ").strip()
         except (EOFError, OSError):
             pass
     return sys.stdin.readline().strip()

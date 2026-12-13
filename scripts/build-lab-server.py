@@ -18,6 +18,10 @@ import io
 import json
 from pathlib import Path
 import re
+import os
+import shutil
+import subprocess
+import tempfile
 import sys
 import tarfile
 
@@ -41,7 +45,40 @@ def tar_gz(path, members):
                 archive.addfile(info, io.BytesIO(data))
 
 
+def package_notebook(output):
+    """Produce the wheel from clean sources, without updating the checkout's build or egg-info directories."""
+    output = Path(output).resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    python = os.getenv("RUNTIME_PYTHON") or Path.home() / "miniforge3/envs/heteroes-match/bin/python"
+    with tempfile.TemporaryDirectory(prefix="heteroes-sdk-") as tmp:
+        project = Path(tmp)
+        shutil.copyfile(ROOT / "runtime/pyproject.toml", project / "pyproject.toml")
+        shutil.copytree(
+            ROOT / "runtime/src/heteroes", project / "src/heteroes", ignore=shutil.ignore_patterns("__pycache__")
+        )
+        subprocess.run(
+            [
+                str(python),
+                "-m",
+                "pip",
+                "wheel",
+                "--no-deps",
+                "--no-build-isolation",
+                "--no-index",
+                "--no-cache-dir",
+                "-q",
+                "-w",
+                str(output),
+                str(project),
+            ],
+            check=True,
+            env={**os.environ, "SOURCE_DATE_EPOCH": "315532800"},
+        )
+    shutil.copyfile(ROOT / "runtime/notebooks/researcher.ipynb", output / "researcher.ipynb")
+
+
 def runtime_members(web):
+    package_notebook(web / "notebooks")
     files = [(file, name) for file, name in server_sources(ROOT)]
     files += [
         (file, "web/" + file.relative_to(web).as_posix())
@@ -114,7 +151,11 @@ def build(
         "PYTHON_SHA256": python["sha256"],
         "DOWNLOADS": downloads.rstrip("/"),
     }
-    script = (ROOT / "scripts/install-lab.sh.in").read_text()
+    script = (
+        (ROOT / "scripts/install-lab.sh.in")
+        .read_text()
+        .replace("@SETUP_PATH@", (ROOT / "scripts/setup-path.sh").read_text().rstrip())
+    )
     for key, value in values.items():
         if not re.fullmatch(r"[A-Za-z0-9_.:/%+-]+", value):
             raise ValueError("Unsafe value for " + key)
