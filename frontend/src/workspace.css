@@ -639,3 +639,13 @@ body {
     flex-wrap: nowrap;
   }
 }
+@media (max-width: 600px) {
+  .install-page .copy-value {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .install-page .copy-value button {
+    align-self: flex-start;
+  }
+}

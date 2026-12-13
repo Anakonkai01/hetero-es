@@ -62,7 +62,7 @@ heteroes-lab connect
    curl -fsSL '<lab>/downloads/install-worker.sh' | HETEROES_DOWNLOADS='<lab>/downloads' HETEROES_COORDINATOR_HOST=<địa chỉ> bash
    ```
    Khi setup hỏi mã ghép cặp, tạo mã ở trang *Máy GPU* của lab. Một mã chỉ dùng một lần cho một thiết bị, trong 10 phút. Setup in rõ `4/6 pairing as the COORDINATOR`.
-2. **Worker.** Trên mỗi máy GPU khác: mở trang **Tải về** của lab (`<lab>/install`) hoặc trang chủ → *Connect a GPU*, dán
+2. **Worker.** Trên mỗi máy GPU khác: mở trang **Tải về** của lab (`<lab>/install`) hoặc trang chủ → *Góp GPU → Cài worker*, dán
    lệnh Linux/WSL2 (không có `HETEROES_COORDINATOR_HOST`). Máy Windows tải app Worker cho Windows ở cùng trang (chỉ
    strict/Hugging Face); muốn vLLM thì dùng WSL2.
 3. Trên trang *Máy GPU*: chủ máy phải thuộc workspace đích. Quản trị viên lab duyệt từng máy, sau đó chủ máy tự bật ON. Mở hàng đợi ở *Quản trị → Vận hành*.

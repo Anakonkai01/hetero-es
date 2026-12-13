@@ -30,7 +30,8 @@ runs without CUDA. GPU/coordinator agents own numerical execution separately.
 | Notifications and platform operations                       | API adapters and domain services; `api`                                                             | DB notification/audit/maintenance and account-approval decisions                                       |
 | HTTP/business observations                                  | Operational/ASGI adapters and observability service/repository                                      | Per-process HTTP counters; only a live scheduler leader reads business snapshots from DB               |
 
-The default product route contract remains 111 method/path pairs: API 67, devices 21, storage 23, with no overlap. Web/API
+The default product route contract has 108 method/path pairs (64 API, 21 devices and 23 storage). The notebook replaces
+the three template routes from the historical inventory below. Existing stored templates remain in the database. Web/API
 may mount two static file trees. Every role separately owns the three operational GET routes `/healthz`, `/readyz`,
 `/metrics`. Export it with `python -m backend.apps.routes --json`.
 

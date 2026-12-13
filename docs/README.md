@@ -15,6 +15,8 @@ Mới tới? Đọc [README](../README.md) (hệ thống là gì, chọn đườ
 
 ## 1. Trạng thái và review
 
+Xem [quyết định đã duyệt về SDK, bộ cài và web](decisions-codex-2026-12-13.md) để đối chiếu với [bàn giao ban đầu](handoff-codex-2026-12-13.md).
+
 | File | Là gì |
 | --- | --- |
 | [HANDOFF.md](HANDOFF.md) | Phiên bản đang chạy, bộ cài đã phát hành, kết quả gần nhất và việc còn mở. |

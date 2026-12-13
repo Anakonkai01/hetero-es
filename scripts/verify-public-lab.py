@@ -4,7 +4,7 @@
     verify-public-lab.py --base https://lab.heteroes.site --out evidence.json [--credentials ~/.config/heteroes-m2/credentials.json]
 
 Downloads every installer in the manifest and checks size and SHA-256. With credentials it signs in as the administrator,
-reads one finished run's timeline, opens its event stream (the server ends it) and lists notifications and templates,
+reads one finished run's timeline, opens its event stream (the server ends it) and lists notifications,
 then signs out. Nothing is created or changed; the password is never printed.
 """
 
@@ -16,6 +16,8 @@ import time
 import urllib.parse
 import urllib.request
 import sys
+from io import BytesIO
+from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runtime/src"))
 from heteroes.http_safety import opener  # noqa: E402
@@ -44,12 +46,10 @@ def main():
     result["web"] = {"indexHasAssets": "assets/index-" in index}
     for page in ("/install", "/login", "/register"):
         result["web"][page] = get(base + page).status
-    demo = json.load(get(base + "/demo/run.json"))
-    result["web"]["demoRun"] = {
-        "jobs": len(demo["jobs"]),
-        "gpus": len(demo["workers"]),
-        "name": demo["experiment"]["name"],
-    }
+    notebook = json.load(get(base + "/notebooks/researcher.ipynb"))
+    with ZipFile(BytesIO(get(base + "/notebooks/heteroes-0.0.1-py3-none-any.whl").read())) as wheel:
+        result["web"]["sdk"] = "heteroes/sdk_lab.py" in wheel.namelist() and wheel.testzip() is None
+    result["web"]["notebook"] = notebook.get("nbformat") == 4 and bool(notebook.get("cells"))
 
     manifest = json.load(get(base + "/downloads/manifest.json"))
     result["build"] = manifest["build"]
@@ -107,9 +107,7 @@ def main():
                 "seconds": round(time.monotonic() - started, 2),
             }
             notifications = json.load(get(base + "/api/v1/notifications?limit=5", auth))
-            templates = json.load(get(base + "/api/v1/experiment-templates", auth))
             result["notifications"] = {"unread": notifications["unread"], "listed": len(notifications["items"])}
-            result["templates"] = len(templates)
         finally:
             opener(proxy=True).open(
                 urllib.request.Request(
@@ -124,6 +122,8 @@ def main():
     result["allOk"] = (
         result["health"]["ok"]
         and result["web"]["indexHasAssets"]
+        and result["web"]["sdk"]
+        and result["web"]["notebook"]
         and all(i["ok"] for i in result["installers"])
         and (
             not args.credentials

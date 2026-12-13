@@ -47,12 +47,15 @@ export function CommandPalette() {
     const pages: [string, string][] = [
       ['Home', '/'],
       ['Workspace', '/workspace'],
-      ['GPU machines', '/workers'],
-      ['Experiments', '/experiments'],
+
       ['Profile', '/profile'],
       ['Downloads', '/install'],
     ];
-    if (session?.user.platformAdmin) pages.push(['Administration', '/operations']);
+    if (session?.user.accountStatus === 'ACTIVE') {
+      pages.push(['GPU machines', '/workers']);
+      if (session.workspaces.length) pages.push(['Experiments', '/experiments']);
+      if (session.user.platformAdmin) pages.push(['Administration', '/operations']);
+    }
     const list: Command[] = pages.map(([label, to]) => ({
       id: `page:${to}`,
       label: t(label),

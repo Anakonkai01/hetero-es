@@ -14,8 +14,8 @@ Trước khi bắt đầu, lab phải sẵn sàng (xem [lab-setup-vi.md](lab-set
 
 ## 1. Cài đặt
 
-Thay `<lab>` bằng địa chỉ lab của bạn, ví dụ `https://lab.heteroes.site`. Notebook và gói SDK của lab nào cũng như nhau
-nếu cùng phiên bản.
+Thay `<lab>` bằng địa chỉ lab của bạn, ví dụ `https://lab.heteroes.site`. Mở **Tải về → Notebook** ngay trên lab để lấy
+đúng bản SDK và notebook đi cùng nhau. Trong web, **Thí nghiệm → Chạy bằng notebook** cũng dẫn tới đây.
 
 ### Linux hoặc macOS
 

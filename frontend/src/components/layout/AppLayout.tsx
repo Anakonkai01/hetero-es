@@ -121,7 +121,11 @@ export function AppLayout() {
               </NavLink>
             ))}
           {session?.user.platformAdmin && session.user.accountStatus === 'ACTIVE' && (
-            <NavLink className={({ isActive }) => (isActive ? 'nav on' : 'nav')} to="/operations">
+            <NavLink
+              className={({ isActive }) => (isActive ? 'nav on' : 'nav')}
+              to="/operations"
+              onClick={() => setMenu(false)}
+            >
               <ListIcon />
               {t('Administration')}
               {waiting > 0 && (

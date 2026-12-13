@@ -73,7 +73,12 @@ Open the lab's *Downloads* page (for example <https://lab.heteroes.site/install>
   `HETEROES_COORDINATOR_HOST=<its address>`: the lab's *Downloads* page (`<lab>/install`) or `heteroes-lab connect`
   shows it.
 
-A lab administrator approves the machine; contribution stays OFF until its owner turns it ON.
+On *GPU machines*, the owner can pair before joining a workspace. Approval requires membership in the target workspace.
+A lab administrator approves the GPU there and the owner turns on contribution.
+
+To start a run, choose *Experiments → Run with notebook* and use the SDK and notebook from that lab.
+The 8 × 3 example reports progress and scores. Use *Monitor*, *Results* and *Details* to review the run online.
+Starting another run from a verified checkpoint works over the public connection. Downloading weights requires the private network.
 
 ## Host your own lab
 
