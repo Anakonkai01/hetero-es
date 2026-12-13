@@ -178,6 +178,15 @@ serially. Check the workstation lab before any authorized GPU work.
 
 ## Việc còn mở (13/12/2026)
 
+- Thử 3 máy 13/12 (lab + coordinator trên vast.ai RTX 3060 không Tailscale, worker máy Thảo, Quick Tunnel): ghép cặp và
+  duyệt được cả hai máy. Lỗi trải nghiệm đã thấy, chưa sửa:
+  - bộ cài lab (`build-lab-server.py`) không đưa `web/notebooks/researcher.ipynb` và gói SDK vào web (bản Electron cũ có,
+    `scripts/build-apps.sh`); lab chính đã vá tay `frontend/dist/notebooks/` 13/12;
+  - `heteroes-worker setup` chạy lại sau khi ghép lỗi quên ý định làm coordinator (phải gõ lại `--coordinator --host`) và
+    không có `--lab` thì gợi ý lab chính;
+  - thông báo lỗi ghép cặp nhắc "Devices page" và `lab.heteroes.site`, không nói mỗi mã chỉ dùng cho một máy; ô nhập mã
+    ẩn hoàn toàn;
+  - `heteroes-worker status` báo `Service stopped` khi worker đang chạy bằng `heteroes-worker run` trong tmux.
 - Nghiệm thu `heteroes-lab` như người mới với 3 máy (máy nhà, máy Thảo WSL2, một máy vast.ai mới): lab, coordinator và
   worker trên máy khác nhau, một run đủ. Chưa thử: tunnel theo tên miền trên tài khoản Cloudflare thật, lab trên WSL2
   (WSL phải thấy địa chỉ Tailscale), lab hoặc coordinator trong container (không systemd: `--no-service`; Tailscale chế độ
