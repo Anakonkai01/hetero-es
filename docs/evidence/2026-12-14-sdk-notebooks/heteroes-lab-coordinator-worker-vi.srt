@@ -1,0 +1,100 @@
+1
+00:00:00,000 --> 00:00:06,550
+Cài Lab Server trước. Sau đó nối máy điều phối và từng máy chấm.
+Ba địa chỉ bên dưới chỉ là ví dụ cho một nhóm dùng chung mạng LAN.
+
+2
+00:00:06,590 --> 00:00:14,590
+Vào lab.heteroes.site/install → Máy chủ lab. Sao chép lệnh rồi dán vào terminal của máy lab. Trên Windows, dùng Ubuntu trong WSL2.
+
+3
+00:00:14,630 --> 00:00:20,820
+Bộ cài tải Python riêng và tự mở setup. Khi có nhiều địa chỉ, chọn IP của máy lab mà cả hai máy GPU đều truy cập được.
+
+4
+00:00:20,860 --> 00:00:28,450
+Đặt mật khẩu quản trị, chọn nơi lưu dữ liệu. Khi được hỏi về coordinator, nhập IP máy điều phối, ở đây là 192.168.1.20 với cổng 8765.
+
+5
+00:00:28,490 --> 00:00:36,150
+Chọn 3 nếu chỉ dùng LAN hoặc Tailscale. Chọn 1 cho tên miền Cloudflare riêng hoặc 2 để thử với địa chỉ tạm.
+
+6
+00:00:36,190 --> 00:00:43,390
+Mở địa chỉ lab và đăng nhập. Tạo hoặc chọn không gian làm việc. Mời chủ máy vào đây trước khi duyệt GPU của họ.
+
+7
+00:00:43,430 --> 00:00:50,110
+Chạy heteroes-lab connect để xem lại hai lệnh cài. Cùng một bộ cài Worker, nhưng chỉ máy điều phối có HETEROES_COORDINATOR_HOST.
+
+8
+00:00:50,150 --> 00:01:00,640
+Trong Tải về → Coordinator của lab vừa dựng, điền IPv4 của máy điều phối. Chỉ nhập IP, bỏ phần cổng 8765.
+
+9
+00:01:00,680 --> 00:01:07,370
+Dán lệnh trên máy điều phối. Sau kiểm tra GPU, bước 4/6 phải ghi COORDINATOR. Kiểm tra địa chỉ lab, xác nhận và đặt tên máy.
+
+10
+00:01:07,410 --> 00:01:15,260
+Đăng nhập bằng tài khoản chủ máy. Vào Máy GPU → Thêm GPU để tạo mã khi terminal đã sẵn sàng.
+
+11
+00:01:15,300 --> 00:01:21,120
+Mỗi mã ghép một máy trong 10 phút. Sao chép rồi dán vào terminal đang chờ. Mã trong video đã được che.
+
+12
+00:01:21,160 --> 00:01:27,750
+Terminal ẩn mã khi nhập. Sau khi ghép, bộ cài chuyển sang bước 5 và 6. Nếu máy thiếu systemd, chạy heteroes-worker run trong tmux.
+
+13
+00:01:27,790 --> 00:01:38,070
+Vào Máy GPU → Duyệt máy GPU. Đối chiếu tên và không gian trước khi duyệt. Nếu chưa có không gian, mời chủ máy và chờ họ nhận lời.
+
+14
+00:01:38,110 --> 00:01:49,150
+Duyệt xong, chủ máy vào Máy của tôi → Bật đóng góp. Đợi máy xác nhận. Trong demo một tài khoản kiêm hai vai trò.
+
+15
+00:01:49,190 --> 00:01:54,770
+Trên máy chấm, chọn Tải về → Máy GPU. Sao chép lệnh Linux hoặc WSL2 của cùng lab. Lệnh này không có biến HETEROES_COORDINATOR_HOST.
+
+16
+00:01:54,810 --> 00:02:01,500
+Dán lệnh lên máy chấm. Bước 4/6 phải ghi WORKER. Xác nhận đúng lab và đặt tên riêng để nhận ra máy khi duyệt.
+
+17
+00:02:01,540 --> 00:02:08,290
+Tạo mã mới cho worker. Mã đã ghép coordinator sẽ không dùng lại được, kể cả khi vẫn còn thời gian.
+
+18
+00:02:08,330 --> 00:02:12,150
+Mỗi mã ghép một máy trong 10 phút. Sao chép rồi dán vào terminal đang chờ. Mã trong video đã được che.
+
+19
+00:02:12,190 --> 00:02:16,070
+Terminal ẩn mã khi nhập. Sau khi ghép, bộ cài chuyển sang bước 5 và 6. Nếu máy thiếu systemd, chạy heteroes-worker run trong tmux.
+
+20
+00:02:16,110 --> 00:02:24,690
+Duyệt đúng máy chấm trong cùng không gian với coordinator. Mỗi máy có bản ghi và trạng thái riêng.
+
+21
+00:02:24,730 --> 00:02:35,800
+Chủ worker tự bật đóng góp. Kiểm tra trạng thái đã bật và trực tuyến. Chỉ bật khi bạn đồng ý cho lab dùng GPU.
+
+22
+00:02:35,840 --> 00:02:42,860
+Mở Cụm GPU của không gian. Kiểm tra đúng hai tên máy, cả hai trực tuyến và đã bật. Nếu thiếu máy, kiểm tra lại workspace và quyền đóng góp.
+
+23
+00:02:42,900 --> 00:02:55,390
+Lab mới giữ hàng đợi. Trong Quản trị → Vận hành, quản trị viên xác nhận đã kiểm tra cấu hình rồi chọn Mở hàng đợi.
+
+24
+00:02:55,430 --> 00:03:01,260
+Để kiểm tra lần chạy đầu, mở Tải về → Notebook và lấy bài 01. Giữ 8 biến thể × 3 thế hệ và chỉ gửi khi được phép.
+
+25
+00:03:01,300 --> 00:03:08,080
+Demo dùng web và API của lab thử. Phần terminal phát lại câu hỏi của bộ cài, địa chỉ là ví dụ. Chưa kiểm tra phần cứng GPU thật.

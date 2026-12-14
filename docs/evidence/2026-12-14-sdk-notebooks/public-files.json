@@ -1,0 +1,177 @@
+{
+  "build": "20261214-53dcaa0c",
+  "publicWeb": "https://lab.heteroes.site",
+  "downloads": [
+    {
+      "name": "00-muc-luc.ipynb",
+      "bytes": 19183,
+      "sha256": "55ed3f6a4b38eaef485e03fbb9f4c1ddd0a7cd411ad2ea40d68716ef78eb408a",
+      "status": 200,
+      "matched": true
+    },
+    {
+      "name": "02-ket-noi.ipynb",
+      "bytes": 9531,
+      "sha256": "12e1858d9980b05c26467b7f760e4b110eb0d7defeffe405f64182cdbc357534",
+      "status": 200,
+      "matched": true
+    },
+    {
+      "name": "03-du-lieu.ipynb",
+      "bytes": 8041,
+      "sha256": "7f5bd63beea766fbb842db8e646fc357b19b5945857896f5bb0ea488984cb0c2",
+      "status": 200,
+      "matched": true
+    },
+    {
+      "name": "04-mo-hinh.ipynb",
+      "bytes": 11671,
+      "sha256": "1ef81a8c3c0cd9129760b3b8dbcd32bef02f30c07b451c3f6f9bb6eed8f68ecc",
+      "status": 200,
+      "matched": true
+    },
+    {
+      "name": "05-bo-cham.ipynb",
+      "bytes": 8841,
+      "sha256": "f7d17d96311549bc51c1722b6f1b0c4bf30593c150773a04843bb73333db9d12",
+      "status": 200,
+      "matched": true
+    },
+    {
+      "name": "06-ham-python.ipynb",
+      "bytes": 11463,
+      "sha256": "d72ae6d0879bfd16559deb161363f97b82d17bb44294b9a46db5bbabb8e3795f",
+      "status": 200,
+      "matched": true
+    },
+    {
+      "name": "07-tham-so.ipynb",
+      "bytes": 12750,
+      "sha256": "c89e9b7f6666c196c4d26312def5f564008c489997feedc9d4c45b6134e8aa99",
+      "status": 200,
+      "matched": true
+    },
+    {
+      "name": "08-bo-giai-ma.ipynb",
+      "bytes": 11891,
+      "sha256": "a54cedff5b69d456d981e5edefe181c8f009ee76e07ce56a99c8303cbffda26e",
+      "status": 200,
+      "matched": true
+    },
+    {
+      "name": "09-theo-doi.ipynb",
+      "bytes": 12804,
+      "sha256": "01f81a129791d185ea624266eac81e514a73ae3cf73f0058db9d2d4a53451138",
+      "status": 200,
+      "matched": true
+    },
+    {
+      "name": "10-nhieu-gpu.ipynb",
+      "bytes": 14619,
+      "sha256": "6b93dcb8497d018ac9449b24cdce1e742dbc2984baf1862aaba82eaa59b2ffa1",
+      "status": 200,
+      "matched": true
+    },
+    {
+      "name": "11-checkpoint.ipynb",
+      "bytes": 15000,
+      "sha256": "487a43dbf2bfb83edd135f3ba0def7650f948b0aed0239b5827288589271eec7",
+      "status": 200,
+      "matched": true
+    },
+    {
+      "name": "12-gsm8k.ipynb",
+      "bytes": 17287,
+      "sha256": "ed3e123e60a3b5b4e0ba751f12e95273ef8d66615f5cf2152be3e95eba5a9add",
+      "status": 200,
+      "matched": true
+    },
+    {
+      "name": "13-countdown.ipynb",
+      "bytes": 16772,
+      "sha256": "c06951f355a7d7b5973832704754ed2098a8bee94a03b42d912a0df37f96d110",
+      "status": 200,
+      "matched": true
+    },
+    {
+      "name": "14-trac-nghiem.ipynb",
+      "bytes": 16818,
+      "sha256": "b150c72e2c4d47647cab66608a4f7744a1896e5b6cb93b231726bbdb34e8fa26",
+      "status": 200,
+      "matched": true
+    },
+    {
+      "name": "15-tieu-chi-rieng.ipynb",
+      "bytes": 18079,
+      "sha256": "1de4698bf8bbfb8b85cffc2a3d6b14541bbb4a84c76a77a69cff6eca529da5f0",
+      "status": 200,
+      "matched": true
+    },
+    {
+      "name": "16-cpu.ipynb",
+      "bytes": 15368,
+      "sha256": "3a0f34540b45407cec42190952b9408fa92170f09e9bd1d8960c36ece84f3283",
+      "status": 200,
+      "matched": true
+    },
+    {
+      "name": "catalog.json",
+      "bytes": 2528,
+      "sha256": "f9c7efb19ab46fcf1cefdab2bd575ac05dae3843f9642fd8f31d32965731f0b4",
+      "status": 200,
+      "matched": true
+    },
+    {
+      "name": "heteroes-0.0.1-py3-none-any.whl",
+      "bytes": 600514,
+      "sha256": "99bed926039f64597754aa431dbc57d2622ae33f3f42cdff104909e54d3f3e50",
+      "status": 200,
+      "matched": true
+    },
+    {
+      "name": "heteroes-lab-linux-20261214-53dcaa0c.tar.gz",
+      "bytes": 2748999,
+      "sha256": "ffce89d38de17fb9090200b5ab40244886f7ff86e04b41b24054ed39720f9dc4",
+      "status": 200,
+      "matched": true
+    },
+    {
+      "name": "heteroes-notebooks.zip",
+      "bytes": 82253,
+      "sha256": "97a06154de4a1553d856cdc9e6c8c3b6d97b742a51eefacfba959c938c65b801",
+      "status": 200,
+      "matched": true
+    },
+    {
+      "name": "heteroes-worker-linux-20261214-ad5060f2.tar.gz",
+      "bytes": 868134,
+      "sha256": "6b27bbf8ca876d0ab9519aff4794a32e249912ededdd801dec9e9c4657e65a9a",
+      "status": 200,
+      "matched": true
+    },
+    {
+      "name": "install-lab.sh",
+      "bytes": 5402,
+      "sha256": "7b8114e9fe4fcd853813e924bc2ca1e916cc75b849fc33f79912b6b1165befb2",
+      "status": 200,
+      "matched": true
+    },
+    {
+      "name": "install-worker.sh",
+      "bytes": 6993,
+      "sha256": "cecc72cbe70c85e4622638290f72a485f3affc1a0cbd72458a79919705770265",
+      "status": 200,
+      "matched": true
+    },
+    {
+      "name": "researcher.ipynb",
+      "bytes": 17393,
+      "sha256": "e31821ff197cd42dbb3fd818ccd929ab8ec4ee1c86669771bb20327db335b2f7",
+      "status": 200,
+      "matched": true
+    }
+  ],
+  "missingWheelStatus": 404,
+  "indexScript": "/assets/index-BKCJiyM6.js",
+  "ok": true
+}

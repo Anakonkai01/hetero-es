@@ -1,0 +1,49 @@
+import json, linecache
+from pathlib import Path
+import pytest
+from test_sdk_lab import notebook_lab, v3_study, specification, qualify_v3, pair, enable
+from heteroes.canonical import canonical_json_hash
+from heteroes.sdk_lab import Lab, Model
+from heteroes.v3.model import registration_manifest
+
+@pytest.mark.parametrize('idx',[1,12,13,14,15])
+def test_lesson(idx,tmp_path,monkeypatch,v3_study):
+    folder = Path.cwd()/'runtime/notebooks'
+    path = specification(tmp_path)["model"]["path"]
+    manifest = registration_manifest(path, "org/hub-model", "b" * 40)
+    model = Model("org/hub-model", path, "b" * 40, "REFERENCE", manifest)
+    client, admin, _ = v3_study
+    store = client.app.state.store
+    kit = client,store,store.runtime,admin
+    for alias in ['coord','gpu']:
+        gpu,auth = pair(kit,alias)
+        if alias == 'coord': coord = gpu["deviceId"]
+        profile = next(d["selfTest"] for d in store.runtime.devices() if d["deviceId"] == gpu["deviceId"])
+        qualify_v3(client,auth,{**profile,"vllmVersion":"0.32.0"},{"manifestHash":canonical_json_hash(manifest)})
+        enable(kit,gpu,auth)
+    lab = notebook_lab(client,admin)
+    monkeypatch.setattr(lab,'qualify',lambda *a,**kw:None)
+    monkeypatch.setattr(Lab,'connect',lambda *a,**kw:lab)
+    monkeypatch.setattr(Model,'from_hf',lambda *a,**kw:model)
+    monkeypatch.chdir(tmp_path)
+    ns = {'__name__':'__main__'}
+    doc = json.loads((folder/json.loads((folder/'catalog.json').read_text())[idx]['file']).read_text())
+    for c in doc['cells']:
+        if c['cell_type'] != 'code':continue
+        source = ''.join(c['source'])
+        for k,v in {'DUNG_LAB = False':'DUNG_LAB = True', 'WORKSPACE = ""':'WORKSPACE = "lab"', 'TAI_MO_HINH = False':'TAI_MO_HINH = True','GUI = False':'GUI = True','COORDINATOR = ""':'COORDINATOR = '+repr(coord),'WORKERS = []':'WORKERS = ["gpu"]'}.items():
+            source = source.replace(k,v)
+        f = f"<ipython-input-{abs(hash(source))}>"
+        linecache.cache[f] = len(source),None,source.splitlines(True),f
+        exec(compile(source,f,'exec'),ns)
+        if 'trainer.submit(' in source:
+            first=ns['run'].id
+            assert ns['run'].status()=='QUEUED'
+            exec(compile(source,f,'exec'),ns)
+            assert ns['run'].id == first
+            ns["GUI"]=False
+            ns["run"]=None
+            exec(compile(source.replace('RUN_ID = ""','RUN_ID = '+repr(first)).replace('GUI = True','GUI = False'),f+'2','exec'),ns)
+            assert ns['run'].id == first
+            break
+    else:raise AssertionError("missing submission cell")

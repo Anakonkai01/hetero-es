@@ -1,0 +1,59 @@
+{
+  "programs": [],
+  "stream_groups": [],
+  "streams": [
+    {
+      "codec_name": "h264",
+      "width": 1600,
+      "height": 900,
+      "pix_fmt": "yuv420p"
+    },
+    {
+      "codec_name": "bin_data"
+    }
+  ],
+  "chapters": [
+    {
+      "start_time": "0.000000",
+      "end_time": "6.590000",
+      "tags": {
+        "title": "Ba máy trong cùng mạng LAN"
+      }
+    },
+    {
+      "start_time": "6.590000",
+      "end_time": "50.150000",
+      "tags": {
+        "title": "Cài Lab Server và chọn địa chỉ"
+      }
+    },
+    {
+      "start_time": "50.150000",
+      "end_time": "109.190000",
+      "tags": {
+        "title": "Ghép và duyệt coordinator"
+      }
+    },
+    {
+      "start_time": "109.190000",
+      "end_time": "155.840000",
+      "tags": {
+        "title": "Cài worker và bật đóng góp"
+      }
+    },
+    {
+      "start_time": "155.840000",
+      "end_time": "188.120000",
+      "tags": {
+        "title": "Kiểm tra cụm GPU và mở hàng đợi"
+      }
+    }
+  ],
+  "format": {
+    "duration": "188.120000"
+  },
+  "sha256": "d09004f2f332d2791452e7c9da6e413a95ddbddf1f43df98c42ad2b7e8648828",
+  "sizeBytes": 12913436,
+  "captions": "Vietnamese, burned in and companion SRT",
+  "audio": false
+}

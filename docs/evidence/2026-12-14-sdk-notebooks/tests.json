@@ -1,0 +1,76 @@
+{
+  "sourceCommit": "53dcaa0ce4bb70bd5344f41ed4b7d751401a61a3",
+  "runtime": "3546 passed, 1048 skipped in 257.74s (0:04:17)",
+  "backend": "697 passed, 2 warnings in 94.36s (0:01:34)",
+  "backendTargets": "Product database targets: PostgreSQL 0, SQLite 466; explicit SQLite file contracts 42.",
+  "units": {
+    "frontend": {
+      "tests": 101,
+      "pass": 101,
+      "fail": 0,
+      "skipped": 0
+    },
+    "worker": {
+      "tests": 105,
+      "pass": 105,
+      "fail": 0,
+      "skipped": 0
+    },
+    "server": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0
+    },
+    "product-ui": {
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "packageCheck": {
+    "sourceCommit": "53dcaa0ce4bb70bd5344f41ed4b7d751401a61a3",
+    "linuxOnly": true,
+    "published": false,
+    "apps": [
+      {
+        "app": "worker",
+        "sharedModulesImport": true
+      },
+      {
+        "app": "server",
+        "sharedModulesImport": true
+      }
+    ]
+  },
+  "webAudit": {
+    "base": "http://127.0.0.1:18094",
+    "matrix": [
+      {
+        "language": "vi",
+        "theme": "light",
+        "width": 1440
+      },
+      {
+        "language": "en",
+        "theme": "dark",
+        "width": 375
+      }
+    ],
+    "pages": 48,
+    "overflowing": [],
+    "withProblems": [],
+    "untranslated": [],
+    "tallest": [
+      "en:dark:375 experiment-details 5307px",
+      "en:dark:375 worker-detail 4952px",
+      "vi:light:1440 worker-detail 3306px",
+      "en:dark:375 experiment-monitor 3249px",
+      "vi:light:1440 experiment-details 3155px",
+      "vi:light:1440 experiment-monitor 2446px",
+      "en:dark:375 mine 2300px",
+      "en:dark:375 experiment-results 2147px"
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "name": "eager model download",
+    "file": "notebooks/researcher.ipynb",
+    "old": "TAI_MO_HINH = False",
+    "new": "TAI_MO_HINH = True"
+  },
+  {
+    "name": "start GPU submission during Run All",
+    "file": "notebooks/13-countdown.ipynb",
+    "old": "GUI = False",
+    "new": "GUI = True"
+  },
+  {
+    "name": "silently increase experiment size",
+    "file": "notebooks/12-gsm8k.ipynb",
+    "old": "population=8,",
+    "new": "population=32,"
+  },
+  {
+    "name": "auto export private checkpoint",
+    "file": "notebooks/11-checkpoint.ipynb",
+    "old": "XUAT = False",
+    "new": "XUAT = True"
+  },
+  {
+    "name": "drop rubric check for customer guarantees",
+    "file": "notebooks/15-tieu-chi-rieng.ipynb",
+    "old": "if any(promise in cleaned",
+    "new": "if False and any(promise in cleaned"
+  },
+  {
+    "name": "lose the generated lab trainer",
+    "file": "notebooks/demo.ipynb",
+    "old": "run = lab_trainer.submit",
+    "new": "run = trainer.submit"
+  },
+  {
+    "name": "count failed jobs",
+    "file": "src/heteroes/sdk_lab.py",
+    "old": "if job.get(\"status\") == \"SUCCEEDED\":",
+    "new": "if True:"
+  },
+  {
+    "name": "pull torch on a text scorer",
+    "file": "src/heteroes/eval/cot_workload.py",
+    "old": "import operator",
+    "new": "import torch\nimport operator"
+  }
+]

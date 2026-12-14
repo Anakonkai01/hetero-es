@@ -1,0 +1,104 @@
+[
+  {
+    "file": "00-muc-luc.ipynb",
+    "cells": 1,
+    "cpuTraining": false,
+    "passed": true
+  },
+  {
+    "file": "researcher.ipynb",
+    "cells": 9,
+    "cpuTraining": false,
+    "passed": true
+  },
+  {
+    "file": "02-ket-noi.ipynb",
+    "cells": 5,
+    "cpuTraining": false,
+    "passed": true
+  },
+  {
+    "file": "03-du-lieu.ipynb",
+    "cells": 5,
+    "cpuTraining": false,
+    "passed": true
+  },
+  {
+    "file": "04-mo-hinh.ipynb",
+    "cells": 7,
+    "cpuTraining": false,
+    "passed": true
+  },
+  {
+    "file": "05-bo-cham.ipynb",
+    "cells": 6,
+    "cpuTraining": false,
+    "passed": true
+  },
+  {
+    "file": "06-ham-python.ipynb",
+    "cells": 8,
+    "cpuTraining": false,
+    "passed": true
+  },
+  {
+    "file": "07-tham-so.ipynb",
+    "cells": 8,
+    "cpuTraining": false,
+    "passed": true
+  },
+  {
+    "file": "08-bo-giai-ma.ipynb",
+    "cells": 7,
+    "cpuTraining": false,
+    "passed": true
+  },
+  {
+    "file": "09-theo-doi.ipynb",
+    "cells": 8,
+    "cpuTraining": false,
+    "passed": true
+  },
+  {
+    "file": "10-nhieu-gpu.ipynb",
+    "cells": 9,
+    "cpuTraining": false,
+    "passed": true
+  },
+  {
+    "file": "11-checkpoint.ipynb",
+    "cells": 9,
+    "cpuTraining": false,
+    "passed": true
+  },
+  {
+    "file": "12-gsm8k.ipynb",
+    "cells": 9,
+    "cpuTraining": false,
+    "passed": true
+  },
+  {
+    "file": "13-countdown.ipynb",
+    "cells": 10,
+    "cpuTraining": false,
+    "passed": true
+  },
+  {
+    "file": "14-trac-nghiem.ipynb",
+    "cells": 10,
+    "cpuTraining": false,
+    "passed": true
+  },
+  {
+    "file": "15-tieu-chi-rieng.ipynb",
+    "cells": 10,
+    "cpuTraining": false,
+    "passed": true
+  },
+  {
+    "file": "16-cpu.ipynb",
+    "cells": 9,
+    "cpuTraining": true,
+    "passed": true
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "build": "20261214-53dcaa0c",
+  "downloads": "https://lab.heteroes.site/downloads",
+  "worker": "20261214-ad5060f2",
+  "files": {
+    "heteroes-lab-linux-20261214-53dcaa0c.tar.gz": {
+      "sha256": "ffce89d38de17fb9090200b5ab40244886f7ff86e04b41b24054ed39720f9dc4",
+      "sizeBytes": 2748999
+    },
+    "install-lab.sh": {
+      "sha256": "7b8114e9fe4fcd853813e924bc2ca1e916cc75b849fc33f79912b6b1165befb2",
+      "sizeBytes": 5402
+    }
+  }
+}

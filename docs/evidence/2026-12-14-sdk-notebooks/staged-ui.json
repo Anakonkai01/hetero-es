@@ -1,0 +1,32 @@
+[
+  {
+    "locale": "vi-VN",
+    "theme": "dark",
+    "width": 375,
+    "visibleLessons": 17,
+    "groups": 5,
+    "overflow": false,
+    "pageErrors": 0,
+    "zipWheelStarterMatched": true
+  },
+  {
+    "locale": "en-US",
+    "theme": "light",
+    "width": 1440,
+    "visibleLessons": 17,
+    "groups": 5,
+    "overflow": false,
+    "pageErrors": 0,
+    "zipWheelStarterMatched": true
+  },
+  {
+    "locale": "vi-VN",
+    "theme": "light",
+    "width": 1280,
+    "visibleLessons": 17,
+    "groups": 5,
+    "overflow": false,
+    "pageErrors": 0,
+    "zipWheelStarterMatched": true
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "sourceCommit": "53dcaa0ce4bb70bd5344f41ed4b7d751401a61a3",
+  "notebooks": 17,
+  "codeCells": 130,
+  "cpuLineageMatched": true,
+  "cpuFirstGenerations": 2,
+  "cpuSecondGenerations": 1,
+  "temporaryInstallerChecks": {
+    "staged": "PASS lab staged",
+    "public": "PASS lab public"
+  },
+  "fixtureSubmissions": [
+    1,
+    12,
+    13,
+    14,
+    15
+  ],
+  "repeatAndReopenSameRun": true,
+  "liveGpu": false
+}

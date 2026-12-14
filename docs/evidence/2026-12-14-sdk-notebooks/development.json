@@ -1,0 +1,54 @@
+{
+  "light-red": {
+    "totals": "1 failed, 19 deselected in 0.14s",
+    "tests": [
+      "test_all_scorers_in_the_laptop_lesson_work_without_pytorch"
+    ]
+  },
+  "course-red": {
+    "totals": "19 failed in 0.29s",
+    "tests": [
+      "test_course_rebuild_and_api_index",
+      "test_run_all_offline",
+      "test_run_all_offline",
+      "test_run_all_offline",
+      "test_run_all_offline",
+      "test_run_all_offline",
+      "test_run_all_offline",
+      "test_run_all_offline",
+      "test_run_all_offline",
+      "test_run_all_offline",
+      "test_run_all_offline",
+      "test_run_all_offline",
+      "test_run_all_offline",
+      "test_run_all_offline",
+      "test_run_all_offline",
+      "test_run_all_offline",
+      "test_run_all_offline",
+      "test_run_all_offline",
+      "test_demo_lab_branch_builds_a_managed_config"
+    ]
+  },
+  "pack-red": {
+    "totals": "1 failed, 13 deselected, 1 warning in 0.79s",
+    "tests": [
+      "test_the_installer_puts_the_runtime_tools_command_and_the_labs_own_worker_installer_in_place"
+    ]
+  },
+  "light-green": {
+    "totals": "1 passed, 19 deselected in 0.09s",
+    "tests": []
+  },
+  "pack-green": {
+    "totals": "1 passed, 13 deselected, 1 warning in 1.01s",
+    "tests": []
+  },
+  "second": {
+    "totals": "62 passed in 4.95s",
+    "tests": []
+  },
+  "submissions": {
+    "totals": "5 passed, 1 warning in 1.65s",
+    "tests": []
+  }
+}

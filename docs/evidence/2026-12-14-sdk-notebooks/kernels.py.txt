@@ -1,0 +1,40 @@
+import os, sys, tempfile, json, pathlib, zipfile, importlib.metadata
+from pathlib import Path
+import nbformat
+from nbclient import NotebookClient
+root=Path.cwd()
+base=root/'.scratch/course'
+src=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else root/'runtime/notebooks'
+target=base/('verified' if len(sys.argv)>1 else 'tries')
+target.mkdir(exist_ok=True)
+sdk=target/'wheel'
+if len(sys.argv)>1:
+    sdk.mkdir(exist_ok=True)
+    with zipfile.ZipFile(next(src.glob("*.whl"))) as f:f.extractall(sdk)
+else: sdk=root/'runtime/src'
+os.environ.update(CUDA_VISIBLE_DEVICES='',JUPYTER_PATH=str(base/'kernel/share/jupyter'),MPLBACKEND='Agg',
+                  HF_HUB_OFFLINE='1',HF_DATASETS_OFFLINE='1',OMP_NUM_THREADS='1',PYTHONDONTWRITEBYTECODE='1')
+for k in list(os.environ):
+ if k.startswith(('HETEROES','HF_TOKEN','PYTHONPATH','JUPYTER_TOKEN')):del os.environ[k]
+os.environ['HOME']=str(target)
+kernels=base/'kernel/share/jupyter/kernels'
+for n in ['hes','hescpu']:
+    folder=kernels/n
+    folder.mkdir(exist_ok=True,parents=True)
+    interp=sys.executable if n=='hes' else os.environ['RPY']
+    paths=[str(sdk)]+([str(Path(sys.prefix)/'lib/python3.12/site-packages')] if n=='hescpu' else [])
+    (folder/'kernel.json').write_text(json.dumps(dict(display_name=n,language="python",
+                           argv=[interp,'-m','ipykernel_launcher','-f','{connection_file}'],env={'PYTHONPATH':os.pathsep.join(paths)})))
+results=[]
+for i,entry in enumerate(json.loads((src/'catalog.json').read_text())):
+    doc=nbformat.read(src/entry["file"],as_version=4)
+    nbformat.validate(doc)
+    with tempfile.TemporaryDirectory(dir=target) as tmp:
+        client=NotebookClient(doc,kernel_name='hescpu' if i==16 else 'hes',timeout=180,allow_errors=False,
+                            resources={'metadata':{'path':tmp}})
+        client.execute(cwd=tmp)
+        steps=[c for c in doc.cells if c.cell_type=='code']
+        assert all(c.execution_count is not None for c in steps)
+        results.append(dict(file=entry['file'],cells=len(steps),cpuTraining=i==16,passed=True))
+        print('OK',entry['file'],len(steps),flush=True)
+(target/'results.json').write_text(json.dumps(results,indent=2)+'\n')

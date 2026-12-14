@@ -1,0 +1,11 @@
+control ok    | 19 passed, 1 deselected in 2.98s
+killed       eager model download | 1 failed, 18 passed, 1 deselected in 3.02s
+killed       start GPU submission during Run All | 1 failed, 18 passed, 1 deselected in 2.91s
+killed       silently increase experiment size | 1 failed, 18 passed, 1 deselected in 2.95s
+killed       auto export private checkpoint | 1 failed, 18 passed, 1 deselected in 3.06s
+killed       drop rubric check for customer guarantees | 1 failed, 18 passed, 1 deselected in 2.95s
+killed       lose the generated lab trainer | 1 failed, 18 passed, 1 deselected in 3.06s
+killed       count failed jobs | 1 failed, 18 passed, 1 deselected in 3.04s
+killed       pull torch on a text scorer | 1 failed, 18 passed, 1 deselected in 2.93s
+
+8 of 8 mutants killed.
