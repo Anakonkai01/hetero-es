@@ -527,3 +527,36 @@ def test_lab_reference_is_never_silently_ignored_by_local_training():
     )
     with pytest.raises(ValueError, match="submit"):
         ESTrainer(config, scorer={"name": "last-integer"}).train("unused", device="cpu")
+
+
+def test_rebuilding_the_distributed_notebook_preserves_every_cell(tmp_path):
+    from pathlib import Path
+    import shutil
+    import subprocess
+    import sys
+
+    notebooks = Path(__file__).resolve().parents[2] / "notebooks"
+    builder = shutil.copyfile(notebooks / "build_researcher.py", tmp_path / "build_researcher.py")
+    subprocess.run([sys.executable, "-I", str(builder)], check=True, cwd=tmp_path)
+    assert (tmp_path / "researcher.ipynb").read_bytes() == (notebooks / "researcher.ipynb").read_bytes()
+
+
+@pytest.mark.parametrize("partial", [True, False])
+def test_gpu_history_can_be_partial_even_when_all_scores_are_present(partial):
+    from heteroes.sdk_lab import Lab, Run
+
+    lab = Lab("https://lab.invalid", "fixture", "lab")
+    replies = {
+        "/api/v1/experiments/r": {"status": "COMPLETED", "completedGenerations": 2},
+        "/api/v1/experiments/r/timeline": {
+            "generations": [{"index": i, "doneMs": 1 + i, "rewardMean": 0.5, "rewardBest": 1} for i in range(2)],
+            "jobs": [{"status": "SUCCEEDED", "workerId": "gpu"}] * (1 if partial else 2),
+            "history": {"partial": partial},
+        },
+        "/api/v1/events?experimentId=r": [],
+    }
+    lab.request = lambda method, path: replies[path]
+    results = Run(lab, "r").results()
+    assert len(results["generations"]) == 2
+    assert results["partialTimeline"] is partial
+    assert results["completedPerDevice"] == {"gpu": 1 if partial else 2}

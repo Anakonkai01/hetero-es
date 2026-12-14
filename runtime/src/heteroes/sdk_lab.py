@@ -574,8 +574,9 @@ class Run:
                 if e.get("eventType") == "validation_completed"
             ],
             "completedPerDevice": work,
-            # a long run's timeline keeps only its newest generations: then the counts above are not the whole run
-            "partialTimeline": len(timeline["generations"]) < (experiment.get("completedGenerations") or 0),
+            # The lab can trim older candidates while retaining the generation summaries.
+            "partialTimeline": bool((timeline.get("history") or {}).get("partial"))
+            or len(timeline["generations"]) < (experiment.get("completedGenerations") or 0),
         }
 
     def cancel(self):

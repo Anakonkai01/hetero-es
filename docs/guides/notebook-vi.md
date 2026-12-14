@@ -73,7 +73,8 @@ Nếu câu hỏi trùng, kể cả khác khoảng trắng, kiểm tra hai dòng 
 Với vLLM cứ để máy tự gom câu. Nếu đổi bộ giải mã, đổi biến `DECODER` và chạy lại cả phần 5.
 
 Ngắt ô `run.watch()` chỉ dừng xem. Dùng `run = lab.run("mã-thí-nghiệm")` để xem lại.
-Khi `partialTimeline` là `True`, bảng và biểu đồ chỉ bao phủ phần lịch sử gần đây.
+Khi `partialTimeline` là `True`, bảng GPU chỉ đếm các công việc còn trong lịch sử theo dõi.
+Biểu đồ vẫn dùng mọi điểm thế hệ mà lab còn giữ. Máy điều phối giữ sổ ghi đầy đủ.
 
 ## 3. Tự cấu hình
 
