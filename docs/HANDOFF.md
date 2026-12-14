@@ -1,6 +1,6 @@
 # HeteroES — current state
 
-Checked on the project workstation on 2026-12-13. New here? Start with the [README](../README.md) and
+Checked on the project workstation on 2026-12-14. New here? Start with the [README](../README.md) and
 [how it works](guides/how-it-works-vi.md). See the [documentation map](README.md) for guides, the
 [review guide](REVIEW-GUIDE.md) for code ownership and the [evidence index](EVIDENCE-INDEX.md) for dated records.
 
@@ -9,9 +9,9 @@ Checked on the project workstation on 2026-12-13. New here? Start with the [READ
 | Phạm vi | Phiên bản | Kết quả kiểm tra |
 | --- | --- | --- |
 | Bản cuối kỳ | Commit `a9bdf6fa` (nhánh cũ `feat/final-2026-12`, đã gộp vào `main`), nghiệm thu trên `472ef70f` = cây nguồn `src-e1f1527a…` (27/11) | [37/37 cặp đạt](acceptance/STATUS-src-e1f1527a.md) (26 tại 5070 Ti, 8 trên 3060 WSL2, 3 trên 3060 Windows); M3 và M5 còn đúng hai cổng mở như B-021. Lượt 26/11 trên `src-3fce794a…` (`83480c6d`) cũng 37/37, với hai lần trượt có biên nhận: native thiếu `nvdisasm`, `strict-e2e` lần đầu 3060 khởi động chậm. [Checklist](acceptance/FINAL-2026-12-CHECKLIST.md). |
-| Lab công khai | `https://lab.heteroes.site`, bản cài ở `~/.local/share/heteroes-lab/app` theo `main` 13/12 (`84ba17e1`); kho phục hồi `/mnt/sekai/HETEROES-LAB-KHONG-XOA/lab-storage-20261125` | Chạy. Trang **Tải về** `/install`: Worker Linux/WSL2 `20261213-84ba17e1` (vLLM 0.32.0, runtime `b79a790d3b5e`, lệnh coordinator `HETEROES_COORDINATOR_HOST`), Lab Server Linux/WSL2 `20261213-84ba17e1` (`install-lab.sh`), Worker Windows `20261127-472ef70f` (strict/HF; cũng ở [GitHub Releases](https://github.com/Anakonkai01/hetero-es/releases/tag/worker-windows-20261127-472ef70f), lab tự dựng trỏ về đó). Bản cũ giữ trong `builds/`. Cách vận hành và phát hành: [local-lab-operations.md](guides/local-lab-operations.md). |
-| Máy GPU của lab | `5070ti-nhan` (coordinator + worker, runtime cài tay `f4b86d49f513`, chưa lên bản 13/12); `5070ti-nhut`, `3060-quang` là máy mượn; `3060-quang-windows` là app Worker Windows (27/11). Máy Thảo (3060 WSL2) mượn lại 13/12 để thử bộ cài vLLM rồi xoá sạch | Chỉ RTX 5070 Ti tại nhà báo vLLM 0.32.0, đã duyệt và bật đóng góp. Các máy khác cần cài lại bộ cài 13/12. |
-| `main` | `a7f0fb0e` (13/12): Worker Linux/WSL2 có vLLM, Lab Server không cửa sổ `heteroes-lab`, tài liệu cho người mới. | `scripts/check-all.sh` đạt hết ở `4a120971`; sau đó chỉ đổi tài liệu. |
+| Lab công khai | [lab.heteroes.site](https://lab.heteroes.site), bản `ad5060f2` tại `~/.local/share/heteroes-lab/app`. Kho phục hồi `/mnt/sekai/HETEROES-LAB-KHONG-XOA/lab-storage-20261125`. | [Tải về](https://lab.heteroes.site/install) có notebook, SDK, Worker và Lab Server Linux/WSL2 cùng bản `20261214-ad5060f2`. Worker dùng vLLM 0.32.0, runtime `7a27ec04e3d7`. Giữ [bản Windows 20261127-472ef70f](https://github.com/Anakonkai01/hetero-es/releases/tag/worker-windows-20261127-472ef70f) và các bản trước trong `builds/`. Xem [hướng dẫn vận hành](guides/local-lab-operations.md). |
+| Máy GPU của lab | Theo ghi nhận 13/12, `5070ti-nhan` là coordinator và worker cài tay, runtime `f4b86d49f513`. `5070ti-nhut` và `3060-quang` là máy mượn. `3060-quang-windows` dùng app 27/11. Máy Thảo (3060 WSL2) đã gỡ sau buổi thử 13/12. | Đợt 14/12 không cập nhật máy thật hoặc thay đổi quyền đóng góp. Kiểm tra trực tiếp trạng thái và quyền trên lab trước khi thao tác. |
+| `main` | Mã phát hành `ad5060f2` ngày 14/12, theo [quyết định đã duyệt](decisions-codex-2026-12-13.md). | Đạt `scripts/check-all.sh`, đóng gói Linux và kiểm tra các tệp công khai. [Bằng chứng và giới hạn](https://github.com/Anakonkai01/hetero-es/blob/evidence-archive/docs/evidence/2026-12-14-researcher-workflow/README.md). |
 | Nhánh trên GitHub | Từ 12/12 chỉ còn `main` (mã nguồn và tài liệu) và `evidence-archive` (bằng chứng, báo cáo, tài liệu cũ). 58 nhánh cũ đã có trong `main` nên được xoá; hai nhánh chưa gộp được chuyển thành tag `archive/fix-human-review-single-model-2026-10-24` và `archive/experiment-monitoring-ui-2026-09`. | Bản sao lưu mọi nhánh trước khi xoá: `/mnt/sekai/heteroes-archive-20261212/hetero-es-github-all-refs-20261212.bundle` (máy nhà). |
 
 ## Kết quả của đợt cuối kỳ (24–26/11)
@@ -42,6 +42,24 @@ Checked on the project workstation on 2026-12-13. New here? Start with the [READ
   thiết bị. [Bằng chứng](https://github.com/Anakonkai01/hetero-es/blob/evidence-archive/docs/evidence/2026-11-27-windows-worker-app-on-lab/README.md).
 - Báo cáo, slide và video demo nằm ngoài repo, ở `~/projects/bao-cao/heteroes-cuoi-ky-2026-12`. Báo cáo v2 (10/12) có
   bản PDF/DOCX trên nhánh evidence-archive (xem mục Cập nhật 10/12/2026).
+
+## Cập nhật 14/12/2026
+
+- Đã triển khai các thay đổi từ [buổi thử ba máy](handoff-codex-2026-12-13.md). Người nghiên cứu tạo thí nghiệm
+  bằng [notebook hoặc SDK](guides/notebook-vi.md). Mẫu mặc định 8 × 3, để vLLM tự gom câu, báo tham số sai
+  và vị trí câu trùng trước khi tải dữ liệu. Có thể chọn checkpoint đã xác minh để tạo lần chạy mới.
+  Muốn tải trọng số về máy vẫn cần kết nối riêng tới lab.
+- Web gom ghép, duyệt và bật đóng góp ở **Máy GPU**. Chủ máy có thể ghép trước khi vào workspace.
+  Cần là thành viên khi duyệt. Trong thí nghiệm, mở **Theo dõi**, **Kết quả** hoặc **Chi tiết**.
+  Dữ liệu mẫu cấu hình cũ vẫn còn trong kho dữ liệu.
+- Lúc phát hành không có lượt chạy, lượt chờ, kiểm định hoặc GPU giữ chỗ. Hàng đợi đã mở lại.
+  Hai bộ cài Linux, hai gói nén, notebook và SDK trên tên miền công khai có mã SHA-256 khớp bản đóng gói.
+  Đã kiểm tra 120 lượt hiển thị trên lab thử và 8 lượt công khai không đăng nhập.
+- Đã cài cả hai bộ cài Linux từ trang công khai trong thư mục tạm, bỏ qua setup. Worker dùng bộ đệm
+  đã kiểm mã băm của 185 gói và 7 tệp mô hình, cài môi trường Python mới. Bản lab cài thử đăng nhập
+  được bằng SDK đi kèm trên máy cục bộ.
+- Qua Quick Tunnel thật, trình duyệt nhận hai bản cập nhật bằng dữ liệu mô phỏng. Chỉ dữ liệu mô phỏng đi qua
+  tunnel. Chưa chạy lại trên vast.ai hay xác minh xuất trọng số trong tình huống ba máy.
 
 ## Cập nhật 13/12/2026
 
@@ -176,22 +194,13 @@ python3 -I "$HOME/.local/share/heteroes-lab/app/scripts/local-lab.py" status
 For remote commands, see [the acceptance guide](acceptance/README.md). WSL and native Windows share a GPU and must run
 serially. Check the workstation lab before any authorized GPU work.
 
-## Việc còn mở (13/12/2026)
+## Việc còn mở (14/12/2026)
 
-- Thử 3 máy 13/12 (lab + coordinator trên vast.ai không Tailscale, worker máy Thảo, notebook trên laptop): chạy được,
-  nhưng còn lỗi SDK (chunk vLLM, kiểm tra trước khi upload, tải checkpoint), bộ cài (notebook không có trong bundle,
-  setup/ghép cặp) và web (tab Live trắng qua Quick Tunnel; owner thấy nhiều trang thừa). Giao Codex:
-  [handoff-codex-2026-12-13.md](handoff-codex-2026-12-13.md) — [đã duyệt quyết định](decisions-codex-2026-12-13.md).
 - Nghiệm thu `heteroes-lab` như người mới với 3 máy (máy nhà, máy Thảo WSL2, một máy vast.ai mới): lab, coordinator và
   worker trên máy khác nhau, một run đủ. Chưa thử: tunnel theo tên miền trên tài khoản Cloudflare thật, lab trên WSL2
   (WSL phải thấy địa chỉ Tailscale), lab hoặc coordinator trong container (không systemd: `--no-service`; Tailscale chế độ
   userspace có thể không có địa chỉ `100.x`).
-- `heteroes-lab setup` chỉ hỏi tên miền gốc và dùng `lab.`/`compute.`; muốn tên con khác phải dùng `config domain
-  --web-host/--compute-host` sau setup.
-- Lab chính chạy backend cũ hơn bản cài (chỉ khác `backend/api/web.py`, giữ link manifest trỏ ra ngoài); khởi động lại khi
-  lab rảnh nếu muốn link Windows của lab chính cũng trỏ về GitHub.
-- Cập nhật Worker máy nhà `5070ti-nhan` lên bộ cài 13/12 (đang chạy runtime cài tay `f4b86d49f513`).
-
+- Cập nhật Worker máy nhà `5070ti-nhan` khi chủ máy cho phép. Bản cài hiện có ở [Tải về](https://lab.heteroes.site/install).
 - Muốn kiểm tra chấm chéo vLLM giữa hai máy, cần hai GPU cùng loại, cùng phiên bản thư viện và cấu hình engine.
 - Probe `strict-e2e` phụ thuộc thời điểm khởi động worker: nên cho thế hệ 0 chờ đủ hai worker.
 - Slide và poster vẫn là bản 04/12, chưa cập nhật theo báo cáo v2.
