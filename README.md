@@ -41,7 +41,7 @@ reproducible and measurable when machines differ, join late, crash or leave.
 | --- | --- | --- |
 | Run ES on your own GPU, no lab | [Try it in about 20 minutes](#try-it-in-about-20-minutes) · [demo-vi.md](docs/guides/demo-vi.md) | 20 min |
 | Lend a GPU to a lab | Open the lab's home page → *Contribute a GPU* · [quickstart-vi.md](docs/guides/quickstart-vi.md) | 15–30 min |
-| Run an experiment from a notebook (on a lab) | [notebook-vi.md](docs/guides/notebook-vi.md) | 15 min |
+| Try the SDK offline or submit to a lab | [17 Vietnamese notebooks](docs/guides/notebook-vi.md) · [Download the set and SDK](https://lab.heteroes.site/install?section=notebook) | 15 min for lesson 01 |
 | Host your own lab (your domain) | [Host your own lab](#host-your-own-lab) · [lab-setup-vi.md](docs/guides/lab-setup-vi.md) | 10 min |
 | Understand the design | [how-it-works-vi.md](docs/guides/how-it-works-vi.md) → [numerical contract](runtime/docs/numerical-contract.md) → [ADRs](runtime/docs/adr) | 1 h |
 | Review or change the code | [REVIEW-GUIDE.md](docs/REVIEW-GUIDE.md), [AGENTS.md](AGENTS.md), [current state](docs/HANDOFF.md) | |

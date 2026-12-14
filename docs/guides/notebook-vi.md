@@ -1,118 +1,100 @@
-# Tạo thí nghiệm bằng notebook (nhà nghiên cứu)
+# Tự học HeteroES bằng 17 notebook
 
-Notebook là cách chính để tạo một thí nghiệm ES trên lab HeteroES. Bạn tự viết phần dữ liệu, chọn mô hình, viết hàm chấm
-điểm (reward) bằng Python, rồi gửi lên lab. Lab giao việc cho các máy GPU đã được duyệt và ghi lại mọi thứ.
+Muốn thử ngay, mở [Tải về → Notebook](https://lab.heteroes.site/install?section=notebook), cài SDK và chọn
+[bài 01](../../runtime/notebooks/researcher.ipynb). Bạn sẽ tạo câu hỏi tiếng Việt, thử cách chấm, xem cấu hình
+8 biến thể × 3 thế hệ và đọc đồ thị minh họa. Chưa cần tài khoản hay GPU. Muốn **huấn luyện thật ngay trên CPU**,
+chọn [bài 16](../../runtime/notebooks/16-cpu.ipynb).
 
-Notebook **không chạy trên máy GPU**: nó chạy trên máy của bạn (laptop cũng được, không cần GPU) và chỉ gửi thí nghiệm
-lên lab. Cần Python 3.12, Internet và khoảng 2 GB trống (mô hình mẫu khoảng 1 GB và bộ dữ liệu GSM8K).
+## Chọn bài theo việc cần làm
 
-Trước khi bắt đầu, lab phải sẵn sàng (xem [lab-setup-vi.md](lab-setup-vi.md)):
+[Tải cả bộ ZIP](https://lab.heteroes.site/notebooks/heteroes-notebooks.zip) và giải nén vào một thư mục mới để
+các liên kết trong mục lục mở đúng bài. Mỗi bài cũng chạy độc lập. SDK tải riêng từ cùng lab. Nếu dùng lab của
+nhóm, lấy ZIP và SDK tại trang **Tải về → Notebook** của nhóm.
 
-- đã có workspace, và tài khoản của bạn thuộc workspace đó;
-- coordinator và ít nhất một worker đã được duyệt, đang **ONLINE** và **ON** (trang **Máy GPU**);
-- hàng đợi đã mở (**Quản trị → Vận hành**).
+| Bài | Bạn sẽ làm gì? |
+| --- | --- |
+| [00 · Mục lục](../../runtime/notebooks/00-muc-luc.ipynb) | Tìm theo công việc, tra API của `heteroes.sdk`, `heteroes.sdk_lab` và 36 trường `ESConfig` đến từng ô. |
+| [01 · Lần đầu](../../runtime/notebooks/researcher.ipynb) | Đi từ bài toán cộng 3 đến gửi một lần chạy và đọc đồ thị. |
+| [02 · Kết nối](../../runtime/notebooks/02-ket-noi.ipynb) | Chọn workspace, phân biệt máy đã ghép, đã được duyệt và đang cho phép đóng góp. |
+| [03 · Dữ liệu](../../runtime/notebooks/03-du-lieu.ipynb) | Đổi tên cột CSV/JSONL, chia tập, phát hiện câu trùng, kiểm tra mã băm. |
+| [04 · Mô hình](../../runtime/notebooks/04-mo-hinh.ipynb) | Ghim phiên bản trên Hub, dùng thư mục riêng, chọn cỡ lô và kiểm định máy. |
+| [05 · Bộ chấm](../../runtime/notebooks/05-bo-cham.ipynb) | Thử cả 8 bộ chấm trên câu đúng, sai và sai định dạng. |
+| [06 · Python](../../runtime/notebooks/06-ham-python.ipynb) | Viết hàm chấm, chọn câu và tính hệ số. Kiểm tra hàm khi tách khỏi notebook. |
+| [07 · Tham số](../../runtime/notebooks/07-tham-so.ipynb) | So sánh seed, nhiễu đối xứng, cách xếp hạng, lịch alpha và sigma, momentum. |
+| [08 · Giải mã](../../runtime/notebooks/08-bo-giai-ma.ipynb) | Chọn bộ giải mã, kiểu số, cách gom câu và vùng trọng số cập nhật, kể cả LoRA. |
+| [09 · Theo dõi](../../runtime/notebooks/09-theo-doi.ipynb) | Thử lại sau khi mất mạng, mở lần cũ, theo dõi, hủy có xác nhận và xuất kết quả. |
+| [10 · Nhiều GPU](../../runtime/notebooks/10-nhieu-gpu.ipynb) | Đo thời gian, so sánh 1 và nhiều GPU, đọc kết quả kiểm tra chéo. |
+| [11 · Checkpoint](../../runtime/notebooks/11-checkpoint.ipynb) | Chọn điểm lưu bằng tập validation, chạy tiếp, xuất mô hình và đánh giá trên tập test. |
+| [12 · GSM8K](../../runtime/notebooks/12-gsm8k.ipynb) | Thử dữ liệu nhỏ trước. Bật `TAI_GSM8K` khi muốn tải bộ dữ liệu từ Hub. |
+| [13 · Countdown](../../runtime/notebooks/13-countdown.ipynb) | Kiểm tra biểu thức có dùng đúng các số đề bài cho và đạt mục tiêu. |
+| [14 · Trắc nghiệm](../../runtime/notebooks/14-trac-nghiem.ipynb) | Soạn câu hỏi có lựa chọn và chấm theo nhãn đáp án. |
+| [15 · Tiêu chí riêng](../../runtime/notebooks/15-tieu-chi-rieng.ipynb) | Chấm câu trả lời hỗ trợ khách hàng bằng hàm Python riêng. |
+| [16 · CPU](../../runtime/notebooks/16-cpu.ipynb) | Tạo Qwen2 nhỏ, chạy ES thật hai thế hệ, nối thêm một và kiểm tra trọng số đầu vào. |
 
-## 1. Cài đặt
+## Cài trên máy cá nhân
 
-Thay `<lab>` bằng địa chỉ lab của bạn, ví dụ `https://lab.heteroes.site`. Mở **Tải về → Notebook** ngay trên lab để lấy
-đúng bản SDK và notebook đi cùng nhau. Trong web, **Thí nghiệm → Chạy bằng notebook** cũng dẫn tới đây.
+Dùng Python 3.12. Mở terminal trong thư mục đã giải nén, cùng cấp với `00-muc-luc.ipynb`. Các lệnh dưới
+đây tạo môi trường riêng, cài SDK và mở JupyterLab bằng đúng Python vừa cài. Thay `https://lab.heteroes.site`
+bằng địa chỉ của nhóm nếu cần.
 
 ### Linux hoặc macOS
 
 ```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh && source ~/.local/bin/env
-uv venv -p 3.12 ~/heteroes-notebook
-uv pip install -p ~/heteroes-notebook "<lab>/notebooks/heteroes-0.0.1-py3-none-any.whl" huggingface_hub datasets jupyterlab matplotlib
-mkdir -p ~/heteroes-nb && cd ~/heteroes-nb
-curl -fsSL -o researcher.ipynb "<lab>/notebooks/researcher.ipynb"
-~/heteroes-notebook/bin/jupyter lab researcher.ipynb
+python3.12 -m venv .venv
+.venv/bin/python -m pip install "https://lab.heteroes.site/notebooks/heteroes-0.0.1-py3-none-any.whl" jupyterlab matplotlib huggingface_hub datasets
+.venv/bin/python -m jupyter lab
 ```
 
-| Lệnh | Làm gì |
-| --- | --- |
-| `curl … install.sh \| sh` | Cài `uv`, công cụ cài Python và gói Python, không đụng tới Python của máy. `source ~/.local/bin/env` cho terminal đang mở thấy lệnh `uv` ngay |
-| `uv venv -p 3.12 ~/heteroes-notebook` | Tạo một môi trường Python 3.12 riêng (uv tự tải Python nếu thiếu). Không dùng nữa thì xoá thư mục này |
-| `uv pip install -p … ` | Cài vào môi trường đó: **SDK HeteroES** (file `.whl` lấy từ lab), `huggingface_hub` (tải và ghim mô hình), `datasets` (tải GSM8K cho notebook mẫu), `jupyterlab` (mở notebook trên trình duyệt), `matplotlib` (vẽ biểu đồ) |
-| `mkdir -p … && cd …` | Tạo và vào thư mục làm việc |
-| `curl … researcher.ipynb` | Tải notebook mẫu của lab |
-| `…/bin/jupyter lab researcher.ipynb` | Mở notebook bằng Jupyter **của môi trường riêng** (nên notebook thấy SDK). Giữ terminal mở; Ctrl+C để tắt |
-
-### Windows (PowerShell)
+### Windows với PowerShell
 
 ```powershell
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"   # rồi mở lại PowerShell
-uv venv -p 3.12 $HOME\heteroes-notebook
-uv pip install -p $HOME\heteroes-notebook <lab>/notebooks/heteroes-0.0.1-py3-none-any.whl huggingface_hub datasets jupyterlab matplotlib
-mkdir $HOME\heteroes-nb; cd $HOME\heteroes-nb
-curl.exe -fsSL -o researcher.ipynb <lab>/notebooks/researcher.ipynb
-& $HOME\heteroes-notebook\Scripts\jupyter.exe lab researcher.ipynb
+py -3.12 -m venv .venv
+& .\.venv\Scripts\python.exe -m pip install "https://lab.heteroes.site/notebooks/heteroes-0.0.1-py3-none-any.whl" jupyterlab matplotlib huggingface_hub datasets
+& .\.venv\Scripts\python.exe -m jupyter lab
 ```
 
-Bạn cũng có thể lấy hai tệp ở **Tải về → Notebook**. Nếu gặp 404, nhờ quản trị viên kiểm tra bộ cài lab.
-Dùng gói SDK và notebook của cùng bản phát hành.
+Nếu bạn đã cài SDK cũ cùng số phiên bản, dùng Python của môi trường này chạy lại `-m pip install --force-reinstall
+--no-deps "https://lab.heteroes.site/notebooks/heteroes-0.0.1-py3-none-any.whl"` rồi khởi động lại kernel.
+Bài 16 cần cài thêm `-m pip install torch transformers safetensors tokenizers numpy` trong cùng môi trường.
+Bài này tạo mô hình tại chỗ, dùng cổng nội bộ trên máy và lưu tệp trong một thư mục mới. Điểm của mô hình
+ngẫu nhiên chỉ giúp kiểm tra chương trình.
 
-## 2. Chạy notebook
+Giữ terminal mở. Trong JupyterLab, chọn tệp rồi bấm **Shift+Enter** để chạy từng ô, hoặc **Run All** để
+thử cả bài với giá trị gốc. Các ví dụ trên lab đánh dấu số minh họa. Khi đã sửa các công tắc để chạy thật,
+hãy kiểm tra lại trước khi chạy lại toàn bài. Mở thư mục mới sẽ tạo biên nhận mới và có thể gửi thêm việc.
 
-Bấm vào một ô code, nhấn **Shift+Enter** để chạy rồi sang ô kế. Ô nào hỏi thì khung nhập hiện ngay dưới ô.
+## Gửi lần đầu từ bài 01
 
-| Ô | Hỏi hoặc làm gì | Nhập gì |
-| --- | --- | --- |
-| 1. Connect | `Lab URL`, `Workspace name`, tài khoản, mật khẩu (không hiện chữ) | địa chỉ lab; tên workspace (Enter = workspace đầu tiên); tài khoản của bạn |
-| | In danh sách máy GPU | các máy định dùng phải `online=True ON=True` |
-| 2. Data | Tải GSM8K, chia train/validation/test | không |
-| 3. Model | Ghim `Qwen/Qwen2.5-0.5B-Instruct` ở một commit | không |
-| 4. Reward / sampler | Hàm chấm điểm và hàm chọn câu hỏi | sửa nếu muốn |
-| 5. Settings | `Coordinator name or ID` | tên máy coordinator, ví dụ `3060-vast` |
-| | `Worker names or IDs (comma-separated)` | các máy chấm điểm, ví dụ `3060-vast, 3060-thao` (coordinator cũng chấm được) |
-| 6. Submit / watch | Gửi thí nghiệm, theo dõi | không; xem thêm ở trang **Experiments** |
-| 7. Results | Bảng công việc đã xong theo GPU, điểm trung bình và cao nhất mỗi thế hệ | chạy lại ô để cập nhật |
+Trước khi gửi, vào **Workspace** để kiểm tra tư cách thành viên. Trong **Máy GPU**, tìm máy điều phối
+(coordinator) và máy chấm (worker) đã duyệt, đang trực tuyến và bật đóng góp. Kiểm tra hàng đợi đã mở ở
+**Quản trị → Vận hành** với người quản trị. Nếu đang dựng lab, xem [hướng dẫn cài lab](lab-setup-vi.md).
 
-Mẫu chạy **8 biến thể × 3 thế hệ**. Sau lần thử đầu, tăng `population` (2–256) và `generations` (1–1.000)
-nếu cần. `batch_size` từ 1–1.024, `max_new_tokens` từ 1–2.048. SDK chỉ ra tham số sai trước khi gửi.
-Nếu câu hỏi trùng, kể cả khác khoảng trắng, kiểm tra hai dòng được báo ở các tập dữ liệu liên quan.
-Với vLLM cứ để máy tự gom câu. Nếu đổi bộ giải mã, đổi biến `DECODER` và chạy lại cả phần 5.
+| Ô | Thao tác và cách kiểm tra |
+| --- | --- |
+| `b01-01` đến `b01-03` | Xem đường dẫn Python và thư mục làm việc. Đọc ví dụ đúng và sai để kiểm tra bộ chấm trước khi tốn giờ GPU. |
+| `b01-04` | Điền `LAB_URL`, `WORKSPACE` và đặt `DUNG_LAB = True`. Nhập tài khoản khi được hỏi. Giữ mật khẩu ngoài mã và tệp notebook. Đối chiếu danh sách máy. |
+| `b01-05` | Đặt `TAI_MO_HINH = True` nếu đồng ý tải mô hình đã ghim từ Hub. Kiểm tra phiên bản và mã băm. |
+| `b01-06` | Xem số lượt trả lời dự kiến. Giữ `population=8` và `generations=3` để thử. Với vLLM, để máy tự gom câu. |
+| `b01-07` | Điền `COORDINATOR` và danh sách `WORKERS` bằng tên hoặc ID. Để `RUN_ID` trống và bật `GUI = True` khi được phép. Bước này có thể kiểm định máy và xếp việc vào hàng đợi. Lưu ID trả về rồi tắt `GUI`. |
+| `b01-08` và `b01-09` | Bật `THEO_DOI` để theo dõi liên tục hoặc chạy lại hai ô để lấy kết quả mới nhất. Xem điểm trung bình, điểm tốt nhất và số việc đã xong trên mỗi máy. |
 
-Ngắt ô `run.watch()` chỉ dừng xem. Dùng `run = lab.run("mã-thí-nghiệm")` để xem lại.
-Khi `partialTimeline` là `True`, bảng GPU chỉ đếm các công việc còn trong lịch sử theo dõi.
-Biểu đồ vẫn dùng mọi điểm thế hệ mà lab còn giữ. Máy điều phối giữ sổ ghi đầy đủ.
+Để so sánh công bằng, chỉ thay một yếu tố mỗi lần. Nếu tăng quy mô, lab nhận 2–256 biến thể, 1–1.000 thế hệ,
+1–1.024 câu mỗi lô và 1–2.048 token đầu ra. Khi SDK báo câu trùng, đối chiếu cả hai dòng được chỉ ra, kể cả
+khác biệt về khoảng trắng. Chọn cấu hình bằng tập validation rồi mới dùng tập test để đánh giá cuối.
 
-## 3. Tự cấu hình
+## Khi cần quay lại
 
-| Tham số `ESConfig` | Ý nghĩa | Mặc định |
-| --- | --- | --- |
-| `population` | Số biến thể mỗi thế hệ | 8 |
-| `generations` | Số thế hệ | 10 |
-| `sigma` | Độ lớn nhiễu của mỗi biến thể | 1e-3 |
-| `alpha` | Bước cập nhật trọng số | 1e-3 |
-| `batch_size` | Số câu hỏi mỗi biến thể trả lời mỗi thế hệ | 16 (notebook lấy từ `lab.suggest`) |
-| `max_new_tokens` | Độ dài câu trả lời tối đa | 256 |
-| `decoder` | `"vllm_greedy_v1"` (nhanh, Linux/WSL2) hoặc `"strict_b22_v1"` (cùng token trên mọi GPU NVIDIA) | vLLM |
-| `audit_rate` | Tỉ lệ biến thể được máy khác chấm lại (0–1) | 0.05 |
-| `validation_interval` | Chấm tập validation mỗi bao nhiêu thế hệ | không |
-| `backup_interval` | Lưu điểm khôi phục mỗi bao nhiêu thế hệ | 10 |
-| `antithetic` | Dùng cặp nhiễu đối xứng (+/−) | False |
-| `coefficient_rule` | Cách xếp hạng biến thể: `"zscore@1"` hoặc `"centered-rank@1"` | zscore |
+- **Chỉ xem lần cũ**. Kết nối đúng workspace, điền `RUN_ID` ở ô gửi, giữ `GUI = False`. Có thể bỏ qua tải
+  mô hình. Ngắt `run.watch()` chỉ dừng theo dõi. Nếu `partialTimeline` là `True` thì số việc theo GPU chỉ
+  tính trên phần lịch sử còn giữ. Xem sổ ghi ở máy điều phối nếu cần số liệu đầy đủ.
+- **Chưa biết lần gửi có thành công**. Giữ nguyên cấu hình và thư mục `receipt` chứa `lab-offer.json`, thử
+  lại ô gửi như bài 09. Chạy lại ô chuẩn bị tạo thư mục mới. Nếu đã đổi kernel, trỏ `receipt` về thư mục cũ
+  trước khi thử lại. Muốn một lần độc lập thì dùng thư mục khác.
+- **Đang tạm dừng**. Dùng nút tiếp tục trong thí nghiệm trên web. Muốn tạo lần mới từ một checkpoint đã
+  xác minh, mở bài 11, chọn `SOURCE_ID` và `POINT_ID`, kiểm tra mô hình và vùng trọng số rồi bật `GUI_TIEP`.
+  Máy điều phối lấy trọng số trong lab. Laptop vẫn có thể gửi yêu cầu qua web.
+- **Cần lấy trọng số**. Dùng `source.derive_model(...)` ở bài 11 với mô hình gốc và thư mục đích mới.
+  Trọng số chỉ truyền qua mạng riêng. Nếu laptop chỉ kết nối qua Cloudflare, chạy bước xuất trên máy có
+  LAN/Tailscale đến kho lab, rồi chép kết quả về.
 
-Đổi bài toán: đổi mô hình ở `Model.from_hf(...)`, các hàng dữ liệu ở ô 2 (mỗi hàng là một dict có `prompt`; các trường
-khác được chuyển nguyên cho hàm reward), và hàm reward (trả về một số cho mỗi câu trả lời). Hàm reward và sampler chạy
-trên **coordinator**, nên mọi `import` phải viết **bên trong** hàm.
-
-Với `vllm_greedy_v1`, hai GPU khác loại có thể chấm cùng biến thể ra điểm khác nhau, nên kiểm toán chéo chỉ có giữa các
-máy cùng loại GPU và cùng runtime. Cần kiểm toán chéo giữa các loại GPU khác nhau thì dùng `strict_b22_v1` (chậm hơn).
-Giải thích: [how-it-works-vi.md](how-it-works-vi.md#5-vì-sao-kết-quả-giống-nhau-từng-bit-quan-trọng).
-
-Thiết kế của SDK khi gửi lên lab: [plan-sdk-lab-bridge.md](../design/plan-sdk-lab-bridge.md).
-
-## 4. Chạy lại, nối từ điểm lưu và xuất mô hình
-
-- Muốn chạy độc lập cùng cấu hình, thêm `directory="lan-thu-2"` vào `trainer.submit(...)` và chọn thư mục mới.
-  Dùng lại cùng thư mục và cấu hình sẽ tìm lại lần gửi cũ.
-- Muốn tạo thí nghiệm kế tiếp, dùng `source = lab.run("mã-thí-nghiệm")` và xem `source.checkpoints()`.
-  Ở phần 5, đặt `SOURCE = source.checkpoint("mã-điểm-lưu")` hoặc `SOURCE = source.checkpoint()` để chọn điểm
-  đã xác minh mới nhất. Dùng cùng mô hình và vùng trọng số (full hoặc subset). Chạy lại ô cấu hình rồi gửi.
-  Máy điều phối lấy trọng số trong lab, laptop chỉ cần kết nối web. Để tiếp tục một lần đang tạm dừng, dùng
-  nút tiếp tục ngay trong thí nghiệm trên web.
-- Muốn **xuất** mô hình, máy chạy Python cần kết nối LAN/Tailscale tới kho lab và có bản mô hình gốc.
-  Chạy `run.derive_model(model.path, "model-out")` với đường dẫn đích mới. Nếu laptop chỉ vào được
-  qua Cloudflare, chạy từ một máy có đường riêng (ví dụ coordinator), đăng nhập lại bằng tài khoản có quyền,
-  mở lại lần chạy và chép thư mục kết quả về. Trọng số không đi qua Cloudflare.
+Xem thêm [cách SDK gửi thí nghiệm](../design/plan-sdk-lab-bridge.md) và [cách lab kiểm tra chéo kết quả](how-it-works-vi.md).

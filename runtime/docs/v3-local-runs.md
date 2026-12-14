@@ -25,7 +25,8 @@ args = ESConfig(
 summaries = ESTrainer(args, reward_func=keyword_hit).train("runs/first", device="cuda")
 ```
 
-A reward function must be a named function at the top level of a `.py` file. If it fails or returns a score that is not
+Define a named reward function at the top level of a `.py` file or a self-contained notebook cell.
+If it fails or returns a score that is not
 a finite number, the generation stops with `ScoringFailed`: a broken reward is never scored as 0.
 
 Without code, use a declarative scorer:
@@ -80,7 +81,7 @@ coefficients, alpha) let anybody replay the run to the same weights, bit for bit
 
 ## Limits
 
-- `run` uses one machine; `serve` and `worker` support separate machines. Managed Recipe v3 runs are created from the lab's web form.
+- `run` uses one machine; `serve` and `worker` support separate machines. For a managed lab, use [the SDK or notebook](../../docs/guides/notebook-vi.md).
 - LoRA needs PEFT (`pip install peft==0.21.2`, the runtime's `lora` extra). LoRA runs are a different search distribution:
   do not compare them on one chart with full-parameter runs.
 - Unit tests use a tiny CPU model. Separate Qwen GPU qualification and its limits are recorded in `../../docs/evidence/2026-10-19-v3-gpu/`; it does not establish learning benefit.
@@ -127,7 +128,8 @@ meaningful experiments need a defined evaluation and adequate independent runs.
 The local and standalone CLI run Python rewards directly in the coordinator process with its permissions. Imports
 also execute there. The managed web lab now accepts Python rewards too, executing them in a coordinator child process
 with a time limit; that child process is not a security sandbox. Workers never receive the source. Define a named top-level function
-in a saved `.py` file; notebook-only functions, lambdas and closures are not supported.
+in a saved `.py` file or notebook cell. The SDK saves the cell function under `code_dir` with a source hash.
+Keep imports inside the function and avoid globals, lambdas and closures. See [lesson 06](../notebooks/06-ham-python.ipynb).
 
 Return one finite numeric score per row in the input order. The coordinator averages
 these scores. An exception, NaN, infinity or wrong-length result aborts scoring; it

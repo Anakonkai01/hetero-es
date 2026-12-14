@@ -9,9 +9,9 @@ Checked on the project workstation on 2026-12-14. New here? Start with the [READ
 | Phạm vi | Phiên bản | Kết quả kiểm tra |
 | --- | --- | --- |
 | Bản cuối kỳ | Commit `a9bdf6fa` (nhánh cũ `feat/final-2026-12`, đã gộp vào `main`), nghiệm thu trên `472ef70f` = cây nguồn `src-e1f1527a…` (27/11) | [37/37 cặp đạt](acceptance/STATUS-src-e1f1527a.md) (26 tại 5070 Ti, 8 trên 3060 WSL2, 3 trên 3060 Windows); M3 và M5 còn đúng hai cổng mở như B-021. Lượt 26/11 trên `src-3fce794a…` (`83480c6d`) cũng 37/37, với hai lần trượt có biên nhận: native thiếu `nvdisasm`, `strict-e2e` lần đầu 3060 khởi động chậm. [Checklist](acceptance/FINAL-2026-12-CHECKLIST.md). |
-| Lab công khai | [lab.heteroes.site](https://lab.heteroes.site), bản `ad5060f2` tại `~/.local/share/heteroes-lab/app`. Kho phục hồi `/mnt/sekai/HETEROES-LAB-KHONG-XOA/lab-storage-20261125`. | [Tải về](https://lab.heteroes.site/install) có notebook, SDK, Worker và Lab Server Linux/WSL2 cùng bản `20261214-ad5060f2`. Worker dùng vLLM 0.32.0, runtime `7a27ec04e3d7`. Giữ [bản Windows 20261127-472ef70f](https://github.com/Anakonkai01/hetero-es/releases/tag/worker-windows-20261127-472ef70f) và các bản trước trong `builds/`. Xem [hướng dẫn vận hành](guides/local-lab-operations.md). |
+| Lab công khai | [lab.heteroes.site](https://lab.heteroes.site), bản `53dcaa0c` tại `~/.local/share/heteroes-lab/app`. Kho phục hồi `/mnt/sekai/HETEROES-LAB-KHONG-XOA/lab-storage-20261125`. | [Tải về](https://lab.heteroes.site/install?section=notebook) có 17 notebook, SDK và Lab Server Linux/WSL2 bản `20261214-53dcaa0c`. Giữ Worker Linux/WSL2 bản `20261214-ad5060f2`. Worker dùng vLLM 0.32.0, runtime `7a27ec04e3d7`. Giữ [bản Windows 20261127-472ef70f](https://github.com/Anakonkai01/hetero-es/releases/tag/worker-windows-20261127-472ef70f) và các bản trước trong `builds/`. Xem [hướng dẫn vận hành](guides/local-lab-operations.md). |
 | Máy GPU của lab | Theo ghi nhận 13/12, `5070ti-nhan` là coordinator và worker cài tay, runtime `f4b86d49f513`. `5070ti-nhut` và `3060-quang` là máy mượn. `3060-quang-windows` dùng app 27/11. Máy Thảo (3060 WSL2) đã gỡ sau buổi thử 13/12. | Đợt 14/12 không cập nhật máy thật hoặc thay đổi quyền đóng góp. Kiểm tra trực tiếp trạng thái và quyền trên lab trước khi thao tác. |
-| `main` | Mã phát hành `ad5060f2` ngày 14/12, theo [quyết định đã duyệt](decisions-codex-2026-12-13.md). | Đạt `scripts/check-all.sh`, đóng gói Linux và kiểm tra các tệp công khai. [Bằng chứng và giới hạn](https://github.com/Anakonkai01/hetero-es/blob/evidence-archive/docs/evidence/2026-12-14-researcher-workflow/README.md). |
+| `main` | Mã phát hành `53dcaa0c` ngày 14/12 theo [quyết định về bộ notebook](decisions-notebooks-2026-12-14.md). | 17/17 notebook chạy trong kernel sạch, 24 bước kiểm tra đạt, đóng gói Linux và đối chiếu 24 tệp công khai. [Bằng chứng và giới hạn](https://github.com/Anakonkai01/hetero-es/blob/evidence-archive/docs/evidence/2026-12-14-sdk-notebooks/README.md). |
 | Nhánh trên GitHub | Từ 12/12 chỉ còn `main` (mã nguồn và tài liệu) và `evidence-archive` (bằng chứng, báo cáo, tài liệu cũ). 58 nhánh cũ đã có trong `main` nên được xoá; hai nhánh chưa gộp được chuyển thành tag `archive/fix-human-review-single-model-2026-10-24` và `archive/experiment-monitoring-ui-2026-09`. | Bản sao lưu mọi nhánh trước khi xoá: `/mnt/sekai/heteroes-archive-20261212/hetero-es-github-all-refs-20261212.bundle` (máy nhà). |
 
 ## Kết quả của đợt cuối kỳ (24–26/11)
@@ -43,7 +43,24 @@ Checked on the project workstation on 2026-12-14. New here? Start with the [READ
 - Báo cáo, slide và video demo nằm ngoài repo, ở `~/projects/bao-cao/heteroes-cuoi-ky-2026-12`. Báo cáo v2 (10/12) có
   bản PDF/DOCX trên nhánh evidence-archive (xem mục Cập nhật 10/12/2026).
 
-## Cập nhật 14/12/2026
+## Bộ notebook và hướng dẫn cài đặt ngày 14/12/2026
+
+- [Hướng dẫn và mục lục 17 bài](guides/notebook-vi.md) có đường dẫn tải từng bài và ZIP.
+  Bài 01 giữ tên `researcher.ipynb`. Bài 00 tra từng API và 36 trường `ESConfig`.
+  Bài 16 chạy Qwen2 nhỏ trên CPU, so khớp trọng số cuối của lần đầu với đầu vào của lần kế tiếp.
+- [Dựng lab](guides/lab-setup-vi.md) và [góp GPU](guides/quickstart-vi.md) đi cùng
+  [video minh họa ba vai trò](https://raw.githubusercontent.com/Anakonkai01/hetero-es/evidence-archive/docs/evidence/2026-12-14-sdk-notebooks/heteroes-lab-coordinator-worker-vi.mp4). Web và API chạy trên lab thử, phần terminal phát lại câu hỏi
+  của bộ cài. Máy GPU mô phỏng. Chưa nghiệm thu lại trên ba máy thật.
+- Bài 01 và 12–15 gửi, gửi lại và mở lần cũ trong lab thử. Mỗi bài dùng cùng ID khi thử lại.
+  Lab chính không có việc chạy, chờ, kiểm định hoặc giữ chỗ lúc cập nhật. Hàng đợi đã mở lại.
+  Cập nhật web, SDK và bộ cài Lab Server. Giữ nguyên dịch vụ backend đang chạy cùng bản Worker đã phát hành.
+- Nguồn các bài ở `runtime/notebooks/lessons/`. Chạy `python3 -I runtime/notebooks/build_researcher.py`
+  từ gốc kho để tạo lại tệp và mục lục. Bộ đóng gói chỉ lấy các bài trong `catalog.json`.
+  Thí nghiệm lịch sử và demo GPU vẫn tách riêng.
+
+## Cập nhật SDK, bộ cài và web ngày 14/12/2026
+
+[Quyết định](decisions-codex-2026-12-13.md) và [bằng chứng của bản `ad5060f2`](https://github.com/Anakonkai01/hetero-es/blob/evidence-archive/docs/evidence/2026-12-14-researcher-workflow/README.md).
 
 - Đã triển khai các thay đổi từ [buổi thử ba máy](handoff-codex-2026-12-13.md). Người nghiên cứu tạo thí nghiệm
   bằng [notebook hoặc SDK](guides/notebook-vi.md). Mẫu mặc định 8 × 3, để vLLM tự gom câu, báo tham số sai

@@ -3,7 +3,8 @@
 The SDK supports local execution through `ESTrainer.train()` and managed execution through
 `ESTrainer.submit()`. Use a reachable lab, an approved workspace, and the names or IDs of the devices assigned to
 that workspace. The [researcher notebook](../../runtime/notebooks/researcher.ipynb) shows data preparation, a pinned model,
-reward/sampler definitions and on-lab submission. Check [lab availability](../HANDOFF.md) before connecting.
+a built-in scorer and lab submission. See [lesson 06](../../runtime/notebooks/06-ham-python.ipynb) for Python
+rewards, samplers and coefficient rules, or [lesson 11](../../runtime/notebooks/11-checkpoint.ipynb) for checkpoints. Check [lab availability](../HANDOFF.md) before connecting.
 
 ## Managed submission
 
@@ -30,8 +31,9 @@ print(run.id, run.status())
 Submission registers the inputs, qualifies the selected devices by default, and queues the experiment. The local
 `lab-offer.json` receipt lets a retry reuse completed registration steps and the experiment. Keep its directory
 bound to the same inputs. An operator approves devices and their owners enable contribution. Select `strict_b22_v1`
-with `eval_dtype="float16"` for a strict SDK run and choose a coordinator GPU separate from the worker GPUs. The SDK's default decoder is
-`hf_generate`.
+with `eval_dtype="float16"` for a strict SDK run and choose a coordinator GPU separate from the worker GPUs. The SDK defaults
+to `vllm_greedy_v1` on a lab. Leave `eval_chunk` and `eval_chunks` unset to let vLLM batch prompts.
+For the local CPU example, [lesson 16](../../runtime/notebooks/16-cpu.ipynb) selects `hf_generate` explicitly.
 
 `run.watch()` draws the notebook dashboard until the run ends or the cell is interrupted. Use `run.wait()` to
 wait for a terminal status, or `lab.run(experiment_id)` to reconnect. `run.results()` reads the lab's retained

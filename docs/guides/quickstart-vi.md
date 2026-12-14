@@ -6,7 +6,7 @@ nhóm bạn). Muốn tự dựng lab thì đọc [lab-setup-vi.md](lab-setup-vi.
 
 ## 1. Đăng ký và chọn cách cài
 
-1. Mở trang chủ lab, bấm *Register an account*, đặt mật khẩu từ 8 ký tự. Tài khoản chờ quản trị viên duyệt.
+1. Vào đúng địa chỉ lab của nhóm, chọn **Đăng nhập → Tạo tài khoản**, đặt mật khẩu từ 8 ký tự. Tài khoản chờ quản trị viên duyệt.
 2. Mở trang **Tải về** của lab (`<lab>/install`), trang chủ (mục *Góp GPU*) hoặc liên kết trên trang *Máy GPU*, chọn cách cài:
 
 | Máy của bạn | Nên dùng | Nhận được loại run nào |
@@ -19,7 +19,12 @@ Cần: driver NVIDIA mới (580 trở lên), khoảng 25 GB trống, Internet ch
 
 ## 2. Linux và WSL2 (dòng lệnh)
 
-Dán dòng lệnh ở mục *Linux or WSL2 (command line)* vào terminal. Lệnh có dạng:
+Mở **Tải về → Máy GPU** trên lab bạn muốn góp máy. Nếu đây là máy điều phối, mở
+**Tải về → Coordinator** và [điền IP máy điều phối](lab-setup-vi.md#trên-máy-coordinator).
+[Xem demo ghép và duyệt từng máy](https://raw.githubusercontent.com/Anakonkai01/hetero-es/evidence-archive/docs/evidence/2026-12-14-sdk-notebooks/heteroes-lab-coordinator-worker-vi.mp4).
+
+Dán dòng lệnh Linux/WSL2 vào terminal máy GPU. Dưới đây là ví dụ cho **worker của lab chính**.
+Nếu góp máy cho nhóm riêng, sao chép lệnh trên lab của nhóm để tránh ghép nhầm.
 
 ```bash
 curl -fsSL 'https://lab.heteroes.site/downloads/install-worker.sh' | HETEROES_DOWNLOADS='https://lab.heteroes.site/downloads' bash
@@ -31,10 +36,10 @@ Một lệnh làm hết: kiểm tra máy, cài Python và thư viện đã ghim 
 - vLLM cần trình biên dịch C: `sudo apt install gcc`. Thiếu `gcc` thì máy chỉ nhận run strict/Hugging Face, và
   `heteroes-worker doctor` chỉ cách sửa.
 - Trên WSL2: cài driver NVIDIA **trên Windows**, đừng cài driver Linux trong WSL. WSL 1 không có GPU nên bị từ chối.
-- Mỗi mã dùng một lần cho một thiết bị trong 10 phút. Nếu ghép lỗi, tạo mã mới rồi chạy lại
-  `heteroes-worker setup`. Lệnh nhớ lab, tên máy và vai đã chọn. Dùng `--no-coordinator` để đổi về worker trước khi ghép.
+- Mỗi mã dùng một lần cho một thiết bị trong 10 phút. Nếu ghép lỗi, chạy lại
+  `heteroes-worker setup` rồi tạo mã mới khi terminal hỏi. Lệnh nhớ lab, tên máy và vai đã chọn. Dùng `--no-coordinator` để đổi về worker trước khi ghép.
 - Có thể ghép trước. Chủ máy phải vào workspace đích thì quản trị viên lab mới duyệt được trên **Máy GPU**.
-  Duyệt xong, chủ máy tự bật đóng góp. Nếu không có systemd, chạy `heteroes-worker run` trong tmux.
+  Quản trị lab vào **Duyệt máy GPU**. Khi đã duyệt, chủ máy vào **Máy của tôi → Bật đóng góp**. Nếu không có systemd, chạy `heteroes-worker run` trong tmux.
 - Nếu thiếu PATH, dán lệnh `export PATH=...` bộ cài in ra vào terminal hiện tại. Chỉ đồng ý ghi cấu hình
   nếu muốn thêm đường dẫn cho các lần mở sau. Khi gỡ, các cache dùng chung và linger của tài khoản được giữ lại.
 
