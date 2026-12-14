@@ -62,7 +62,14 @@ try {
   await page.waitForURL('**/install');
   await page.getByRole('button', { name: 'Notebook', exact: true }).click();
   await page.locator('[href$=".whl"]').waitFor();
-  await page.locator('[href$=".ipynb"]').waitFor();
+  await page.locator('[href="/notebooks/researcher.ipynb"]').first().waitFor();
+  await page.locator('[href="/notebooks/heteroes-notebooks.zip"]').waitFor();
+  const notebooks = page.locator('a[download][href$=".ipynb"]');
+  for (const detail of await page.locator('[data-install="notebook"] details').all()) {
+    if (!(await detail.evaluate((node) => node.open))) await detail.locator('summary').click();
+  }
+  assert.equal(new Set(await notebooks.evaluateAll((links) => links.map((link) => link.href))).size, 17);
+  assert.ok(await notebooks.last().isVisible());
   assert.ok(!(await page.locator('main').innerText()).includes('`'));
   results.downloads = true;
   for (const width of [375, 768, 1280]) {

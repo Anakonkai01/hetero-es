@@ -301,6 +301,17 @@ def test_the_installer_puts_the_runtime_tools_command_and_the_labs_own_worker_in
 
     notebooks = runtime / "web/notebooks"
     assert (notebooks / "researcher.ipynb").read_bytes() == (ROOT / "runtime/notebooks/researcher.ipynb").read_bytes()
+    catalog = json.loads((notebooks / "catalog.json").read_text())
+    assert len(catalog) == 17
+    with zipfile.ZipFile(notebooks / "heteroes-notebooks.zip") as archive:
+        assert set(archive.namelist()) == {entry["file"] for entry in catalog}
+        for entry in catalog:
+            name = entry["file"]
+            assert (
+                archive.read(name)
+                == (notebooks / name).read_bytes()
+                == (ROOT / "runtime/notebooks" / name).read_bytes()
+            )
     with zipfile.ZipFile(notebooks / "heteroes-0.0.1-py3-none-any.whl") as wheel:
         assert wheel.read("heteroes/sdk_lab.py") == (ROOT / "runtime/src/heteroes/sdk_lab.py").read_bytes()
     assert "export PATH=" in installed.stdout and not (Path(env["HOME"]) / ".bashrc").exists()

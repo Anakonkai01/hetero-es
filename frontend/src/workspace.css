@@ -154,6 +154,74 @@ body {
 .install-guides a {
   color: var(--acc);
 }
+.notebook-actions {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.notebook-list {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.notebook-list details + details {
+  border-top: 1px solid var(--line);
+}
+.notebook-list summary,
+.notebook-list a {
+  display: grid;
+  grid-template-columns: 4.2rem minmax(0, 1fr) 1rem;
+  align-items: center;
+  padding: 12px 16px;
+  gap: 6px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.notebook-list summary {
+  font-weight: 600;
+}
+.notebook-list summary::-webkit-details-marker {
+  display: none;
+}
+.notebook-list summary::after {
+  content: '+';
+  color: var(--acc);
+}
+.notebook-list details[open] summary::after {
+  content: '−';
+}
+.notebook-list summary:hover,
+.notebook-list details[open] summary,
+.notebook-list a:hover {
+  background: var(--sf2);
+}
+.notebook-list :is(a, summary):focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: -3px;
+}
+.notebook-list .lesson-number {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.87em;
+  color: var(--mut);
+}
+.notebook-list a .lesson-number {
+  padding-left: 1.5rem;
+}
+@media (max-width: 520px) {
+  .notebook-list summary,
+  .notebook-list a {
+    grid-template-columns: 3.1rem minmax(0, 1fr) 0.8rem;
+    padding: 12px 10px;
+  }
+  .notebook-list a .lesson-number {
+    padding-left: 0.8rem;
+  }
+  .notebook-actions .btn {
+    width: 100%;
+    justify-content: center;
+    white-space: normal;
+  }
+}
 .install-guides {
   margin-top: 32px;
 }

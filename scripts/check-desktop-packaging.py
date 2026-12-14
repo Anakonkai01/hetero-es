@@ -24,16 +24,23 @@ def main():
         .decode()
         .split("\0")
     )
+    lessons = json.loads((repo / "runtime/notebooks/catalog.json").read_text())
+    course = {"runtime/notebooks/" + item["file"] for item in lessons}
     for name in set(candidates):
         if not name:
             continue
         allowed = name.startswith(("backend/", "desktop/", "frontend/", "packages/", "scripts/", "runtime/src/"))
-        allowed = allowed or name in (
-            "package.json",
-            "package-lock.json",
-            "runtime/scripts/run_worker.py",
-            "runtime/pyproject.toml",
-            "runtime/notebooks/researcher.ipynb",
+        allowed = (
+            allowed
+            or name in course
+            or name
+            in (
+                "package.json",
+                "package-lock.json",
+                "runtime/scripts/run_worker.py",
+                "runtime/pyproject.toml",
+                "runtime/notebooks/catalog.json",
+            )
         )
         source = repo / name
         if not allowed or not source.is_file():
@@ -52,7 +59,7 @@ def main():
     run(["npm", "run", "build:web"])
     sdk = work / "frontend/dist/notebooks"
     sdk.mkdir()
-    shutil.copyfile(work / "runtime/notebooks/researcher.ipynb", sdk / "researcher.ipynb")
+    shutil.copyfile(work / "runtime/notebooks/catalog.json", sdk / "researcher.ipynb")
     run(
         [
             os.environ.get("RUNTIME_PYTHON", str(Path.home() / "miniforge3/envs/heteroes-match/bin/python")),

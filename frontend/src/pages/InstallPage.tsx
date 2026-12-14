@@ -3,6 +3,7 @@ import { PublicHeader } from '../components/common/PublicHeader';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useSession } from '../app/session';
+import catalog from '../../../runtime/notebooks/catalog.json';
 
 import { LinuxLabCommand, LinuxWorkerCommand } from '../components/common/LinuxWorkerCommand';
 import { useInstallerManifest } from '../hooks/useInstallerManifest';
@@ -12,7 +13,14 @@ const GUIDES = 'https://github.com/Anakonkai01/hetero-es/blob/main/docs/guides/'
 
 /** Every installer of this lab on one public page: workers, the coordinator, the Windows app and a lab of your own. */
 export function InstallPage() {
-  const { t } = useProduct();
+  const { t, preferences } = useProduct();
+  const groups = [
+    { from: 0, to: 5, name: t('First steps, data and models') },
+    { from: 5, to: 9, name: t('Scoring and ES settings') },
+    { from: 9, to: 12, name: t('Monitoring, scaling and checkpoints') },
+    { from: 12, to: 16, name: t('Four practical projects') },
+    { from: 16, to: 17, name: t('Train a tiny model on CPU') },
+  ];
   const { session, workspace } = useSession();
   const [params, setParams] = useSearchParams();
   const sections = [
@@ -60,16 +68,44 @@ export function InstallPage() {
             <a className="link" href={sdk} download>
               {t('Download SDK wheel')}
             </a>
-            <h3>{t('2. Open the example notebook')}</h3>
-            <div className="acts">
-              <a className="btn pri" href="/notebooks/researcher.ipynb" download>
-                {t('Download the example notebook')}
+            <h3>{t('2. Choose a notebook in Vietnamese')}</h3>
+            <p>
+              {t(
+                'Try lesson 01 offline, or unzip the full series and open lesson 00 for the API index. Only lesson 16 needs PyTorch.',
+              )}
+            </p>
+            <div className="acts notebook-actions">
+              <a className="btn pri" href="/notebooks/heteroes-notebooks.zip" download>
+                {t('All 17 notebooks (.zip)')}
+              </a>
+              <a className="btn" href="/notebooks/researcher.ipynb" download>
+                {t('Start with lesson 01')}
               </a>
               <a className="link" href={guide}>
                 {t('Notebook guide (Vietnamese)')}
               </a>
             </div>
-            <CopyValue value="python -m jupyter lab researcher.ipynb" label="Copy command" />
+            <div className="notebook-list">
+              {groups.map(({ from, to, name }) => (
+                <details key={from}>
+                  <summary>
+                    <span className="lesson-number">
+                      {String(from).padStart(2, '0')}
+                      {to > from + 1 ? '–' + String(to - 1).padStart(2, '0') : ''}
+                    </span>
+                    {name}
+                  </summary>
+                  {catalog.slice(from, to).map(({ file, title, en }, i) => (
+                    <a href={'/notebooks/' + file} key={file} download>
+                      <span className="lesson-number">{String(from + i).padStart(2, '0')}</span>
+                      <span>{preferences.language === 'vi' ? title : en}</span>
+                      <span aria-hidden="true">↓</span>
+                    </a>
+                  ))}
+                </details>
+              ))}
+            </div>
+            <CopyValue value="python -m jupyter lab" label="Copy command" />
             <h3>{t('3. Connect to this lab')}</h3>
             <CopyValue value={window.location.origin} label="Copy address" />
             {workspace && (
@@ -77,7 +113,11 @@ export function InstallPage() {
                 {t('Workspace')} · <strong>{workspace.name}</strong>
               </p>
             )}
-            <p>{t('The example starts with 8 candidates and 3 generations. Monitor it here or in the notebook.')}</p>
+            <p>
+              {t(
+                'Lesson 01 previews 8 candidates over 3 generations. Enable submission only when you have permission to use the selected GPUs.',
+              )}
+            </p>
             {workspace && (
               <Link className="btn" to="/experiments">
                 {t('Experiments')} →

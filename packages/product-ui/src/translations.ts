@@ -46,11 +46,19 @@ export const translations: Record<string, string> = {
   'Sign in and choose a workspace': 'Đăng nhập và chọn không gian làm việc',
   '1. Install the SDK in a Python environment': '1. Cài SDK trong môi trường Python',
   'Download SDK wheel': 'Tải gói SDK (.whl)',
-  '2. Open the example notebook': '2. Mở notebook mẫu',
+  '2. Choose a notebook in Vietnamese': '2. Chọn notebook tiếng Việt',
+  'Try lesson 01 offline, or unzip the full series and open lesson 00 for the API index. Only lesson 16 needs PyTorch.':
+    'Thử bài 01 ngoại tuyến hoặc giải nén cả bộ và mở bài 00 để tra API. Chỉ bài 16 cần PyTorch để chạy mặc định.',
+  'All 17 notebooks (.zip)': 'Tải cả 17 notebook (.zip)',
+  'First steps, data and models': 'Bắt đầu, dữ liệu và mô hình',
+  'Scoring and ES settings': 'Chấm điểm và cấu hình ES',
+  'Monitoring, scaling and checkpoints': 'Theo dõi, nhiều GPU và điểm lưu',
+  'Four practical projects': 'Bốn bài toán thực hành',
+  'Train a tiny model on CPU': 'Huấn luyện mô hình nhỏ trên CPU',
   'Notebook guide (Vietnamese)': 'Hướng dẫn notebook (tiếng Việt)',
   '3. Connect to this lab': '3. Kết nối tới lab này',
-  'The example starts with 8 candidates and 3 generations. Monitor it here or in the notebook.':
-    'Mẫu chạy 8 biến thể qua 3 thế hệ. Bạn có thể theo dõi trên web hoặc ngay trong notebook.',
+  'Lesson 01 previews 8 candidates over 3 generations. Enable submission only when you have permission to use the selected GPUs.':
+    'Bài 01 cho xem trước cấu hình 8 biến thể × 3 thế hệ. Chỉ bật gửi khi bạn được phép dùng các GPU đã chọn.',
   'One Linux or WSL2 machine with 11 GB of GPU memory or more. Enter the LAN or Tailscale address the lab sends coordinator traffic to: run the following command on the lab server to find it.':
     'Dùng một máy Linux hoặc WSL2 có ít nhất 11 GB bộ nhớ GPU. Chạy lệnh sau trên máy chủ lab để tìm địa chỉ LAN hoặc Tailscale mà lab dùng để liên lạc với máy điều phối.',
   'Pair a GPU': 'Ghép máy GPU',
@@ -1120,7 +1128,7 @@ export const translations: Record<string, string> = {
   'Installing…': 'Đang cài đặt…',
   'Checkpoint storage': 'Nơi lưu checkpoint',
   Quit: 'Thoát',
-  'Download the example notebook': 'Tải notebook mẫu',
+  'Start with lesson 01': 'Tải bài 01 để bắt đầu',
   'Sign in with HeteroES ID': 'Đăng nhập bằng HeteroES ID',
   'Manage sign-in and password in HeteroES ID.': 'Quản lý đăng nhập và mật khẩu trong HeteroES ID.',
   'Could not sign in.': 'Không đăng nhập được.',

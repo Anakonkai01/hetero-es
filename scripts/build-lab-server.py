@@ -74,7 +74,7 @@ def package_notebook(output):
             check=True,
             env={**os.environ, "SOURCE_DATE_EPOCH": "315532800"},
         )
-    shutil.copyfile(ROOT / "runtime/notebooks/researcher.ipynb", output / "researcher.ipynb")
+    subprocess.run([sys.executable, "-I", str(ROOT / "scripts/package-notebooks.py"), str(output)], check=True)
 
 
 def runtime_members(web):

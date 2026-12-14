@@ -46,7 +46,16 @@ def main():
     result["web"] = {"indexHasAssets": "assets/index-" in index}
     for page in ("/install", "/login", "/register"):
         result["web"][page] = get(base + page).status
-    notebook = json.load(get(base + "/notebooks/researcher.ipynb"))
+    example = get(base + "/notebooks/researcher.ipynb").read()
+    notebook = json.loads(example)
+    catalog = json.load(get(base + "/notebooks/catalog.json"))
+    with ZipFile(BytesIO(get(base + "/notebooks/heteroes-notebooks.zip").read())) as course:
+        result["web"]["course"] = (
+            len(course.namelist()) == len(catalog) == 17
+            and set(course.namelist()) == {item["file"] for item in catalog}
+            and course.read("researcher.ipynb") == example
+            and all(json.loads(course.read(name)).get("cells") for name in course.namelist())
+        )
     with ZipFile(BytesIO(get(base + "/notebooks/heteroes-0.0.1-py3-none-any.whl").read())) as wheel:
         result["web"]["sdk"] = "heteroes/sdk_lab.py" in wheel.namelist() and wheel.testzip() is None
     result["web"]["notebook"] = notebook.get("nbformat") == 4 and bool(notebook.get("cells"))
@@ -124,6 +133,7 @@ def main():
         and result["web"]["indexHasAssets"]
         and result["web"]["sdk"]
         and result["web"]["notebook"]
+        and result["web"]["course"]
         and all(i["ok"] for i in result["installers"])
         and (
             not args.credentials
