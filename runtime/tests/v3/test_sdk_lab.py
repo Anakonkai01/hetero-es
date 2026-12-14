@@ -499,22 +499,32 @@ def test_sample_notebook_prepares_a_small_valid_lab_run(tmp_path, monkeypatch):
 
     monkeypatch.chdir(tmp_path)
     cells = json.loads((Path(__file__).resolve().parents[2] / "notebooks/researcher.ipynb").read_text())["cells"]
-    ns = {
-        "lab": Lab("https://lab.invalid", "", "lab"),
-        "model": Model("org/m", "m", "c" * 40, "REFERENCE", {}),
-        "data": Dataset.from_rows(rows(100)),
-        "input": lambda _: "worker",
-        "ESConfig": ESConfig,
-        "ESTrainer": ESTrainer,
-    }
+    ns = {}
+    seen = []
+    model = Model("org/m", "m", "c" * 40, "REFERENCE", {"example": 1})
+    lab = Lab("https://lab.invalid", "", "lab")
+    monkeypatch.setattr(lab, "devices", lambda: [])
+    monkeypatch.setattr(Lab, "connect", lambda *a, **kw: lab)
+    monkeypatch.setattr(Model, "from_hf", lambda *a, **kw: model)
+
+    def suggest(*a, **kw):
+        seen.append(kw["decoder"])
+        return Lab.suggest(lab, *a, **kw)
+
+    monkeypatch.setattr(lab, "suggest", suggest)
     for idx, c in enumerate(cells):
         if c["cell_type"] == "code":
             source = "".join(c["source"])
+            if "GUI = False" in source:
+                break
+            source = source.replace("TAI_MO_HINH = False", "TAI_MO_HINH = True")
+            source = source.replace("DUNG_LAB = False", "DUNG_LAB = True").replace(
+                'WORKSPACE = ""', 'WORKSPACE = "test"'
+            )
             filename = f"<ipython-input-{idx}>"
             linecache.cache[filename] = (len(source), None, source.splitlines(True), filename)
-            code = compile(source, filename, "exec")
-            if any(k in source for k in ["def last_number", "hint = lab.suggest", "args = ESConfig"]):
-                exec(code, ns)
+            exec(compile(source, filename, "exec"), ns)
+    assert seen == ["vllm_greedy_v1"] and ns["trainer"].args.model is model
     spec = ns["trainer"].lab_spec()
     assert (spec["population"], spec["generations"]) == (8, 3)
     assert "evalChunk" not in spec
@@ -536,6 +546,7 @@ def test_rebuilding_the_distributed_notebook_preserves_every_cell(tmp_path):
     import sys
 
     notebooks = Path(__file__).resolve().parents[2] / "notebooks"
+    shutil.copytree(notebooks / "lessons", tmp_path / "lessons", ignore=shutil.ignore_patterns("__pycache__"))
     builder = shutil.copyfile(notebooks / "build_researcher.py", tmp_path / "build_researcher.py")
     subprocess.run([sys.executable, "-I", str(builder)], check=True, cwd=tmp_path)
     assert (tmp_path / "researcher.ipynb").read_bytes() == (notebooks / "researcher.ipynb").read_bytes()

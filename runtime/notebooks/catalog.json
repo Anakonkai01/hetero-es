@@ -1,0 +1,87 @@
+[
+  {
+    "file": "00-muc-luc.ipynb",
+    "title": "Học HeteroES theo việc cần làm",
+    "en": "Learning paths and SDK index"
+  },
+  {
+    "file": "researcher.ipynb",
+    "title": "Từ một câu hỏi đến lần chạy 8 × 3",
+    "en": "Your first 8 × 3 experiment"
+  },
+  {
+    "file": "02-ket-noi.ipynb",
+    "title": "Đăng nhập và chọn máy cho lab",
+    "en": "Sign in and choose lab devices"
+  },
+  {
+    "file": "03-du-lieu.ipynb",
+    "title": "Đưa CSV và JSONL vào thí nghiệm",
+    "en": "Import CSV and JSONL data"
+  },
+  {
+    "file": "04-mo-hinh.ipynb",
+    "title": "Đăng ký mô hình và ước tính bộ nhớ",
+    "en": "Register models and estimate memory"
+  },
+  {
+    "file": "05-bo-cham.ipynb",
+    "title": "Chọn đúng bộ chấm cho câu trả lời",
+    "en": "Test all eight built-in scorers"
+  },
+  {
+    "file": "06-ham-python.ipynb",
+    "title": "Tự viết hàm chấm, chọn câu và tính hệ số",
+    "en": "Write rewards, samplers and coefficients"
+  },
+  {
+    "file": "07-tham-so.ipynb",
+    "title": "Thiết kế thí nghiệm có thể lặp lại",
+    "en": "Design reproducible experiments"
+  },
+  {
+    "file": "08-bo-giai-ma.ipynb",
+    "title": "Ghép bộ giải mã với vùng trọng số",
+    "en": "Match decoders to weight spaces"
+  },
+  {
+    "file": "09-theo-doi.ipynb",
+    "title": "Theo dõi, mở lại và xuất kết quả",
+    "en": "Monitor, reopen and export results"
+  },
+  {
+    "file": "10-nhieu-gpu.ipynb",
+    "title": "So sánh một GPU với nhiều GPU",
+    "en": "Compare one GPU with several GPUs"
+  },
+  {
+    "file": "11-checkpoint.ipynb",
+    "title": "Chọn checkpoint và kiểm tra trên tập test",
+    "en": "Select a checkpoint and evaluate on held-out data"
+  },
+  {
+    "file": "12-gsm8k.ipynb",
+    "title": "GSM8K và đáp án số trong hộp",
+    "en": "GSM8K and boxed answers"
+  },
+  {
+    "file": "13-countdown.ipynb",
+    "title": "Countdown và ràng buộc dùng đủ số",
+    "en": "Countdown with number constraints"
+  },
+  {
+    "file": "14-trac-nghiem.ipynb",
+    "title": "Trắc nghiệm và thiên lệch vị trí",
+    "en": "Multiple choice and position bias"
+  },
+  {
+    "file": "15-tieu-chi-rieng.ipynb",
+    "title": "Tự thiết kế thang điểm trả lời hỗ trợ",
+    "en": "A custom customer support rubric"
+  },
+  {
+    "file": "16-cpu.ipynb",
+    "title": "Chạy ES và nối tiếp trên CPU",
+    "en": "Train and continue a tiny model on CPU"
+  }
+]

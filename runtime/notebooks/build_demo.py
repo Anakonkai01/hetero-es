@@ -240,18 +240,24 @@ table(evaluate(RUN_B, AFTER_A, [-1, RUN_B_GENERATIONS - 1], "test", device=DEVIC
     md("""## 9. Gửi cùng thí nghiệm lên lab (tùy chọn)
 
 Trên lab, GPU của các thành viên làm worker, lab xếp hàng, chọn máy, audit chéo và lưu điểm phục hồi. Đặt
-`RUN_ON_LAB = True`, nhập địa chỉ lab và tài khoản. Coordinator nên là một máy có GPU."""),
+`RUN_ON_LAB = True`, nhập địa chỉ lab và tài khoản. Chọn coordinator có GPU. SDK gửi tham chiếu mô hình và dữ liệu của bài sau khi chuyển sang đối tượng Model và Dataset."""),
     code("""RUN_ON_LAB = False
 
 if RUN_ON_LAB:
-    from heteroes.sdk_lab import Lab
+    from dataclasses import replace
+    from heteroes.sdk_lab import Lab, Model, Dataset
 
+    reference = Model.from_hf(PINNED_MODEL_ID, revision=PINNED_REVISION)
+    dataset = Dataset.from_rows(rows)
+    lab_args = replace(args, model=reference, dataset=dataset, train_dataset=None)
+    lab_trainer = ESTrainer(lab_args, scorer=SCORER)
+    lab_trainer.lab_spec("demo-so-hoc")
     lab = Lab.connect(input("Lab URL: ").strip() or "https://lab.heteroes.site")
     for device in lab.devices():
         print(device)
     coordinator = input("Coordinator (tên máy có GPU): ").strip()
     workers = [w.strip() for w in input("Worker (cách nhau bằng dấu phẩy): ").split(",") if w.strip()]
-    run = trainer.submit(lab, coordinator, workers, name="demo-so-hoc")
+    run = lab_trainer.submit(lab, coordinator, workers, name="demo-so-hoc")
     run.watch()"""),
     md("""## Tóm tắt
 
@@ -265,6 +271,10 @@ PyTorch/vLLM; chuỗi trọng số dựng lại từ ledger vẫn giống nhau t
 (`decoder="strict_b22_v1"`, chậm hơn) cho cùng câu trả lời trên mọi GPU đã nghiệm thu."""),
 ]
 
+# Preserve existing anchors when regenerating from a clean checkout.
+cell_ids = ['37b83338', '4f91ded2', 'be2d5530', 'fc7be00d', '61140023', '580163db', '96b82b67', '074c5644', 'd13917dd', '1dbe0c6a', '1e083c5f', '5017de84', '2d62a895', 'f90f6128', 'bb6fb891', 'd44082b7', '6cf317bc', '1819955c', 'e07524f2', 'dc82934b', '8febf15d', '3d9b0b62']
+for item, identifier in zip(cells, cell_ids, strict=True):
+    item["id"] = identifier
 notebook = nbf.v4.new_notebook(cells=cells)
 notebook.metadata["kernelspec"] = {"name": "python3", "display_name": "Python 3", "language": "python"}
 Path(__file__).with_name("demo.ipynb").write_text(nbf.writes(notebook), encoding="utf-8")

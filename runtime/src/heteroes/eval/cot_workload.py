@@ -10,8 +10,6 @@ import operator
 import random
 import re
 
-import torch
-
 from heteroes.canonical import canonical_json_hash
 from heteroes.eval.generate import EvalRecord, EvalResult
 
@@ -95,6 +93,8 @@ def generate(
     answers without computing the ones that have already ended; it refuses a generation config it does not reproduce (`UnsupportedDecode`) before decoding anything.
     """
     _check_decode_engine(decode_engine)
+    import torch
+
     device = next(model.parameters()).device
     if decode_engine == "hf_compact":
         from heteroes.eval.compact_decode import compact_generate_ids, decode_settings

@@ -1,7 +1,5 @@
 from dataclasses import dataclass
 
-import torch
-
 from heteroes.eval.workload import (
     DO_SAMPLE,
     EXAMPLES,
@@ -37,6 +35,8 @@ def generate_answer(model, tokenizer, question: str) -> str:
     no padding. Note that the model's own generation_config (repetition_penalty and so on) still applies:
     it belongs to the checkpoint, so record it with the results.
     """
+    import torch
+
     device = next(model.parameters()).device
 
     messages = [
@@ -70,6 +70,8 @@ def generate_answers(model, tokenizer, questions: list[str]) -> list[str]:
     the numbers the model computes, so a chunk size is usable only if its answers are the same as one prompt at a time
     (`heteroes.profile` checks that); this function does not promise it.
     """
+    import torch
+
     device = next(model.parameters()).device
     texts = [
         tokenizer.apply_chat_template(
