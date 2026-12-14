@@ -1,0 +1,12 @@
+{
+  "build": "20261214-ad5060f2",
+  "loopback": true,
+  "temporaryState": true,
+  "bundledSdkLogin": true,
+  "notebookMatches": true,
+  "workerDownloadsMatch": true,
+  "missingWheel": 404,
+  "vllmAutoBatch": true,
+  "population257Rejected": true,
+  "gpuWork": false
+}

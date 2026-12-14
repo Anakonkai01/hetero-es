@@ -1,0 +1,18 @@
+{
+  "checks": [
+    "PASS lab final",
+    "PASS lab public",
+    "PASS worker public"
+  ],
+  "workerDependencies": {
+    "lockedWheels": 185,
+    "modelFiles": 7,
+    "verifiedBytes": 4635210419,
+    "sha256Verified": true,
+    "priorInstalledPythonReused": false
+  },
+  "temporaryHomes": true,
+  "setupSkipped": true,
+  "workerRuntime": "7a27ec04e3d7",
+  "gpuWork": false
+}

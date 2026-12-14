@@ -1,0 +1,51 @@
+{
+  "build": "20261214-ad5060f2",
+  "publicWeb": "https://lab.heteroes.site",
+  "downloads": [
+    {
+      "name": "install-worker.sh",
+      "bytes": 6993,
+      "sha256": "cecc72cbe70c85e4622638290f72a485f3affc1a0cbd72458a79919705770265",
+      "status": 200,
+      "matched": true
+    },
+    {
+      "name": "heteroes-worker-linux-20261214-ad5060f2.tar.gz",
+      "bytes": 868134,
+      "sha256": "6b27bbf8ca876d0ab9519aff4794a32e249912ededdd801dec9e9c4657e65a9a",
+      "status": 200,
+      "matched": true
+    },
+    {
+      "name": "install-lab.sh",
+      "bytes": 5402,
+      "sha256": "f8df6b51603811a5ec68d02312c3a1b766f22dc1793d62e3e75946dc72f1abf1",
+      "status": 200,
+      "matched": true
+    },
+    {
+      "name": "heteroes-lab-linux-20261214-ad5060f2.tar.gz",
+      "bytes": 2622388,
+      "sha256": "6222315b2faf8dfb3eb415285e0bda8c29d0db3b89acf8a3085ac452e3af85d5",
+      "status": 200,
+      "matched": true
+    },
+    {
+      "name": "heteroes-0.0.1-py3-none-any.whl",
+      "bytes": 600508,
+      "sha256": "226c2764b081e1d56736c986cac75cd8cc715b7ba8654b3773fa86a4302c1cdd",
+      "status": 200,
+      "matched": true
+    },
+    {
+      "name": "researcher.ipynb",
+      "bytes": 12362,
+      "sha256": "adbc03d4797609c3d96b9a5c967a2c728a479d8e4ac1f43781ed8a1ecc111103",
+      "status": 200,
+      "matched": true
+    }
+  ],
+  "missingWheelStatus": 404,
+  "indexScript": "/assets/index-CkagJ2Ou.js",
+  "ok": true
+}

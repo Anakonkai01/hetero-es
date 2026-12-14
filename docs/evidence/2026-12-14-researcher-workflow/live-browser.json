@@ -1,0 +1,78 @@
+{
+  "public": "https://lab.heteroes.site",
+  "anonymous": true,
+  "visits": [
+    {
+      "name": "home",
+      "width": 1440,
+      "locale": "vi-VN",
+      "theme": "light",
+      "noOverflow": true,
+      "pageErrors": 0,
+      "noBackticks": true
+    },
+    {
+      "name": "login-gpu",
+      "width": 1440,
+      "locale": "vi-VN",
+      "theme": "light",
+      "noOverflow": true,
+      "pageErrors": 0,
+      "noBackticks": true
+    },
+    {
+      "name": "notebook",
+      "width": 1440,
+      "locale": "vi-VN",
+      "theme": "light",
+      "noOverflow": true,
+      "pageErrors": 0,
+      "noBackticks": true
+    },
+    {
+      "name": "lab",
+      "width": 1440,
+      "locale": "vi-VN",
+      "theme": "light",
+      "noOverflow": true,
+      "pageErrors": 0,
+      "noBackticks": true
+    },
+    {
+      "name": "home",
+      "width": 375,
+      "locale": "en-US",
+      "theme": "dark",
+      "noOverflow": true,
+      "pageErrors": 0,
+      "noBackticks": true
+    },
+    {
+      "name": "login-gpu",
+      "width": 375,
+      "locale": "en-US",
+      "theme": "dark",
+      "noOverflow": true,
+      "pageErrors": 0,
+      "noBackticks": true
+    },
+    {
+      "name": "notebook",
+      "width": 375,
+      "locale": "en-US",
+      "theme": "dark",
+      "noOverflow": true,
+      "pageErrors": 0,
+      "noBackticks": true
+    },
+    {
+      "name": "lab",
+      "width": 375,
+      "locale": "en-US",
+      "theme": "dark",
+      "noOverflow": true,
+      "pageErrors": 0,
+      "noBackticks": true
+    }
+  ]
+}

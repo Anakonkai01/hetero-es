@@ -1,0 +1,15 @@
+{
+  "runtime": "7a27ec04e3d7",
+  "cliInstalled": true,
+  "lockMatched": true,
+  "noPairing": true,
+  "noService": true,
+  "temporaryHome": true,
+  "packages": {
+    "vllm": "0.32.0",
+    "torch": "2.13.0+cu132",
+    "transformers": "5.17.0",
+    "triton": "3.7.1"
+  },
+  "gpuWork": false
+}

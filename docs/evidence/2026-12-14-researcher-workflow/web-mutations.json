@@ -1,0 +1,37 @@
+{
+  "changes": [
+    {
+      "name": "forget first snapshot timeout",
+      "file": "src/lib/followTimeline.ts",
+      "old": "timer = setTimeout(cancel, 5000);",
+      "new": ""
+    },
+    {
+      "name": "never fall back after stream",
+      "file": "src/lib/followTimeline.ts",
+      "old": "if (!stopped) void read();",
+      "new": "if (stopped) void read();"
+    },
+    {
+      "name": "use SSE through Quick",
+      "file": "src/lib/followTimeline.ts",
+      "old": "if (quick) void read();",
+      "new": "if (false) void read();"
+    },
+    {
+      "name": "ignore GPU entry",
+      "file": "src/lib/entry.ts",
+      "old": "if (approved && start === 'gpu')",
+      "new": "if (false)"
+    }
+  ],
+  "summary": [
+    "control ok    | ℹ duration_ms 58.267687",
+    "killed       forget first snapshot timeout |   }",
+    "killed       never fall back after stream |   }",
+    "killed       use SSE through Quick |   }",
+    "killed       ignore GPU entry |   }",
+    "",
+    "4 of 4 mutants killed."
+  ]
+}

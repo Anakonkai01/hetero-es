@@ -1,0 +1,51 @@
+{
+  "changes": [
+    {
+      "name": "allow duplicates",
+      "file": "src/heteroes/sdk_lab.py",
+      "old": "if prompt in seen:",
+      "new": "if False:"
+    },
+    {
+      "name": "discard checkpoint",
+      "file": "src/heteroes/v3/lab_cli.py",
+      "old": "\"continueFrom\",",
+      "new": "\"ignored\","
+    },
+    {
+      "name": "wrong decoder",
+      "file": "src/heteroes/sdk_lab.py",
+      "old": "if decoder == VLLM_DECODER:",
+      "new": "if False:"
+    },
+    {
+      "name": "ignore population bound",
+      "file": "src/heteroes/v3/options.py",
+      "old": "\"population\": (2, 256)",
+      "new": "\"population\": (2, 257)"
+    },
+    {
+      "name": "miss candidate trimming",
+      "file": "src/heteroes/sdk_lab.py",
+      "old": "bool((timeline.get(\"history\") or {}).get(\"partial\"))",
+      "new": "False"
+    },
+    {
+      "name": "revert generated population",
+      "file": "notebooks/build_researcher.py",
+      "old": "population=8,",
+      "new": "population=32,"
+    }
+  ],
+  "summary": [
+    "control ok    | 42 passed in 0.22s",
+    "killed       allow duplicates | 1 failed, 41 passed in 0.30s",
+    "killed       discard checkpoint | 1 failed, 41 passed in 0.22s",
+    "killed       wrong decoder | 2 failed, 40 passed in 20.37s",
+    "killed       ignore population bound | 1 failed, 41 passed in 0.28s",
+    "killed       miss candidate trimming | 1 failed, 41 passed in 0.24s",
+    "killed       revert generated population | 1 failed, 41 passed in 0.20s",
+    "",
+    "6 of 6 mutants killed."
+  ]
+}

@@ -1,0 +1,7 @@
+control ok    | 39 passed in 0.13s
+killed       allow duplicates | 1 failed, 38 passed in 0.14s
+killed       discard checkpoint | 1 failed, 38 passed in 0.14s
+killed       wrong decoder | 2 failed, 37 passed in 20.25s
+killed       ignore population bound | 1 failed, 38 passed in 0.15s
+
+4 of 4 mutants killed.

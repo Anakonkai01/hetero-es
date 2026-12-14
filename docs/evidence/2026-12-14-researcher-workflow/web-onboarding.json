@@ -1,0 +1,23 @@
+{
+  "fixtureLab": true,
+  "realLab": false,
+  "gpuWork": false,
+  "shortPasswordExplained": true,
+  "commonPasswordExplained": true,
+  "showHideAndRule": true,
+  "downloadVisibleWhilePending": true,
+  "downloadResponds": true,
+  "linuxCommandShown": true,
+  "adminBannerShown": true,
+  "adminBadgeShown": true,
+  "bellBadge": true,
+  "bellExplainsRequest": true,
+  "bellClearsWhenRead": true,
+  "approvalConfirmed": true,
+  "bannerClearsAfterApproval": true,
+  "friendBellSaysApproved": true,
+  "pairBeforeMembership": true,
+  "approvalAndOwnerOptIn": true,
+  "noHorizontalOverflow": true,
+  "browserErrors": []
+}

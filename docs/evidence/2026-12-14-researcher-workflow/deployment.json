@@ -1,0 +1,42 @@
+{
+  "previous": "d84646a3",
+  "current": "ad5060f2b0cb5dafb7c3576f4d0e40ba87c4dc3d",
+  "states": [
+    {
+      "servicesAlive": true,
+      "storageMatches": true,
+      "reservations": 0,
+      "queued": 0,
+      "qualificationJobs": 0,
+      "held": false,
+      "busy": false
+    },
+    {
+      "servicesAlive": true,
+      "storageMatches": true,
+      "reservations": 0,
+      "queued": 0,
+      "qualificationJobs": 0,
+      "held": true,
+      "busy": false
+    },
+    {
+      "servicesAlive": true,
+      "storageMatches": true,
+      "reservations": 0,
+      "queued": 0,
+      "qualificationJobs": 0,
+      "held": true,
+      "busy": false
+    },
+    {
+      "servicesAlive": true,
+      "storageMatches": true,
+      "reservations": 0,
+      "queued": 0,
+      "qualificationJobs": 0,
+      "held": false,
+      "busy": false
+    }
+  ]
+}

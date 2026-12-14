@@ -1,0 +1,47 @@
+{
+  "sourceCommit": "ad5060f2b0cb5dafb7c3576f4d0e40ba87c4dc3d",
+  "runtime": "3526 passed, 1048 skipped in 266.33s (0:04:26)",
+  "backend": "697 passed, 2 warnings in 95.51s (0:01:35)",
+  "backendTargets": "Product database targets: PostgreSQL 0, SQLite 466; explicit SQLite file contracts 42.",
+  "units": {
+    "frontend": {
+      "tests": 101,
+      "pass": 101,
+      "fail": 0,
+      "skipped": 0
+    },
+    "worker": {
+      "tests": 105,
+      "pass": 105,
+      "fail": 0,
+      "skipped": 0
+    },
+    "server": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0
+    },
+    "product-ui": {
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "packageCheck": {
+    "sourceCommit": "ad5060f2b0cb5dafb7c3576f4d0e40ba87c4dc3d",
+    "linuxOnly": true,
+    "published": false,
+    "apps": [
+      {
+        "app": "worker",
+        "sharedModulesImport": true
+      },
+      {
+        "app": "server",
+        "sharedModulesImport": true
+      }
+    ]
+  }
+}

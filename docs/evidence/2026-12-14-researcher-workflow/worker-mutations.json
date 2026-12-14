@@ -1,0 +1,30 @@
+{
+  "changes": [
+    {
+      "name": "forget role",
+      "file": "src/heteroes/product/worker_cli.py",
+      "old": "args.coordinator = pending.get(\"coordinator\", False)",
+      "new": "args.coordinator = False"
+    },
+    {
+      "name": "doctor changes linger",
+      "file": "src/heteroes/product/worker_cli.py",
+      "old": "self.service.ensure_linger(enable=False)",
+      "new": "self.service.ensure_linger(enable=True)"
+    },
+    {
+      "name": "skip cache isolation",
+      "file": "src/heteroes/product/worker_cli.py",
+      "old": "cache = Path(root) / \"cache\"",
+      "new": "cache = Path(root).parent / \"shared\""
+    }
+  ],
+  "summary": [
+    "control ok    | 18 passed in 0.26s",
+    "killed       forget role | 1 failed, 17 passed in 0.35s",
+    "killed       doctor changes linger | 1 failed, 17 passed in 0.26s",
+    "killed       skip cache isolation | 1 failed, 17 passed in 0.25s",
+    "",
+    "3 of 3 mutants killed."
+  ]
+}

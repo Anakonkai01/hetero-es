@@ -1,0 +1,11 @@
+{
+  "fixtureLab": true,
+  "realLab": false,
+  "gpuWork": false,
+  "intentPreserved": true,
+  "paletteOpensFocused": true,
+  "paletteOpensAnExperiment": true,
+  "downloads": true,
+  "noOverflow": true,
+  "browserErrors": []
+}

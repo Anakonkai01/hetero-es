@@ -1,0 +1,11 @@
+{
+  "realQuickTunnel": true,
+  "syntheticTimeline": true,
+  "localFixtureAuth": true,
+  "requests": 2,
+  "snapshots": 2,
+  "streams": 0,
+  "errors": 0,
+  "advanced": true,
+  "ok": true
+}

@@ -1,0 +1,7 @@
+{
+  "syntheticCpuFixture": true,
+  "startedThroughUi": true,
+  "cancelWaitedForConfirmedDeath": true,
+  "strictCheckStartedThroughUi": true,
+  "passed": true
+}

@@ -1,0 +1,64 @@
+{
+  "sdk-before.log": {
+    "totals": "19 failed, 18 passed in 0.36s",
+    "tests": [
+      "test_notebook_suggestion_survives_managed_validation",
+      "test_notebook_suggestion_survives_managed_validation",
+      "test_notebook_suggestion_survives_managed_validation",
+      "test_notebook_suggestion_survives_managed_validation",
+      "test_invalid_lab_submission_stops_before_device_lookup",
+      "test_invalid_lab_submission_stops_before_device_lookup",
+      "test_invalid_lab_submission_stops_before_device_lookup",
+      "test_invalid_lab_submission_stops_before_device_lookup",
+      "test_invalid_lab_submission_stops_before_device_lookup",
+      "test_invalid_lab_submission_stops_before_device_lookup",
+      "test_invalid_lab_submission_stops_before_device_lookup",
+      "test_invalid_lab_submission_stops_before_device_lookup",
+      "test_invalid_lab_submission_stops_before_device_lookup",
+      "test_invalid_lab_submission_stops_before_device_lookup",
+      "test_invalid_lab_submission_stops_before_device_lookup",
+      "test_invalid_lab_submission_stops_before_device_lookup",
+      "test_duplicate_error_locates_both_rows_before_writing",
+      "test_reference_to_verified_lab_point_never_downloads_it",
+      "test_unreachable_checkpoint_explains_route_without_leaking_url"
+    ]
+  },
+  "worker-before.log": {
+    "totals": "5 failed, 13 passed in 0.17s",
+    "tests": [
+      "test_errors_say_what_happened_and_what_to_do_and_keep_the_code",
+      "test_setup_against_an_older_lab_ends_with_the_web_steps",
+      "test_retry_remembers_coordinator_but_never_the_code",
+      "test_manual_agent_uses_fresh_contact_not_systemd",
+      "test_doctor_never_enables_linger_and_uninstall_leaves_shared_files"
+    ]
+  },
+  "install-before.log": {
+    "totals": "5 failed, 18 passed, 1 warning in 2.33s",
+    "tests": [
+      "test_the_installer_puts_the_pinned_runtime_model_and_command_in_place",
+      "test_same_origin_web_keeps_api_auth_and_unknown_paths",
+      "test_connect_prints_the_coordinator_command_with_the_labs_coordinator_address_then_the_worker_command",
+      "test_the_installer_puts_the_runtime_tools_command_and_the_labs_own_worker_installer_in_place",
+      "test_setup_can_use_two_custom_subdomains_without_a_second_config_command"
+    ]
+  },
+  "notebook-red.log": {
+    "totals": "2 failed, 1 passed, 39 deselected in 0.13s",
+    "tests": [
+      "test_rebuilding_the_distributed_notebook_preserves_every_cell",
+      "test_gpu_history_can_be_partial_even_when_all_scores_are_present"
+    ]
+  },
+  "oidc-before": [
+    "ℹ tests 7",
+    "ℹ pass 5",
+    "ℹ fail 2"
+  ],
+  "focusedChecks": {
+    "sdk-cpu.log": "69 passed in 3.67s",
+    "worker.log": "305 passed in 13.00s",
+    "install.log": "24 passed, 1 warning in 3.99s",
+    "notebook-green.log": "42 passed in 0.13s"
+  }
+}
