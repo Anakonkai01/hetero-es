@@ -1,0 +1,293 @@
+# THIẾT KẾ HETEROES
+## Yêu cầu và nguyên tắc thiết kế
+### Yêu cầu
+Từ bốn vấn đề ở Chương 1, nhóm đặt ra năm yêu cầu trong [[b:req]]. Mỗi yêu cầu được giải quyết ở một mục riêng của chương này.
+=req|Các yêu cầu thiết kế|3.6,8.2,3.7
+|Yêu cầu|Nội dung|Trình bày ở
+|Cùng mô hình|Mọi máy có cùng trọng số đến từng bit, dù khác GPU hay hệ điều hành|Mục 3.3
+|Ít dữ liệu|Không gửi trọng số trong vòng lặp huấn luyện|Mục 3.3
+|Tận dụng GPU yếu|Máy nhanh làm nhiều hơn, không phải chờ máy chậm sau mỗi việc|Mục 3.4
+|Chịu được gián đoạn|Mỗi biến thể có đúng một kết quả, kể cả khi có máy rời đi hoặc khởi động lại|Mục 3.5 và 3.6
+|Kiểm tra lại được|Có thể dựng lại và đối chiếu từng bước của lần chạy|Mục 3.7
+### Nguyên tắc
+Bốn nguyên tắc sau được dùng xuyên suốt khi thiết kế.
+- **Worker chủ động kết nối ra ngoài.** Worker tự hỏi việc, hệ thống không bao giờ gọi vào worker. Nhờ vậy, máy nằm sau bộ định tuyến gia đình vẫn tham gia được mà không cần mở cổng.
+- **Kết quả không phụ thuộc vào máy nào làm.** Seed và cấu hình của một biến thể được định trước. Tên máy, số lần thử và thời gian chỉ nằm trong sổ cái, không tham gia vào phép tính nhiễu hay cập nhật.
+- **Ghi trước, làm sau.** Mọi quyết định quan trọng được ghi xuống đĩa trước khi thực hiện. Nếu chương trình dừng đột ngột, nó đọc lại bản ghi và biết phải làm tiếp từ đâu.
+- **Nghi ngờ thì dừng.** Khi phát hiện mô hình hoặc kết quả không khớp, hệ thống từ chối hoặc dừng lại và báo lỗi, không chạy tiếp với dữ liệu có thể sai.
+## Kiến trúc hệ thống
+### Các thành phần
+[[h:arch]] cho thấy kiến trúc của HeteroES. Hệ thống chia thành hai phần có nhiệm vụ khác nhau.
+Phần quản lý là Lab Server. Nó giữ tài khoản, danh sách máy GPU, hàng đợi thí nghiệm và kho điểm lưu. Lab Server chỉ cần CPU và có thể đặt trên một máy cũ chạy lâu dài.
+Phần tính toán gồm một coordinator (bộ điều phối) và nhiều worker. Với mỗi lần chạy, lab chọn một máy GPU làm coordinator. Coordinator giao việc, chấm câu trả lời, giữ sổ cái và quyết định bước cập nhật. Worker nhận biến thể, sinh câu trả lời và gửi văn bản về. Một máy có thể vừa là coordinator vừa là worker nếu đủ bộ nhớ.
+!arch|Kiến trúc tổng thể của HeteroES|15.3
+Trên mỗi máy GPU có một chương trình chạy nền gọi là agent. Agent hỏi Lab Server xem có lệnh mới hay không, rồi bật hoặc tắt coordinator và worker trên máy đó. Người nghiên cứu vì vậy không cần đăng nhập vào từng máy GPU.
+Tách hai phần như vậy có một lợi ích. Trong lúc huấn luyện, worker làm việc với coordinator, còn Lab Server chỉ theo dõi và lưu trữ. Lab Server không phải tính toán gì cho ES, và dữ liệu nặng của mô hình không đi qua trang web.
+### Dữ liệu nào đi đường nào
+[[b:dataflow]] liệt kê các loại dữ liệu và đường đi của chúng. Dữ liệu cần trong từng thế hệ đều nhỏ. Dữ liệu lớn chỉ được truyền một lần lúc bắt đầu, hoặc khi lưu và khôi phục.
+=dataflow|Các loại dữ liệu và đường đi|4.7,3.2,7.6
+|Dữ liệu|Kích thước|Đường đi
+|Việc, tín hiệu đang làm|Dưới vài KB|Worker và coordinator, trong suốt thế hệ
+|Câu trả lời của một biến thể|Tùy số câu và độ dài|Từ worker đến coordinator, một lần cho mỗi biến thể
+|Bản ghi cập nhật|Khoảng 1,9 KB|Từ coordinator đến từng worker, một lần mỗi thế hệ
+|Mô hình gốc|988 MB với mô hình 0,5 tỉ tham số|Từng máy tự tải từ Hugging Face hoặc kho của lab, một lần
+|Dữ liệu huấn luyện|Tùy thí nghiệm|Từ kho của lab đến từng máy, một lần
+|Điểm lưu|Trọng số, sổ cái và cấu hình|Từ coordinator đến kho của lab, qua mạng riêng, theo chu kỳ
+|Trang web, trạng thái máy|Nhỏ|Trình duyệt, agent và Lab Server
+### Sáu bước của một thế hệ
+[[h:six]] minh họa một thế hệ bằng một ví dụ nhỏ. Mỗi ô màu là một trọng số. Mô hình có 16 trọng số, có bốn biến thể và mỗi biến thể trả lời bốn câu hỏi. Seed 11 được ba câu đúng nên có hệ số dương, seed 27 chỉ đúng một câu nên có hệ số âm. Mô hình mới dịch về phía seed 11 và ra xa seed 27.
+!six|Sáu bước của một thế hệ trong HeteroES (ví dụ minh họa)|15.3
+Điểm khác với ES at Scale nằm ở bước 2, bước 3 và bước 6. Worker xin việc khi rảnh thay vì chờ theo lượt. Worker tự tạo nhiễu từ seed. Mọi máy tự tính mô hình mới từ bản ghi cập nhật, nên trọng số không đi qua mạng trong vòng lặp này.
+Câu trả lời được chấm ở coordinator, không chấm ở worker. Nhờ vậy cả lần chạy dùng đúng một phiên bản hàm chấm, và văn bản của mọi biến thể được giữ lại để xem sau.
+## Đồng bộ mô hình bằng bản ghi nhỏ
+### Ý tưởng
+Sau khi có đủ điểm, bước cập nhật ở công thức [[p:update]] chỉ phụ thuộc vào mô hình hiện tại, danh sách seed, các hệ số z và tốc độ học. Mọi máy đã có mô hình hiện tại. Vậy chỉ cần gửi phần còn lại, tức một bản ghi khoảng 1,9 KB, rồi để từng máy tự tính ([[h:seed]]).
+!seed|Hai cách giữ các máy có cùng mô hình|14
+Sau khi tính xong, mỗi máy tính mã băm SHA-256 của toàn bộ trọng số và so với mã do coordinator công bố. Chỉ cần một bit khác, mã băm sẽ khác. Máy bị lệch được phát hiện ngay ở thế hệ đó và không nhận việc với mô hình sai.
+### Điều kiện để mọi máy tính ra cùng kết quả
+Cách làm trên chỉ đúng khi mọi máy tính giống nhau đến từng bit. Khó khăn đầu tiên là nhiễu. Hàm tạo số ngẫu nhiên có sẵn cho kết quả khác nhau giữa các loại GPU, nên HeteroES tự tạo nhiễu theo các bước trong [[h:noise]].
+!noise|Cách tạo cùng một nhiễu trên mọi máy|15.3
+Mô hình được chia thành các đoạn. Với mỗi đoạn, seed và vị trí của đoạn được băm để khởi tạo bộ sinh số PCG64 (O'Neill, 2014). Bộ sinh này cho ra số nguyên. Mỗi số nguyên được đổi sang một giá trị nhiễu bằng cách tra một bảng tính sẵn, trong đó các giá trị gần 0 chiếm nhiều chỗ hơn để có phân phối chuẩn. Phép toán số nguyên và tra bảng không cần làm tròn, nên mọi GPU và CPU cho cùng nhiễu. Các đoạn độc lập với nhau nên có thể tính song song.
+Ngoài nhiễu, HeteroES cần thêm ba quy tắc.
+- **Cộng theo thứ tự cố định.** Phần cập nhật được cộng ở FP32 theo thứ tự biến thể 1, 2, …, N, không theo thứ tự máy nào trả lời trước. Kết quả chỉ được làm tròn về FP16 một lần.
+- **Khôi phục từ bản sao.** Sau mỗi biến thể, worker chép lại mô hình gốc từ một bản sao chính xác thay vì trừ nhiễu, rồi kiểm tra từng bit. Mô hình vì thế không bị lệch dần như đã nêu ở mục 2.2.
+- **Hệ số tính một lần.** Coordinator tính các hệ số z và gửi đi. Worker không tự tính lại.
+Nhóm kiểm tra các quy tắc này trên ba loại GPU (RTX 5070 Ti, RTX 4070 Ti, RTX 3060) với sáu mô hình từ 0,36 đến 4,2 tỉ tham số. Mã băm trùng nhau ở mọi bước: sau khi thêm nhiễu, sau khi khôi phục và sau khi cập nhật.
+### Máy đến sau đuổi kịp bằng cách nào
+Một máy có thể vào muộn hoặc vắng mặt vài thế hệ. Khi đó mô hình của nó cũ hơn mô hình hiện tại. Thay vì tải cả mô hình, máy này tải các bản ghi còn thiếu và áp dụng lần lượt ([[h:catchup]]). Cách này gọi là dựng lại (replay).
+!catchup|Một worker vắng ba thế hệ đuổi kịp bằng bản ghi|15.3
+Vắng ba thế hệ thì chỉ cần tải ba bản ghi, tổng cộng dưới 6 KB. Sau khi áp dụng, worker so mã băm với coordinator rồi mới xin việc. Nếu một máy thiếu quá 64 bản ghi, hệ thống coi việc dựng lại là quá lâu. Máy đó phải tải nguyên mô hình qua mạng riêng.
+## Chia việc cho các GPU khác tốc độ
+### Máy rảnh tự xin việc
+Nếu chia đều theo lượt, mỗi lượt chỉ xong khi GPU chậm nhất xong. [[h:schedule]] minh họa tám việc chia cho hai GPU, trong đó GPU chậm cần thời gian gấp ba. Khi chia theo lượt, cả tám việc xong ở thời điểm 12. Khi máy rảnh tự xin việc, GPU nhanh làm sáu việc, GPU chậm làm hai việc, và tất cả xong ở thời điểm 6.
+!schedule|Ví dụ chia tám việc cho hai GPU khác tốc độ|14.5
+HeteroES dùng cách thứ hai. Người dùng không cần khai báo tốc độ của từng GPU. Mỗi khi một biến thể hoàn thành, coordinator đo thời gian thực tế và cập nhật ước lượng cho máy đó. Ước lượng mới là trung bình của lần đo này và ước lượng cũ, nên nó bám theo tốc độ hiện tại, kể cả khi máy đang bận việc khác. Nếu coordinator khởi động lại, ước lượng được tính lại từ sổ cái.
+### Tránh giao việc cuối cho máy chậm
+Cách trên còn một điểm yếu. Nếu GPU chậm nhận việc cuối cùng của thế hệ, mọi máy khác phải chờ nó. Hiện tượng vài việc chậm kéo dài cả lượt rất phổ biến trong hệ phân tán (Dean & Barroso, 2013). Vì vậy coordinator thêm một quy tắc. Gọi p là số việc còn chờ, m là số máy khác đang hoạt động, d là thời gian làm một việc của máy nhanh nhất trong số đó, và t~W~ là thời gian làm một việc của máy W. Máy W phải chờ, không nhận thêm việc, nếu:
+$tail
+Vế trái là thời gian để các máy khác làm hết phần việc còn lại. Ví dụ còn p = 2 việc, có m = 1 máy khác với d = 2 giây, và máy W cần 8 giây cho một việc. Vế trái bằng (2 + 1) × 2 = 6 giây, nhỏ hơn 8 giây, nên máy W không nhận việc này. Nhờ quy tắc đó, máy chậm làm ở đầu thế hệ, còn máy nhanh làm nốt phần cuối.
+Quy tắc có hai ngoại lệ. Máy chưa có ước lượng tốc độ luôn được nhận việc, vì đó là cách duy nhất để đo nó. Máy không có tín hiệu trong 30 giây không được tính vào m, vì hệ thống không nên chờ một máy có thể đã tắt.
+## Sổ cái và vòng đời của một biến thể
+### Biến thể, lần thử và quyền giữ việc
+Để giao lại việc mà không tính hai lần, HeteroES tách ba khái niệm.
+- **Biến thể** là công việc cần làm: thế hệ nào, số thứ tự nào, seed nào, mô hình gốc có mã băm nào. Nó không đổi dù máy nào làm.
+- **Lần thử** là một lần giao biến thể cho một máy. Một biến thể có thể có nhiều lần thử.
+- **Quyền giữ việc** (lease) là quyền của một máy được làm một lần thử trong một khoảng thời gian (Gray & Cheriton, 1989). Trong cấu hình của lab, khoảng này là 60 giây. Mỗi quyền đi kèm một mã bí mật ngẫu nhiên. Khi gửi kết quả, worker phải gửi lại đúng mã này.
+Worker báo tín hiệu "đang làm" mỗi 20 giây để gia hạn. Như vậy worker có ba cơ hội trước khi quyền hết hạn, và một gói tin bị mất không làm mất việc.
+### Các trạng thái của một biến thể
+[[h:state]] vẽ các trạng thái của một biến thể. Mỗi biến thể bắt đầu ở trạng thái chờ và kết thúc khi có một kết quả được ghi. Hết hạn hoặc gặp lỗi chỉ đưa biến thể về trạng thái chờ, không tạo ra điểm số.
+Lỗi của máy không bao giờ bị ghi thành điểm 0. Nếu ghi như vậy, thuật toán sẽ hiểu nhầm rằng biến thể đó trả lời kém và đẩy mô hình đi sai hướng. Mỗi biến thể có tối đa ba lần thử. Nếu cả ba đều hỏng, lần chạy dừng và báo lỗi, vì thiếu một biến thể thì bước cập nhật không còn đúng.
+!state|Vòng đời của một biến thể|15.3
+### Cấu trúc sổ cái
+Sổ cái là một cơ sở dữ liệu SQLite do coordinator giữ. [[h:ledger]] cho thấy các bảng chính và một ví dụ lấy từ tình huống RTX 3060 mất kết nối ở mục 5.7.
+Đọc hình từ trên xuống sẽ thấy câu chuyện của biến thể số 2. Nó được giao lần đầu cho RTX 3060, nhưng máy này mất kết nối nên lần thử kết thúc mà không có kết quả. Ở giây thứ 60,1, nó được giao lần hai cho RTX 5070 Ti và có kết quả sau 1,1 giây. Bảng kết quả chỉ có một dòng cho biến thể này, ghi rõ điểm đến từ lần thử thứ hai. Khi đủ kết quả của cả thế hệ, sổ cái mới có thêm bản ghi cập nhật. Lần chạy này có 20 biến thể mỗi thế hệ, nên bản ghi chứa 20 seed và 20 hệ số, mỗi seed đi với một hệ số. Biến thể số 2 có điểm thấp hơn trung bình nên hệ số của nó là −0,98.
+Bảng lần thử giữ lại cả những lần thất bại. Nhờ vậy, sau khi chạy xong vẫn biết được máy nào đã bỏ dở việc nào và vào lúc nào.
+!ledger|Các bảng chính của sổ cái, với ví dụ một biến thể được giao hai lần|15.3
+[[b:rules]] ghi các quy tắc mà sổ cái bảo vệ. Các quy tắc quan trọng được kiểm tra hai lần: một lần trong mã chương trình và một lần bằng ràng buộc của cơ sở dữ liệu. Vì vậy, một lỗi lập trình cũng không thể ghi hai kết quả cho cùng một biến thể.
+=rules|Các quy tắc của sổ cái|6.3,9.2
+|Quy tắc|Cách bảo đảm
+|Mỗi biến thể có tối đa một kết quả|Mã biến thể là khóa chính của bảng kết quả
+|Chỉ lần thử mới nhất được ghi kết quả|So số lần thử và mã bí mật của quyền giữ việc
+|Kết quả phải thuộc đúng mô hình và cấu hình|So toàn bộ mô tả biến thể, gồm mã băm mô hình và cấu hình
+|Chỉ cập nhật khi đủ N kết quả|Bản ghi cập nhật bị từ chối nếu thế hệ còn thiếu kết quả
+|Mỗi thế hệ chỉ có một bản ghi cập nhật|Bản ghi thứ hai khác bản đầu bị từ chối
+## Xử lý các tình huống bất thường
+### Tổng quan
+[[b:cases]] tóm tắt các tình huống mà HeteroES xử lý. Ba tình huống quan trọng nhất được trình bày kỹ ở các mục sau.
+=cases|Các tình huống bất thường và cách xử lý|5.0,10.5
+|Tình huống|Cách xử lý
+|Worker tắt hoặc mất mạng|Quyền giữ việc hết hạn, biến thể được giao cho máy khác
+|Kết quả gửi trùng hoặc gửi muộn|Xác nhận lại kết quả cũ, hoặc từ chối; không ghi lần hai
+|Worker hết bộ nhớ GPU|Báo lỗi, biến thể được ưu tiên giao cho máy khác
+|Worker khôi phục mô hình không đúng|Cách ly worker ngay, không giao việc nữa cho đến khi có người kiểm tra
+|Máy chấm lại ra câu trả lời khác|Giữ nguyên điểm và ghi nhận. Với vLLM, máy lệch ba lần thì bị cách ly. Với bộ nghiêm ngặt, lần chạy dừng ngay
+|Coordinator dừng đột ngột|Tự khởi động lại, đọc sổ cái và làm tiếp
+|Lab Server khởi động lại|Worker và coordinator vẫn làm việc với nhau; agent tự kết nối lại; hàng đợi nằm trong cơ sở dữ liệu nên không mất
+|Hàm chấm của người dùng bị treo hoặc lỗi|Hàm chạy trong tiến trình riêng có giới hạn thời gian; lần chạy dừng và báo lỗi, không cho điểm 0
+|Cả lần chạy đứng yên 5 phút (ví dụ mọi worker đều tắt)|Coordinator dừng lần chạy và báo lỗi để người dùng kiểm tra, không chờ mãi
+### Worker mất kết nối
+[[h:lost]] mô tả trình tự khi một worker mất kết nối trong lúc đang giữ việc. Coordinator không cần biết worker bị tắt, mất mạng hay chỉ chạy chậm. Nó chỉ dựa vào thời hạn. Khi quyền giữ việc hết hạn, biến thể trở về trạng thái chờ và máy rảnh tiếp theo sẽ nhận.
+!lost|Trình tự xử lý khi worker B mất kết nối|15.3
+Biến thể vẫn giữ nguyên seed, nên worker A tạo ra đúng nhiễu mà worker B đã dùng. Đổi máy không làm đổi bài toán. Khi worker B quay lại, agent trên máy đó khởi động lại chương trình. Worker B dựng lại mô hình hiện tại như ở mục 3.3.3, rồi xin việc như một máy bình thường.
+### Kết quả gửi trùng hoặc gửi muộn
+Mạng có thể làm mất câu xác nhận của coordinator. Worker khi đó không biết kết quả đã được ghi hay chưa. Để an toàn, worker lưu kết quả xuống đĩa trước khi gửi, rồi gửi lại cho đến khi có xác nhận. Vì vậy coordinator phải chịu được việc nhận cùng một kết quả nhiều lần. [[h:accept]] vẽ các bước kiểm tra.
+!accept|Coordinator kiểm tra một kết quả gửi về|15.3
+Có một điểm được thiết kế có chủ ý. Nếu kết quả đến muộn nhưng biến thể chưa được giao cho ai khác, coordinator vẫn nhận. Kết quả đó vẫn đúng, vì seed và mô hình không đổi. Từ chối nó chỉ làm phí công đã tính. Coordinator chỉ từ chối khi biến thể đã được giao cho máy khác.
+### Coordinator dừng giữa lúc cập nhật
+Đây là tình huống nguy hiểm nhất. Nếu coordinator dừng khi đang cập nhật, mô hình trong bộ nhớ có thể mới thay đổi một phần. Áp dụng lại từ đầu trên mô hình dở dang, hoặc áp dụng hai lần, đều cho mô hình sai.
+HeteroES dùng kỹ thuật ghi trước (write-ahead log), quen thuộc trong cơ sở dữ liệu (Kleppmann, 2017). Bản ghi cập nhật được lưu vào sổ cái trước khi chạm vào mô hình. Khi khởi động lại, coordinator xem sổ cái để biết nó đã dừng ở đâu ([[h:crash]]).
+!crash|Coordinator dừng ở thời điểm nào thì làm tiếp từ đâu|15.3
+Coordinator luôn bắt đầu lại từ một mô hình đã lưu đầy đủ, không dùng mô hình dở dang. Bước cập nhật cho cùng kết quả ở mọi lần tính, nên áp dụng lại bản ghi sẽ ra đúng mô hình mà lẽ ra đã có. Nếu sổ cái đã có mã băm của mô hình mới, coordinator so lại mã này và dừng nếu không khớp.
+### Máy vào và ra giữa lần chạy
+Người dùng có thể thêm máy vào một lần chạy đang diễn ra, và chủ máy có thể rút máy ra bất cứ lúc nào. Thay đổi về thành viên chỉ có hiệu lực ở đầu thế hệ kế tiếp ([[h:member]]). Nhờ vậy, danh sách máy trong một thế hệ luôn cố định và dễ kiểm tra lại.
+!member|Một máy vào và một máy ra trong cùng lần chạy|15.3
+Mỗi lần vào hoặc ra đều được ghi vào sổ cái. Máy đang rời đi được làm nốt việc đang giữ. Hệ thống không cho rút máy cuối cùng, vì khi đó lần chạy không còn ai làm việc. Thay đổi thành viên không làm đổi danh sách seed, nên số biến thể của mỗi thế hệ vẫn như cũ.
+## Kiểm tra lại kết quả
+### Hai điều cần phân biệt
+Khi nói hai máy cho "kết quả giống nhau", cần tách hai điều.
+- **Mô hình giống nhau.** Từ cùng mô hình cũ và cùng bản ghi cập nhật, hai máy tính ra cùng mô hình mới. HeteroES luôn bảo đảm điều này và kiểm tra bằng mã băm ở mỗi thế hệ.
+- **Câu trả lời giống nhau.** Cùng một mô hình và một câu hỏi, hai máy viết ra cùng một câu trả lời. Điều này phụ thuộc vào bộ suy luận được chọn.
+Điều thứ nhất là bắt buộc, vì nếu các máy giữ mô hình khác nhau thì điểm của chúng không còn so sánh được. Điều thứ hai là một lựa chọn, đổi lấy tốc độ. Nếu hai GPU chấm cùng một biến thể hơi khác nhau, hệ số của biến thể đó thay đổi một chút, nhưng mọi máy vẫn áp dụng chung một hệ số đã ghi và vẫn có cùng mô hình.
+### Chọn bộ suy luận
+Bộ suy luận là phần sinh câu trả lời. HeteroES tách phần này khỏi phần tạo nhiễu và cập nhật, nên có thể thay bộ suy luận mà không ảnh hưởng đến việc đồng bộ mô hình ([[b:decoders]]). Mặc định là vLLM (Kwon và cộng sự, 2023) vì nhanh nhất và hỗ trợ nhiều mô hình.
+=decoders|Các bộ suy luận trong HeteroES|3.0,5.7,6.8
+|Bộ suy luận|Khi nào dùng|Giới hạn
+|vLLM (mặc định)|Hầu hết trường hợp|Cần Linux hoặc WSL2; câu trả lời có thể khác giữa các loại GPU
+|Hugging Face|Mô hình vLLM chưa hỗ trợ, hoặc máy Windows|Chậm hơn vLLM nhiều lần
+|Nghiêm ngặt|Cần câu trả lời giống hệt trên mọi GPU để đối chiếu|Chậm hơn vLLM; chỉ hỗ trợ ba họ Qwen2, Llama và Mistral
+Bộ nghiêm ngặt do nhóm viết để làm mốc kiểm tra. Nó cố định thứ tự của mọi phép cộng dài và dùng số nguyên trong phép nhân ma trận. Vì chậm và hỗ trợ ít mô hình, nó không phải lựa chọn thông thường.
+### Chấm lại và dựng lại
+Có hai cách kiểm tra một lần chạy.
+Chấm lại (audit) diễn ra trong khi huấn luyện. Hệ thống chọn khoảng 5% số biến thể, giao cho một máy khác làm lại rồi so câu trả lời. Việc chọn dựa trên mã băm của mã biến thể, nên không phụ thuộc vào máy nào đã làm. Với vLLM, việc này chỉ giao cho máy cùng loại GPU và cùng cấu hình, vì chỉ khi đó câu trả lời mới đáng ra phải giống nhau. Nếu không có máy phù hợp, hệ thống bỏ qua sau 30 giây và ghi lại lý do.
+Dựng lại (replay) có thể làm sau khi huấn luyện xong. Chương trình bắt đầu từ mô hình gốc, áp dụng lần lượt các bản ghi trong sổ cái và so mã băm ở từng thế hệ. Cách này không cần sinh lại câu trả lời nên nhanh hơn nhiều so với huấn luyện lại.
+## Các phương án đã cân nhắc
+[[b:alts]] ghi những phương án nhóm đã xem xét và lý do không chọn.
+Hai phương án đáng cân nhắc nhất là cập nhật ngay và lấy trung bình. Cả hai giúp GPU nhanh không phải chờ, nhưng đều làm thay đổi thuật toán. Nếu cập nhật ngay, các biến thể trong cùng một bước được tạo từ những mô hình khác nhau. Khi đó khó biết kết quả học thay đổi do thuật toán hay do tốc độ của các máy.
+Nhóm chọn giữ nguyên thuật toán ES đồng bộ và chỉ thay đổi cách chạy. Cái giá là mỗi thế hệ vẫn phải chờ biến thể cuối cùng. Quy tắc ở mục 3.4.2 làm giảm thời gian chờ này nhưng không xóa bỏ nó.
+=alts|Các phương án không được chọn|4.6,5.0,5.9
+|Phương án|Ưu điểm|Lý do không chọn
+|Gửi trọng số sau mỗi thế hệ|Đơn giản, các máy chắc chắn giống nhau|Mất hơn sáu phút mỗi thế hệ qua Wi-Fi
+|Mỗi máy tự cập nhật rồi lấy trung bình|Ít phải liên lạc|Các máy chấm biến thể quanh các mô hình khác nhau, điểm không còn so sánh được
+|Cập nhật ngay khi có vài kết quả, không chờ đủ|Không phải chờ máy chậm|Kết quả phụ thuộc vào máy nào trả lời trước, không lặp lại được
+|Chia việc trước theo tốc độ đã đo|Không cần xin việc nhiều lần|Sai khi tốc độ thay đổi hoặc máy rời đi
+|Từ chối mọi kết quả quá hạn|Quy tắc đơn giản|Bỏ phí kết quả đúng chỉ vì đến muộn vài giây
+|Tự viết mạng riêng ảo|Không phụ thuộc dịch vụ ngoài|Tốn công và dễ có lỗ hổng bảo mật; Tailscale đã đáp ứng
+# HIỆN THỰC HỆ THỐNG
+## Tổng quan phần mềm
+### Thành phần và công nghệ
+[[b:stack]] liệt kê các thành phần của HeteroES và công nghệ sử dụng. Phần tính toán và phần quản lý dùng chung một kho mã nguồn nhưng là các chương trình riêng. Lab Server chạy được mà không cần cài PyTorch hay CUDA.
+=stack|Các thành phần và công nghệ|3.8,6.9,4.8
+|Thành phần|Nhiệm vụ|Công nghệ
+|Phần lõi ES|Tạo nhiễu, cập nhật, giao việc, sổ cái|Python, PyTorch, SQLite
+|Bộ suy luận|Sinh câu trả lời cho từng biến thể|vLLM; Hugging Face Transformers; CUDA C++
+|Lab Server|Tài khoản, máy GPU, hàng đợi, lưu trữ|Python, FastAPI, SQLite
+|Giao diện web|Theo dõi, tạm dừng, hủy thí nghiệm; quản lý máy GPU|React, TypeScript
+|Worker|Kết nối máy GPU vào lab|Dòng lệnh (Linux, WSL2); Electron (Windows)
+|Thư viện Python|Gửi và theo dõi thí nghiệm từ notebook|Python
+### Một thí nghiệm đi qua hệ thống
+[[h:journey]] tóm tắt đường đi của một thí nghiệm, từ lúc người nghiên cứu gửi đến lúc có kết quả. Các mục tiếp theo giải thích từng phần.
+!journey|Các bước của một thí nghiệm qua bốn thành phần|15.3
+Thí nghiệm được gửi từ notebook hoặc chương trình Python, không tạo trên trang web. Trang web dùng để theo dõi, tạm dừng, hủy và xem kết quả.
+### Phân phối đầu vào đến các máy
+Một thí nghiệm có bốn đầu vào: mô hình, dữ liệu, hàm chấm và cấu hình. Tất cả được khai báo với Lab Server, nhưng mỗi loại đến các máy theo một đường khác nhau ([[b:inputs]]).
+Việc phân phối chỉ diễn ra một lần cho mỗi máy, trước khi máy đó nhận việc. Máy nào đã có sẵn đúng tệp thì dùng lại, không tải nữa. Mã Python của người dùng không được gửi đến worker, vì worker chỉ sinh câu trả lời còn việc chấm nằm ở coordinator.
+=inputs|Bốn đầu vào của thí nghiệm và cách phân phối|3.5,5.6,6.4
+|Đầu vào|Gửi lên lab|Đến các máy GPU
+|Mô hình trên Hugging Face|Chỉ tên, phiên bản và mã băm từng tệp|Từng máy tự tải từ Hugging Face
+|Mô hình riêng|Tải tệp lên kho của lab|Từng máy tải từ kho của lab qua mạng riêng
+|Dữ liệu|Tải tệp lên kho của lab|Từng máy tải từ kho của lab
+|Hàm chấm|Mã Python gửi kèm cấu hình, hoặc tên hàm có sẵn|Mã Python chỉ gửi cho coordinator
+|Cấu hình|Gửi cùng thí nghiệm|Coordinator và mọi worker nhận qua lệnh khởi động
+Mỗi tệp của mô hình và dữ liệu có một mã băm SHA-256, giống như dấu vân tay của tệp. Hàm chấm và cấu hình cũng vậy. Chỉ cần nội dung đổi một ký tự, mã băm sẽ khác. Các tệp được kiểm tra ở hai nơi.
+- **Tại Lab Server (bước 2).** Với mô hình tải lên, lab tính lại mã băm từng tệp và so với mã đã khai báo. Với dữ liệu, lab kiểm tra tệp đủ và đúng định dạng rồi ghi lại mã băm. Tệp thiếu hoặc hỏng bị từ chối trước khi chiếm GPU.
+- **Tại từng máy GPU (bước 4).** Mỗi máy so mã băm của mô hình và dữ liệu mình có với mã ghi trong cấu hình. Nhờ vậy, hai máy không thể vô tình dùng hai phiên bản mô hình khác nhau.
+Những thông số mà mọi máy phải giống nhau, gồm mô hình, dữ liệu, cách tạo nhiễu, độ lớn nhiễu, độ dài câu trả lời và bộ suy luận, được gom thành một mã băm chung gọi là mã cấu hình huấn luyện. Coordinator và worker tự tính mã này từ cấu hình nhận được. Worker so hai mã khi khởi động và trước mỗi lần xin việc. Nếu khác nhau, worker dừng và báo thông số bị lệch. Sổ cái ghi mã này cho từng thế hệ, cùng với hàm chấm và tốc độ học.
+## Lab Server
+### Tổ chức bên trong
+Lab Server chia thành các lớp ([[h:lab]]). Lớp giao tiếp nhận yêu cầu HTTP và kiểm tra quyền. Lớp nghiệp vụ chứa các quy tắc, ví dụ khi nào một thí nghiệm được bắt đầu. Lớp dữ liệu là nơi duy nhất viết câu lệnh SQL. Cách chia này giúp kiểm thử quy tắc nghiệp vụ mà không cần chạy máy chủ thật.
+!lab|Các lớp của Lab Server|15.3
+Lab dùng trong đề tài chạy toàn bộ trong một chương trình với SQLite. Cấu hình này đủ cho một nhóm nhỏ và dễ cài đặt. Mã nguồn cũng hỗ trợ tách thành nhiều dịch vụ với PostgreSQL và kho lưu trữ S3, dành cho khi cần phục vụ nhiều người hơn. Cấu hình tách này mới được kiểm thử, chưa dùng cho các thí nghiệm trong báo cáo.
+### Trao đổi giữa người dùng và Lab Server
+[[h:submit]] vẽ trình tự từ lúc gửi thí nghiệm đến lúc máy GPU nhận lệnh. Notebook trao đổi với lab qua HTTPS, dùng mã phiên có được khi đăng nhập. Nhờ mã này, lab biết yêu cầu đến từ tài khoản nào và ghi tài khoản đó là chủ thí nghiệm. Lab không chuyển ngay yêu cầu xuống máy GPU mà kiểm tra qua bốn lớp.
+- **Khi nhận tệp.** Tệp phải đủ, đúng định dạng và nằm trong giới hạn dung lượng.
+- **Khi nhận cấu hình.** Mô hình và dữ liệu phải thuộc không gian làm việc của người gửi. Các thông số phải hợp lệ và hợp với nhau. Các máy được chọn phải đã được duyệt và đã qua kiểm định với mô hình này. Nếu sai, lab trả về lỗi cụ thể để người dùng sửa.
+- **Khi xếp hàng.** Tài khoản còn hoạt động và còn quyền dùng các máy đã chọn. Từ lúc này, cấu hình cùng mã băm của nó bị khóa, không sửa được nữa.
+- **Ngay trước khi khởi động.** Lab kiểm tra lại quyền và tình trạng các máy, vì có thể thí nghiệm đã chờ nhiều giờ trong hàng đợi.
+!submit|Trình tự gửi một thí nghiệm đến Lab Server|15.3
+Lab không tự kết nối đến máy GPU. Agent hỏi lab đều đặn và nhận lệnh trong câu trả lời. Nếu kết nối của notebook bị ngắt giữa chừng, người dùng gửi lại cùng cấu hình từ cùng thư mục và nhận lại đúng thí nghiệm cũ. Sau khi gửi xong, có thể tắt notebook vì lần chạy không phụ thuộc vào nó.
+### Hàng đợi và trạng thái của lần chạy
+Mỗi thí nghiệm gửi lên được đưa vào hàng đợi. [[h:runstate]] vẽ các trạng thái của nó.
+Một lần chạy chỉ được bắt đầu khi mọi máy đã chọn thỏa các điều kiện sau: đã được duyệt, đang kết nối, chủ máy đang bật đóng góp, đã qua kiểm định với mô hình này, và không thuộc lần chạy khác. Nếu chưa thỏa, lần chạy tiếp tục chờ và trang web ghi rõ lý do, ví dụ "đang chờ chủ máy bật đóng góp".
+!runstate|Các trạng thái của một lần chạy|15.3
+Khi đủ điều kiện, lab giữ chỗ tất cả máy trong cùng một giao dịch cơ sở dữ liệu. Hoặc giữ được tất cả, hoặc không giữ máy nào. Nhờ vậy không có chuyện hai lần chạy mỗi bên giữ một nửa số máy rồi chờ nhau mãi. GPU được nhận diện bằng mã phần cứng, nên một GPU đăng ký dưới hai tên vẫn chỉ được giao cho một lần chạy.
+Máy chỉ được trả về sau khi agent xác nhận chương trình trên máy đó đã dừng hẳn. Nếu trả sớm hơn, lần chạy kế tiếp có thể thiếu bộ nhớ GPU vì chương trình cũ vẫn còn chiếm.
+### Tạo phân công cho các máy
+Khi mọi máy đã sẵn sàng, lab tạo một bản phân công (assignment). Bản này ghi lần chạy nào, cấu hình đã khóa, máy nào làm coordinator, những máy nào làm worker và mã bí mật riêng của từng worker. Việc tạo phân công, giữ chỗ GPU và ghi lệnh cho coordinator nằm trong cùng một giao dịch, nên không có trạng thái dở dang. Sau đó các máy được khởi động theo thứ tự.
+- Agent trên máy coordinator nhận lệnh trước, tải mô hình và dữ liệu, so mã băm rồi khởi động coordinator.
+- Khi coordinator sẵn sàng, agent này yêu cầu lab khởi động các worker. Lab kiểm tra yêu cầu có đúng phân công hay không, rồi mới ghi lệnh cho từng máy.
+- Agent trên máy worker chỉ nhận lệnh nếu chủ máy đang bật đóng góp, tên worker đúng với máy mình và GPU không còn worker của lần chạy khác.
+Mỗi phân công có một số hiệu. Khi lần chạy được tạm dừng rồi chạy tiếp, lab tạo phân công mới với số lớn hơn. Lệnh mang số cũ không còn được chấp nhận, nên một máy vừa kết nối lại không thể làm theo lệnh đã hết hiệu lực.
+Phân công này khác với quyền giữ việc ở mục 3.5.1. Phân công do lab tạo một lần, cho biết máy nào tham gia lần chạy. Quyền giữ việc do coordinator cấp nhiều lần trong mỗi thế hệ, cho biết máy nào đang làm biến thể nào.
+### Tài khoản và quyền truy cập
+Người dùng đăng ký tài khoản và chờ quản trị viên duyệt. Mỗi nhóm có một không gian làm việc riêng với hai vai trò: quản trị và thành viên. Thành viên chỉ thấy máy trong không gian của nhóm và thí nghiệm của chính mình. Quản trị viên thấy mọi thí nghiệm của nhóm.
+Mật khẩu được lưu dưới dạng băm Argon2. Mỗi máy GPU có một mã truy cập riêng, và lab chỉ lưu mã băm của nó. Mỗi lần chạy còn có mã riêng cho từng worker. Một worker chỉ gửi được kết quả cho việc của chính nó, và mã này không dùng được cho lần chạy khác.
+## Đưa một máy GPU vào lab
+### Quy trình ghép máy
+[[h:enroll]] vẽ các bước để một máy GPU bắt đầu đóng góp. Chủ máy thực hiện phần lớn các bước, còn quản trị viên chỉ cần duyệt.
+!enroll|Quy trình đưa một máy GPU vào lab|15.3
+Trên Linux và WSL2, một dòng lệnh thực hiện việc cài đặt, tự kiểm tra và ghép máy. Trên Windows có ứng dụng với giao diện đồ họa ([[h:worker]]). Mã ghép chỉ dùng được một lần trong 10 phút. Sau khi được duyệt, chủ máy vẫn toàn quyền bật hoặc tắt việc đóng góp.
+!worker|Ứng dụng Worker trên máy Windows có RTX 3060|7
+### Tự kiểm tra và kiểm định mô hình
+Máy mới phải chứng minh nó tính đúng trước khi được giao việc. Việc kiểm tra có hai bước.
+- **Tự kiểm tra khi cài đặt.** Máy tạo vài biến thể với seed cố định, khôi phục mô hình, rồi so mã băm với kết quả tham chiếu đi kèm bộ cài. Bước này phát hiện driver sai, GPU lỗi hoặc thư viện không tương thích.
+- **Kiểm định với từng mô hình.** Trước khi dùng một mô hình mới, mỗi máy lặp lại việc trên với chính mô hình đó. Máy đầu tiên tạo kết quả tham chiếu, các máy sau phải cho ra cùng mã băm.
+Nếu không khớp, máy không được giao việc với mô hình này. Phát hiện sớm như vậy rẻ hơn nhiều so với phát hiện sau vài giờ huấn luyện.
+### Agent trên máy GPU
+Agent chạy nền trên từng máy và thường xuyên gửi yêu cầu đến Lab Server. Trong mỗi yêu cầu, agent báo tình trạng GPU và các chương trình đang chạy, rồi nhận lệnh mới nếu có. Lab coi máy là mất kết nối nếu không thấy tín hiệu trong 30 giây.
+Lệnh từ lab chỉ gồm một số loại định trước, như khởi động coordinator, khởi động worker hoặc dừng. Lab không thể gửi một câu lệnh tùy ý để chạy trên máy của người khác. Nếu worker dừng bất thường trong lúc chạy, agent kiểm tra chương trình cũ đã dừng hẳn rồi mới bật chương trình mới, để hai worker không cùng chiếm một GPU.
+## Trao đổi giữa worker và coordinator
+### Giao thức
+Worker và coordinator trao đổi qua HTTP bằng các thông điệp JSON ([[b:proto]]). Worker luôn là bên gọi. Coordinator chỉ trả lời.
+=proto|Các thông điệp chính giữa worker và coordinator|3.9,5.6,6.0
+|Thông điệp|Worker gửi|Coordinator trả lời
+|Xem công việc|Mã truy cập|Thế hệ hiện tại, cấu hình, mã băm mô hình
+|Lấy bản ghi|Mã băm mô hình đang có|Bản ghi đưa mô hình đó sang thế hệ sau
+|Xin việc|Tên worker, mã yêu cầu|Một biến thể, mã bí mật, thời hạn; hoặc "chưa có việc"
+|Báo đang làm|Biến thể, mã bí mật|Thời hạn mới
+|Gửi kết quả|Biến thể, mã bí mật, các câu trả lời|"Đã ghi" hoặc "đã ghi trước đó"
+|Báo lỗi|Biến thể, mã bí mật, loại lỗi|Xác nhận
+Mọi thông điệp đều có thể gửi lại an toàn. Ví dụ, nếu câu trả lời cho thông điệp xin việc bị mất, worker gửi lại với cùng mã yêu cầu và nhận lại đúng biến thể cũ, không phải một biến thể mới.
+### Vòng làm việc của worker
+Một worker lặp lại các việc sau cho đến khi lần chạy kết thúc.
+- Xem coordinator đang ở thế hệ nào. Nếu mô hình trên máy cũ hơn, dựng lại bằng các bản ghi còn thiếu và so mã băm.
+- Xin một biến thể. Nếu chưa có việc, chờ một chút rồi hỏi lại.
+- Thêm nhiễu vào mô hình và sinh câu trả lời cho cả lô câu hỏi. Trong lúc đó, một luồng riêng báo tín hiệu "đang làm".
+- Khôi phục mô hình và kiểm tra từng bit.
+- Lưu câu trả lời xuống đĩa, gửi đi, và chỉ xóa bản lưu khi có xác nhận.
+Thứ tự này có chủ ý. Mô hình được kiểm tra trước khi gửi kết quả, nên một kết quả được gửi đi luôn đến từ một máy vẫn còn giữ đúng mô hình.
+### Kết nối mạng
+Các máy có thể kết nối theo ba cách: mạng nội bộ, mạng riêng ảo Tailscale, hoặc Cloudflare Tunnel qua Internet. Hai cách sau dùng được khi các máy ở các mạng khác nhau và không cần mở cổng trên bộ định tuyến. Một lần chạy có thể trộn nhiều cách kết nối, mỗi máy dùng cách phù hợp với mình.
+Máy chỉ có đường Internet công khai vẫn làm việc được, vì trong vòng lặp nó chỉ cần bản ghi cập nhật. Riêng việc tải nguyên mô hình hiện tại chỉ được phép qua mạng riêng.
+## Đưa vLLM vào vòng huấn luyện ES
+### Thay đổi trọng số ngay trong bộ nhớ của vLLM
+vLLM được thiết kế để phục vụ một mô hình cố định. ES lại đổi trọng số sau mỗi biến thể. Nếu HeteroES giữ một mô hình riêng để thêm nhiễu rồi chép sang vLLM, GPU phải chứa thêm một bản mô hình và tốn thời gian chép.
+Nhóm giải quyết bằng cách cho HeteroES làm việc trực tiếp trên vùng nhớ của vLLM. vLLM gộp một số ma trận để chạy nhanh, ví dụ ba ma trận truy vấn, khóa và giá trị thành một. HeteroES tìm đúng các hàng ứng với từng ma trận gốc và tạo một khung nhìn (view) vào đó ([[h:view]]). Mọi thao tác thêm nhiễu, khôi phục, cập nhật và tính mã băm tác động ngay lên dữ liệu vLLM đang dùng.
+!view|Ánh xạ tham số của mô hình vào bộ nhớ của vLLM|15.3
+Một số mô hình, như Qwen3.5, có vài tensor nhỏ được vLLM giữ ở FP32. HeteroES giữ bản FP16 làm chuẩn và chép sang vLLM trước mỗi lần sinh câu trả lời. Nếu gặp một tensor không khớp tên, kích thước hoặc kiểu số, chương trình từ chối chạy thay vì chạy sai.
+### Những điều chỉnh đi kèm
+vLLM thường giữ lại kết quả tính của phần đầu câu hỏi để dùng cho lần sau. Khi trọng số đã đổi, kết quả cũ không còn đúng, nên HeteroES tắt chức năng này. Việc xếp lô câu hỏi để vLLM tự quyết định theo bộ nhớ còn trống. Nhờ đó, máy ít bộ nhớ vẫn chạy được, chỉ chậm hơn.
+Khi coordinator và worker ở chung một GPU, hai bên phải chia bộ nhớ. Mặc định, worker dùng 60% bộ nhớ GPU, coordinator dùng một phần nhỏ hơn. Cách chia này phù hợp với mô hình nhỏ. Với mô hình lớn, coordinator cần một GPU khác hoặc phải chạy trên CPU.
+## Điểm lưu và khôi phục
+### Tạo điểm lưu
+Sau mỗi 10 thế hệ, coordinator tạo một điểm lưu gồm trọng số, bản sao sổ cái và cấu hình. Điểm lưu được tải về kho của lab trong lúc thế hệ tiếp theo đang chạy, nên không làm huấn luyện phải dừng chờ ([[h:ckpt]]). Lab tính lại mã băm của từng tệp. Chỉ khi mọi mã đều khớp, điểm lưu mới được đánh dấu là dùng được.
+!ckpt|Tạo điểm lưu và các cách dùng lại|15.3
+Lab giữ ba điểm lưu gần nhất và điểm lưu cuối cùng của lần chạy. Người dùng có thể thay đổi chu kỳ và số lượng. Chu kỳ ngắn giúp mất ít công hơn khi có sự cố, nhưng tốn thời gian ghi đĩa và dung lượng.
+### Dùng lại điểm lưu
+Điểm lưu phục vụ ba việc.
+- **Tạm dừng rồi chạy tiếp.** Khi người dùng tạm dừng, hệ thống làm xong thế hệ hiện tại, tạo điểm lưu và trả GPU. Lúc chạy tiếp, lần chạy bắt đầu từ đúng thế hệ kế tiếp.
+- **Tạo lần chạy mới từ kết quả cũ.** Người dùng chọn một điểm lưu, hệ thống kiểm tra mã băm rồi dùng nó làm mô hình ban đầu. Các thí nghiệm ở mục 5.8 dùng chức năng này. Đây cũng là cách cứu một lần chạy khi máy coordinator hỏng hẳn.
+- **Xuất mô hình.** Trọng số được ghép lại theo định dạng Hugging Face để dùng ở chương trình khác.
+Nếu chỉ chương trình coordinator dừng mà máy vẫn còn, hệ thống không cần đến điểm lưu. Coordinator được khởi động lại một lần và tiếp tục từ sổ cái trên máy như mục 3.6.4. Nếu nó dừng lần thứ hai, lần chạy được đánh dấu là lỗi để người dùng xem nguyên nhân. Cơ sở dữ liệu của Lab Server cũng được sao lưu mỗi giờ.
+## Cách sử dụng
+### Làm thí nghiệm bằng notebook
+Người nghiên cứu có thể làm trọn một thí nghiệm trong notebook. [[b:notebook]] ghi các bước của notebook Countdown đi kèm dự án. Người dùng có thể chọn một trong tám hàm chấm có sẵn hoặc tự viết hàm bằng Python.
+=notebook|Các bước làm thí nghiệm trong notebook Countdown|1.6,6.2,7.7
+|Bước|Thao tác|Điều cần kiểm tra
+|1|Tạo dữ liệu và chia ba tập|Không có câu trùng giữa các tập
+|2|Thử hàm chấm trên vài câu mẫu|Câu đúng, câu sai và câu sai định dạng có điểm như mong muốn
+|3|Chọn mô hình và nhóm máy|Đúng phiên bản mô hình, máy đã được duyệt
+|4|Đặt số biến thể, số thế hệ, số từ tối đa|Vừa với bộ nhớ và thời gian có được
+|5|Gửi lên lab và lưu mã lần chạy|Gửi lại cùng cấu hình trả về đúng mã cũ
+|6|Theo dõi, rồi chấm trên tập kiểm tra|So mô hình trước và sau trên cùng các câu
+Dữ liệu được chia thành ba tập. Tập huấn luyện dùng để chấm biến thể. Tập kiểm định dùng để chọn thế hệ tốt nhất. Tập kiểm tra chỉ được chấm ở cuối, để kết quả không bị ảnh hưởng bởi việc lựa chọn.
+### Theo dõi trên web
+Trang chi tiết của một lần chạy cho thấy điểm từng thế hệ, máy nào đang làm việc, các lần giao lại và kết quả chấm lại ([[h:web]]). Người dùng có thể tạm dừng, hủy, thêm máy và tải kết quả ngay trên trang này. Giao diện có tiếng Việt và tiếng Anh.
+Ngoài trang này, giao diện web có trang so sánh nhiều lần chạy trên cùng biểu đồ, trang danh sách máy GPU, trang quản lý không gian làm việc và trang vận hành dành cho quản trị viên. Chủ máy có trang riêng để xem máy của mình đang làm việc cho thí nghiệm nào và bật hoặc tắt đóng góp.
+!web|Trang chi tiết một thí nghiệm trên giao diện web|11.2
+## Kiểm thử
+### Kiểm thử phần lõi
+Phần lõi có bộ kiểm thử tự động cho phép tính nhiễu, bước cập nhật, sổ cái và xử lý sự cố. Nhiều kiểm thử dựng lại đúng các tình huống ở mục 3.6, ví dụ gửi trùng một kết quả hoặc dừng coordinator ngay sau khi ghi bản ghi.
+Để biết bộ kiểm thử có bắt được lỗi hay không, nhóm cố ý cài lỗi nhỏ vào một bản sao của chương trình, ví dụ đổi dấu một phép so sánh, rồi chạy lại. Mỗi lỗi cài vào phải làm ít nhất một kiểm thử thất bại.
+### Kiểm thử cách sử dụng
+Nhóm chạy 17 notebook gồm 130 ô mã trên CPU để kiểm tra các hướng dẫn chạy được từ đầu đến cuối. Năm kịch bản gửi thí nghiệm cũng được thử với thiết bị mô phỏng: gửi lại cùng cấu hình luôn trả về mã lần chạy cũ, không tạo thí nghiệm trùng.
+Các kiểm thử này chỉ xác nhận phần mềm hoạt động đúng. Tốc độ, khả năng chịu gián đoạn và chất lượng học được đo riêng trên GPU thật ở Chương 5.

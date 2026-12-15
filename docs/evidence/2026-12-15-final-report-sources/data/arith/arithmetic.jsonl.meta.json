@@ -1,0 +1,6 @@
+{
+  "fileSha256": "7b27fef59c4b16ef8e5889ef5fd5fcf5b55810046524b05d1d370e9f1995cb6b",
+  "generator": "build_arithmetic_dataset.py",
+  "rows": 3000,
+  "seed": 20261124
+}

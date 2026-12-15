@@ -1,0 +1,37 @@
+{
+  "model": {
+    "path": "models/after-pilot1b",
+    "id": "Qwen/Qwen2.5-0.5B-Instruct+pilot1b-g39"
+  },
+  "data": {
+    "path": "arithmetic.jsonl",
+    "promptField": "prompt",
+    "batchSize": 32,
+    "batchSeed": 11,
+    "splitSeed": 42
+  },
+  "weightSpace": {
+    "kind": "full"
+  },
+  "sigma": {
+    "kind": "constant",
+    "initial": 0.001,
+    "minimum": 0.001
+  },
+  "antithetic": false,
+  "maxNewTokens": 24,
+  "systemPrompt": null,
+  "population": 32,
+  "generations": 40,
+  "alpha": 0.00025,
+  "coefficientRule": "zscore@1",
+  "scorer": {
+    "kind": "declarative",
+    "name": "boxed-number",
+    "version": 1,
+    "config": {
+      "answerField": "answer",
+      "formatReward": 0.1
+    }
+  }
+}

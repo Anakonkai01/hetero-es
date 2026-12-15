@@ -1,0 +1,36 @@
+{
+  "direction": "B minus A",
+  "count": 300,
+  "rowsHash": "5b4b03ee4da072094bc68cba9459f951fcf33a9a960c6dc15b402aa15ca6900e",
+  "scorer": {
+    "codeSha256": null,
+    "config": {
+      "answerField": "answer",
+      "formatReward": 0.1
+    },
+    "kind": "declarative",
+    "name": "boxed-number",
+    "version": 1
+  },
+  "generationA": -1,
+  "generationB": 39,
+  "meanA": 0.3446666666666667,
+  "meanB": 0.658,
+  "difference": 0.31333333333333335,
+  "successDefinition": "score == 1",
+  "fixed": 96,
+  "broke": 5,
+  "bothCorrect": 90,
+  "bothWrong": 109,
+  "mcnemarExactP": 6.584107007480777e-23,
+  "bootstrapCI": [
+    0.26166666666666666,
+    0.36766666666666664
+  ],
+  "bootstrap": {
+    "method": "paired-percentile",
+    "confidence": 0.95,
+    "resamples": 10000,
+    "seed": 11
+  }
+}

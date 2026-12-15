@@ -1,0 +1,20 @@
+#* PHỤ LỤC A. NGUỒN SỐ LIỆU
+Các số liệu trong báo cáo được lấy từ hồ sơ thí nghiệm gốc, không chép lại từ các bản nháp. Hồ sơ nằm trong kho mã nguồn của đề tài (địa chỉ ở Phụ lục B): nhánh evidence-archive giữ các bản ghi đo, nhánh main giữ chương trình và notebook. Trong [[b:sources]], tên thư mục ở các dòng có ghi ngày là thư mục con của docs/evidence trên nhánh evidence-archive.
+=sources|Nguồn của các số liệu chính|7.0,8.5
+|Số liệu|Nơi lưu
+|Hai máy qua Wi-Fi; kiểm tra mã băm trên ba loại GPU (mục 3.3, 5.1 đến 5.4)|2026-12-10-mixed-gpu-qwen35-decoders
+|Thêm RTX 3060; mất kết nối; câu trả lời khi đổi GPU (mục 5.4, 5.6, 5.7)|2026-12-12-vllm-mixed-3060: throughput.json, recovery.json
+|Ghép một đến bốn GPU; đổi số GPU; sai số BF16; GRPO (mục 1.1, 2.2, 5.4 đến 5.6)|2026-12-03-original-es-comparison
+|Chạy dài 600 thế hệ; cố ý gây lỗi (mục 5.7)|2026-10-23-overnight
+|Countdown Qwen2.5-1.5B (mục 5.8)|Nhánh main: runtime/notebooks/experiments/results/e4-countdown-qwen15.json
+|Countdown Qwen2.5-0.5B; phép nhân (mục 5.8)|Thư mục dữ liệu kèm báo cáo: countdown-report.json, arith
+|GSM8K; phép nhân với SmolLM2 (mục 5.8)|Nhánh main: runtime/notebooks/experiments/v1/results
+#* PHỤ LỤC B. HƯỚNG DẪN CHẠY LẠI
+**Chạy thử không cần GPU.** Cần máy có Git và uv. Các lệnh sau tải mã nguồn, cài gói và mở notebook chạy trên CPU:
+`git clone --depth 1 https://github.com/Anakonkai01/hetero-es.git
+`cd hetero-es
+`uv venv -p 3.12 .venv-demo
+`uv pip install -p .venv-demo -e "runtime[demo]"
+`.venv-demo/bin/jupyter lab runtime/notebooks/16-cpu.ipynb
+**Chạy trên lab có GPU.** Cài Lab Server trên một máy Linux, cài ứng dụng Worker trên từng máy GPU rồi duyệt máy trên giao diện web. Sau đó mở notebook 13-countdown.ipynb, điền địa chỉ lab và gửi thí nghiệm. Hướng dẫn từng bước nằm trong thư mục docs/guides của kho mã nguồn.
+**Lặp lại phép đo tốc độ.** Dùng cấu hình ở Chương 5: mô hình Qwen2.5-0.5B-Instruct, bài toán Countdown, 30 biến thể, 200 câu, tối đa 512 từ, σ = 0,001, α = 0,0005. Bỏ thế hệ đầu khi tính trung bình. Thời gian phụ thuộc GPU, mạng và phiên bản thư viện, nên số đo trên máy khác có thể khác báo cáo.

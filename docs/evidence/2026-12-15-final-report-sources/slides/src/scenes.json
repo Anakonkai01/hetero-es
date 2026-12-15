@@ -1,0 +1,281 @@
+[
+ [
+  7,
+  "From a notebook to a checkpoint",
+  "Countdown   •   build an expression using each input number exactly once.",
+  [
+   "D",
+   [
+    [
+     "2, 3, 4",
+     "Input numbers"
+    ],
+    [
+     "14",
+     "Target"
+    ],
+    [
+     "2 + 3 × 4",
+     "A valid expression"
+    ]
+   ]
+  ],
+  "NOTEBOOK   /   OFFLINE EXAMPLE"
+ ],
+ [
+  8,
+  "Open 13-countdown.ipynb",
+  "The tutorial runs locally until we explicitly connect, download and submit.",
+  [
+   "W",
+   "file:///home/pc5070ti/projects/heteroes/.scratch/series/visual/launcher.png",
+   [
+    18,
+    364,
+    304,
+    275
+   ]
+  ],
+  "NOTEBOOK   /   OFFLINE EXAMPLE"
+ ],
+ [
+  9,
+  "Define a task that can be scored",
+  "The model sees a prompt. The scorer also gets the allowed numbers and the target.",
+  [
+   "C",
+   "13-countdown.ipynb   /   b13-02",
+   "rows = []\nfor n in range(2,26):\n    nums, target = f\"{n},3,4\", n+3*4\n    prompt = (f\"Dùng từng số trong {nums} đúng một lần để được {target}. \"\n              \"Chỉ dùng + - * / và ngoặc. Đặt biểu thức trong <answer>...</answer>.\")\n    rows.append({\"prompt\":prompt,\"nums\":nums,\"target\":target})\nprint(rows[0])"
+  ],
+  "NOTEBOOK   /   OFFLINE EXAMPLE"
+ ],
+ [
+  9,
+  "Check the scorer before using a GPU",
+  "The correct expression earns 1. A well-formed but invalid answer earns 0.1.",
+  [
+   "W",
+   "file:///home/pc5070ti/projects/heteroes/.scratch/series/visual/b13-04.png",
+   [
+    370,
+    250,
+    1030,
+    325
+   ]
+  ],
+  "NOTEBOOK   /   OFFLINE EXAMPLE"
+ ],
+ [
+  9,
+  "Prepare a lab connection",
+  "Use your own workspace. In this recording the connection switch stays off.",
+  [
+   "C",
+   "13-countdown.ipynb   /   b13-05",
+   "DUNG_LAB = False\nLAB_URL = \"https://lab.heteroes.site\"\nWORKSPACE = \"\"\nlab = None\nif DUNG_LAB:\n    if not WORKSPACE.strip():\n        raise ValueError(\"Điền tên hoặc ID workspace để tránh chọn nhầm.\")\n    lab = Lab.connect(LAB_URL, workspace=WORKSPACE.strip())\n"
+  ],
+  "NOTEBOOK   /   OFFLINE EXAMPLE"
+ ],
+ [
+  9,
+  "Preview the training budget",
+  "8 candidates × 3 generations × up to 8 prompts = up to 192 training responses.",
+  [
+   "C",
+   "13-countdown.ipynb   /   b13-07",
+   "args = ESConfig(model=model, dataset=data, decoder=DECODER, population=8, generations=3,\n                batch_size=batch, sigma=0.001, alpha=0.0005, coefficient_rule=\"centered-rank@1\",\n                max_new_tokens=128, validation_interval=1, backup_interval=1)\ntrainer = ESTrainer(args, scorer=scorer, code_dir=work / \"code\")\nspec = trainer.lab_spec(name=NAME)\nassert \"evalChunk\" not in spec and \"evalChunks\" not in spec\nprint(\"Lượt trả lời train\", args.population * args.generations * batch)\n"
+  ],
+  "NOTEBOOK   /   OFFLINE EXAMPLE"
+ ],
+ [
+  9,
+  "Choose the coordinator and workers",
+  "For a new request, select approved devices and leave RUN_ID empty.",
+  [
+   "C",
+   "13-countdown.ipynb   /   b13-08",
+   "GUI = False\nRUN_ID = \"\"\nCOORDINATOR = \"\"\nWORKERS = []\nreceipt = work / \"submit\"\nrun = None\nif GUI and RUN_ID:\n    raise ValueError(\"Chọn một việc, gửi mới hoặc mở ID có sẵn.\")\n"
+  ],
+  "NOTEBOOK   /   OFFLINE EXAMPLE"
+ ],
+ [
+  10,
+  "Submit once and keep the run ID",
+  "Submission is shown in code. This clip launches no GPU job. Keep the receipt to reopen the run.",
+  [
+   "C",
+   "13-countdown.ipynb   /   b13-08",
+   "elif GUI:\n    if lab is None or not model.manifest or not COORDINATOR or not WORKERS:\n        raise ValueError(\"Cần phiên lab, mô hình thật và các máy được phép dùng.\")\n    run = trainer.submit(lab, coordinator=COORDINATOR, workers=WORKERS, name=NAME,\n                         directory=receipt, qualify=True)\nif run is not None:\n    print(run.id, run.url, run.status())\n"
+  ],
+  "NOTEBOOK   /   OFFLINE EXAMPLE"
+ ],
+ [
+  8,
+  "Follow a run on the lab website",
+  "This separate interface example shows completed generations and scores.",
+  [
+   "W",
+   "file:///home/pc5070ti/projects/heteroes/.scratch/checks-course-53dcaa0c/web-pages/vi-light-1440/experiment-monitor.png",
+   [
+    278,
+    426,
+    1112,
+    293
+   ]
+  ],
+  "LAB INTERFACE   /   TEST DATA"
+ ],
+ [
+  9,
+  "Look inside a generation",
+  "Expand a row to inspect a candidate, its seed, device and reward.",
+  [
+   "W",
+   "file:///home/pc5070ti/projects/heteroes/.scratch/checks-course-53dcaa0c/web-pages/vi-light-1440/experiment-results.png",
+   [
+    264,
+    404,
+    1124,
+    372
+   ]
+  ],
+  "LAB INTERFACE   /   TEST DATA"
+ ],
+ [
+  9,
+  "Read completed work by device",
+  "Check partialTimeline before interpreting device totals. An abbreviated history may omit tasks.",
+  [
+   "C",
+   "13-countdown.ipynb   /   b13-09",
+   "else:\n    if THEO_DOI:\n        run.watch(every=5)\n    summary = run.results()\nprint(summary[\"status\"], \"· việc đã xong\", summary[\"completedPerDevice\"])\nif summary[\"partialTimeline\"]:\n    print(\"Lịch sử bị rút gọn. Cần ledger trên coordinator để đếm đầy đủ.\")\nfor g in summary[\"generations\"]:\n    print(g[\"generation\"] + 1, \"· trung bình\", g[\"rewardMean\"], \"· tốt nhất\", g[\"rewardBest\"])\n"
+  ],
+  "NOTEBOOK   /   OFFLINE EXAMPLE"
+ ],
+ [
+  9,
+  "Switch to an actual completed run",
+  "This run used a larger model and budget than the tutorial. The next results come from it.",
+  [
+   "D",
+   [
+    [
+     "1.5B",
+     "Qwen2.5 Instruct"
+    ],
+    [
+     "32 × 32",
+     "Candidates × prompts"
+    ],
+    [
+     "384",
+     "Maximum new tokens"
+    ]
+   ]
+  ],
+  "COMPLETED RUN   /   COUNTDOWN"
+ ],
+ [
+  11,
+  "Four GPUs shared the last 100 generations",
+  "The two RTX 3060 cards completed 531 of 3,200 candidates. Faster cards pulled more work.",
+  [
+   "B",
+   [
+    [
+     "5070 Ti · A",
+     "1328"
+    ],
+    [
+     "5070 Ti · B",
+     "1341"
+    ],
+    [
+     "3060 · A",
+     "255"
+    ],
+    [
+     "3060 · B",
+     "276"
+    ]
+   ]
+  ],
+  "COMPLETED RUN   /   COUNTDOWN"
+ ],
+ [
+  10,
+  "Choose on validation data",
+  "Among the saved points, generation 210 had the highest validation score.",
+  [
+   "B",
+   [
+    [
+     "Base",
+     "0.0968"
+    ],
+    [
+     "Gen 49",
+     "0.1496"
+    ],
+    [
+     "Gen 110",
+     "0.1712"
+    ],
+    [
+     "Gen 160",
+     "0.1828"
+    ],
+    [
+     "Gen 210",
+     "0.2008"
+    ]
+   ]
+  ],
+  "COMPLETED RUN   /   COUNTDOWN"
+ ],
+ [
+  10,
+  "Check the selected model on held-out tasks",
+  "On the same 250 test puzzles, 29 changed from wrong to right and 2 changed from right to wrong.",
+  [
+   "D",
+   [
+    [
+     "4 / 250",
+     "Base model"
+    ],
+    [
+     "31 / 250",
+     "Selected model"
+    ],
+    [
+     "+27",
+     "Net gain"
+    ]
+   ]
+  ],
+  "COMPLETED RUN   /   COUNTDOWN"
+ ],
+ [
+  10,
+  "Reference a verified checkpoint",
+  "Notebook 11 illustrates the API with sample IDs. Pass a specific point ID after validation.",
+  [
+   "C",
+   "11-checkpoint.ipynb   /   b11-04",
+   "POINT_ID = \"\"\nif lab is None:\n    validation_by_point = {\"a\"*32:0.75, \"b\"*32:0.5}\n    ready = [p for p in points if p[\"status\"]==\"READY\" and p[\"pointId\"] in validation_by_point]\n    POINT_ID = max(ready, key=lambda p:(validation_by_point[p[\"pointId\"]], -p[\"generation\"]))[\"pointId\"]\n"
+  ],
+  "CHECKPOINT API   /   ILLUSTRATIVE IDS"
+ ],
+ [
+  9,
+  "Start a separate continuation",
+  "Set continue_from to the verified reference. The lab can keep the weights on its private network.",
+  [
+   "C",
+   "11-checkpoint.ipynb   /   b11-07",
+   "args = ESConfig(model=model, dataset=data, population=8, generations=3, batch_size=8,\n                weight_space={\"kind\":\"full\"}, alpha=0.00025, max_new_tokens=32, continue_from=reference)\ntrainer = ESTrainer(args, scorer=scorer)\nassert trainer.lab_spec()[\"continueFrom\"] == reference\nGUI_TIEP = False\n"
+  ],
+  "CHECKPOINT API   /   ILLUSTRATIVE IDS"
+ ]
+]

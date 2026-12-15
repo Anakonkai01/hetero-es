@@ -1,0 +1,638 @@
+{
+"attempts": [
+{
+"gen": 0,
+"cand": 0,
+"attempt": 1,
+"worker": "w5070",
+"start": 0.0,
+"end": 1.04,
+"accepted": true,
+"committed": 1.04
+},
+{
+"gen": 0,
+"cand": 1,
+"attempt": 1,
+"worker": "w3060",
+"start": 0.01,
+"end": null,
+"accepted": false,
+"committed": 61.18
+},
+{
+"gen": 0,
+"cand": 2,
+"attempt": 1,
+"worker": "w5070",
+"start": 1.07,
+"end": 2.07,
+"accepted": true,
+"committed": 2.07
+},
+{
+"gen": 0,
+"cand": 3,
+"attempt": 1,
+"worker": "w5070",
+"start": 2.09,
+"end": 3.09,
+"accepted": true,
+"committed": 3.09
+},
+{
+"gen": 0,
+"cand": 4,
+"attempt": 1,
+"worker": "w5070",
+"start": 3.11,
+"end": 4.11,
+"accepted": true,
+"committed": 4.11
+},
+{
+"gen": 0,
+"cand": 5,
+"attempt": 1,
+"worker": "w5070",
+"start": 4.12,
+"end": 5.01,
+"accepted": true,
+"committed": 5.01
+},
+{
+"gen": 0,
+"cand": 6,
+"attempt": 1,
+"worker": "w5070",
+"start": 5.02,
+"end": 6.01,
+"accepted": true,
+"committed": 6.01
+},
+{
+"gen": 0,
+"cand": 7,
+"attempt": 1,
+"worker": "w5070",
+"start": 6.03,
+"end": 6.96,
+"accepted": true,
+"committed": 6.96
+},
+{
+"gen": 0,
+"cand": 8,
+"attempt": 1,
+"worker": "w5070",
+"start": 6.98,
+"end": 7.97,
+"accepted": true,
+"committed": 7.97
+},
+{
+"gen": 0,
+"cand": 9,
+"attempt": 1,
+"worker": "w5070",
+"start": 7.98,
+"end": 8.98,
+"accepted": true,
+"committed": 8.98
+},
+{
+"gen": 0,
+"cand": 10,
+"attempt": 1,
+"worker": "w5070",
+"start": 9.0,
+"end": 10.01,
+"accepted": true,
+"committed": 10.01
+},
+{
+"gen": 0,
+"cand": 11,
+"attempt": 1,
+"worker": "w5070",
+"start": 10.02,
+"end": 11.04,
+"accepted": true,
+"committed": 11.04
+},
+{
+"gen": 0,
+"cand": 12,
+"attempt": 1,
+"worker": "w5070",
+"start": 11.06,
+"end": 12.03,
+"accepted": true,
+"committed": 12.03
+},
+{
+"gen": 0,
+"cand": 13,
+"attempt": 1,
+"worker": "w5070",
+"start": 12.04,
+"end": 13.03,
+"accepted": true,
+"committed": 13.03
+},
+{
+"gen": 0,
+"cand": 14,
+"attempt": 1,
+"worker": "w5070",
+"start": 13.04,
+"end": 14.03,
+"accepted": true,
+"committed": 14.03
+},
+{
+"gen": 0,
+"cand": 15,
+"attempt": 1,
+"worker": "w5070",
+"start": 14.04,
+"end": 15.03,
+"accepted": true,
+"committed": 15.03
+},
+{
+"gen": 0,
+"cand": 16,
+"attempt": 1,
+"worker": "w5070",
+"start": 15.05,
+"end": 16.02,
+"accepted": true,
+"committed": 16.02
+},
+{
+"gen": 0,
+"cand": 17,
+"attempt": 1,
+"worker": "w5070",
+"start": 16.04,
+"end": 17.04,
+"accepted": true,
+"committed": 17.04
+},
+{
+"gen": 0,
+"cand": 18,
+"attempt": 1,
+"worker": "w5070",
+"start": 17.05,
+"end": 18.04,
+"accepted": true,
+"committed": 18.04
+},
+{
+"gen": 0,
+"cand": 19,
+"attempt": 1,
+"worker": "w5070",
+"start": 18.05,
+"end": 19.04,
+"accepted": true,
+"committed": 19.04
+},
+{
+"gen": 0,
+"cand": 1,
+"attempt": 2,
+"worker": "w5070",
+"start": 60.11,
+"end": 61.18,
+"accepted": true,
+"committed": 61.18
+},
+{
+"gen": 1,
+"cand": 0,
+"attempt": 1,
+"worker": "w5070",
+"start": 67.25,
+"end": 68.39,
+"accepted": true,
+"committed": 68.39
+},
+{
+"gen": 1,
+"cand": 1,
+"attempt": 1,
+"worker": "w5070",
+"start": 68.4,
+"end": 69.38,
+"accepted": true,
+"committed": 69.38
+},
+{
+"gen": 1,
+"cand": 2,
+"attempt": 1,
+"worker": "w5070",
+"start": 69.39,
+"end": 70.35,
+"accepted": true,
+"committed": 70.35
+},
+{
+"gen": 1,
+"cand": 3,
+"attempt": 1,
+"worker": "w5070",
+"start": 70.37,
+"end": 71.32,
+"accepted": true,
+"committed": 71.32
+},
+{
+"gen": 1,
+"cand": 4,
+"attempt": 1,
+"worker": "w5070",
+"start": 71.34,
+"end": 72.25,
+"accepted": true,
+"committed": 72.25
+},
+{
+"gen": 1,
+"cand": 5,
+"attempt": 1,
+"worker": "w5070",
+"start": 72.26,
+"end": 73.2,
+"accepted": true,
+"committed": 73.2
+},
+{
+"gen": 1,
+"cand": 6,
+"attempt": 1,
+"worker": "w5070",
+"start": 73.21,
+"end": 74.21,
+"accepted": true,
+"committed": 74.21
+},
+{
+"gen": 1,
+"cand": 7,
+"attempt": 1,
+"worker": "w5070",
+"start": 74.23,
+"end": 75.19,
+"accepted": true,
+"committed": 75.19
+},
+{
+"gen": 1,
+"cand": 8,
+"attempt": 1,
+"worker": "w5070",
+"start": 75.2,
+"end": 76.19,
+"accepted": true,
+"committed": 76.19
+},
+{
+"gen": 1,
+"cand": 9,
+"attempt": 1,
+"worker": "w5070",
+"start": 76.2,
+"end": 77.18,
+"accepted": true,
+"committed": 77.18
+},
+{
+"gen": 1,
+"cand": 10,
+"attempt": 1,
+"worker": "w5070",
+"start": 77.19,
+"end": 78.18,
+"accepted": true,
+"committed": 78.18
+},
+{
+"gen": 1,
+"cand": 11,
+"attempt": 1,
+"worker": "w5070",
+"start": 78.21,
+"end": 79.18,
+"accepted": true,
+"committed": 79.18
+},
+{
+"gen": 1,
+"cand": 12,
+"attempt": 1,
+"worker": "w5070",
+"start": 79.2,
+"end": 80.19,
+"accepted": true,
+"committed": 80.19
+},
+{
+"gen": 1,
+"cand": 13,
+"attempt": 1,
+"worker": "w5070",
+"start": 80.21,
+"end": 81.21,
+"accepted": true,
+"committed": 81.21
+},
+{
+"gen": 1,
+"cand": 14,
+"attempt": 1,
+"worker": "w5070",
+"start": 81.22,
+"end": 82.09,
+"accepted": true,
+"committed": 82.09
+},
+{
+"gen": 1,
+"cand": 15,
+"attempt": 1,
+"worker": "w3060",
+"start": 82.05,
+"end": 84.47,
+"accepted": true,
+"committed": 84.47
+},
+{
+"gen": 1,
+"cand": 16,
+"attempt": 1,
+"worker": "w5070",
+"start": 82.1,
+"end": 83.1,
+"accepted": true,
+"committed": 83.1
+},
+{
+"gen": 1,
+"cand": 17,
+"attempt": 1,
+"worker": "w5070",
+"start": 83.12,
+"end": 84.12,
+"accepted": true,
+"committed": 84.12
+},
+{
+"gen": 1,
+"cand": 18,
+"attempt": 1,
+"worker": "w5070",
+"start": 84.15,
+"end": 85.08,
+"accepted": true,
+"committed": 85.08
+},
+{
+"gen": 1,
+"cand": 19,
+"attempt": 1,
+"worker": "w5070",
+"start": 85.09,
+"end": 85.96,
+"accepted": true,
+"committed": 85.96
+},
+{
+"gen": 2,
+"cand": 0,
+"attempt": 1,
+"worker": "w5070",
+"start": 90.81,
+"end": 91.81,
+"accepted": true,
+"committed": 91.81
+},
+{
+"gen": 2,
+"cand": 1,
+"attempt": 1,
+"worker": "w5070",
+"start": 91.83,
+"end": 92.83,
+"accepted": true,
+"committed": 92.83
+},
+{
+"gen": 2,
+"cand": 2,
+"attempt": 1,
+"worker": "w5070",
+"start": 92.88,
+"end": 93.88,
+"accepted": true,
+"committed": 93.88
+},
+{
+"gen": 2,
+"cand": 3,
+"attempt": 1,
+"worker": "w5070",
+"start": 93.9,
+"end": 94.89,
+"accepted": true,
+"committed": 94.89
+},
+{
+"gen": 2,
+"cand": 4,
+"attempt": 1,
+"worker": "w3060",
+"start": 94.78,
+"end": 97.3,
+"accepted": true,
+"committed": 97.3
+},
+{
+"gen": 2,
+"cand": 5,
+"attempt": 1,
+"worker": "w5070",
+"start": 94.91,
+"end": 95.91,
+"accepted": true,
+"committed": 95.91
+},
+{
+"gen": 2,
+"cand": 6,
+"attempt": 1,
+"worker": "w5070",
+"start": 95.92,
+"end": 96.92,
+"accepted": true,
+"committed": 96.92
+},
+{
+"gen": 2,
+"cand": 7,
+"attempt": 1,
+"worker": "w5070",
+"start": 96.93,
+"end": 97.92,
+"accepted": true,
+"committed": 97.92
+},
+{
+"gen": 2,
+"cand": 8,
+"attempt": 1,
+"worker": "w3060",
+"start": 97.32,
+"end": 99.64,
+"accepted": true,
+"committed": 99.64
+},
+{
+"gen": 2,
+"cand": 9,
+"attempt": 1,
+"worker": "w5070",
+"start": 97.94,
+"end": 98.91,
+"accepted": true,
+"committed": 98.91
+},
+{
+"gen": 2,
+"cand": 10,
+"attempt": 1,
+"worker": "w5070",
+"start": 98.92,
+"end": 99.89,
+"accepted": true,
+"committed": 99.89
+},
+{
+"gen": 2,
+"cand": 11,
+"attempt": 1,
+"worker": "w3060",
+"start": 99.67,
+"end": 102.18,
+"accepted": true,
+"committed": 102.18
+},
+{
+"gen": 2,
+"cand": 12,
+"attempt": 1,
+"worker": "w5070",
+"start": 99.91,
+"end": 100.91,
+"accepted": true,
+"committed": 100.91
+},
+{
+"gen": 2,
+"cand": 13,
+"attempt": 1,
+"worker": "w5070",
+"start": 100.94,
+"end": 101.92,
+"accepted": true,
+"committed": 101.92
+},
+{
+"gen": 2,
+"cand": 14,
+"attempt": 1,
+"worker": "w5070",
+"start": 101.93,
+"end": 102.92,
+"accepted": true,
+"committed": 102.92
+},
+{
+"gen": 2,
+"cand": 15,
+"attempt": 1,
+"worker": "w3060",
+"start": 102.22,
+"end": 104.86,
+"accepted": true,
+"committed": 104.86
+},
+{
+"gen": 2,
+"cand": 16,
+"attempt": 1,
+"worker": "w5070",
+"start": 102.93,
+"end": 103.93,
+"accepted": true,
+"committed": 103.93
+},
+{
+"gen": 2,
+"cand": 17,
+"attempt": 1,
+"worker": "w5070",
+"start": 103.96,
+"end": 104.94,
+"accepted": true,
+"committed": 104.94
+},
+{
+"gen": 2,
+"cand": 18,
+"attempt": 1,
+"worker": "w3060",
+"start": 104.89,
+"end": 107.44,
+"accepted": true,
+"committed": 107.44
+},
+{
+"gen": 2,
+"cand": 19,
+"attempt": 1,
+"worker": "w5070",
+"start": 104.96,
+"end": 105.96,
+"accepted": true,
+"committed": 105.96
+}
+],
+"updates": [
+[
+0,
+61.23,
+63.34
+],
+[
+1,
+86.04,
+88.07
+],
+[
+2,
+107.51,
+109.55
+]
+],
+"expiry": [
+[
+"4597220727cc48978b0a841a6de15d36/g0/c1",
+1,
+60.11
+]
+]
+}

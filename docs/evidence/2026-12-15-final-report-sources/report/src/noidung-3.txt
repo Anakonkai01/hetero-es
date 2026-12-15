@@ -1,0 +1,166 @@
+# THỰC NGHIỆM VÀ ĐÁNH GIÁ
+## Cách thực nghiệm
+### Những gì được đo
+Chương này có hai phần. Phần đầu (mục 5.2 đến 5.7) đo những điểm HeteroES làm tốt hơn ES at Scale khi chạy trên máy cá nhân: tốc độ trên các máy khác loại, lượng dữ liệu qua mạng, khả năng dùng nhiều nền tảng và chịu gián đoạn. Phần sau (mục 5.8) báo cáo kết quả huấn luyện trên ba bài toán.
+Thời gian được tính bằng giây cho một thế hệ, từ lúc mở thế hệ đến lúc có mô hình mới. Số càng nhỏ càng tốt. Trong các phép đo tốc độ, HeteroES dùng bộ suy luận vLLM, trừ khi ghi rõ là dùng bộ nghiêm ngặt. Thế hệ đầu tiên có thêm thời gian khởi động, nên khi so tốc độ với vLLM, báo cáo dùng các thế hệ sau.
+### Thiết bị và cấu hình
+[[b:gpus]] liệt kê các GPU đã dùng. [[b:config]] ghi cấu hình của phép đo tốc độ, giống nhau cho cả hai hệ thống.
+=gpus|Các GPU dùng trong thực nghiệm|4.2,2.6,4.6,4.1
+|GPU|Bộ nhớ|Hệ điều hành|Vai trò
+|RTX 5070 Ti|16 GB|Linux|Máy chính
+|RTX 3060|12 GB|Windows; WSL2 trên Windows|GPU yếu hơn, hai máy
+|RTX 4070 Ti Super|16 GB|Linux|Máy thuê qua Internet
+=config|Cấu hình của phép đo tốc độ|6.2,9.3
+|Thông số|Giá trị
+|Mô hình|Qwen2.5-0.5B-Instruct (Qwen Team, 2024), 494 triệu tham số
+|Bài toán|Countdown
+|Khối lượng mỗi thế hệ|30 biến thể, mỗi biến thể trả lời 200 câu
+|Độ dài tối đa mỗi câu trả lời|512 từ (token)
+|Độ lớn nhiễu σ; tốc độ học α|0,001; 0,0005
+|ES at Scale|Mã nguồn công khai, phiên bản 574a9d13, vLLM 0.11
+|HeteroES|vLLM 0.32 hoặc bộ suy luận nghiêm ngặt
+### Cách chạy ES at Scale trên hai máy
+ES at Scale được viết cho một máy chủ, nên bản gốc không tự chạy được trên hai máy. Tuy vậy, chương trình dùng Ray (Moritz và cộng sự, 2018) để điều khiển các GPU, và Ray có sẵn khả năng nối nhiều máy thành một cụm. Nhóm dựa vào khả năng này để có mốc so sánh.
+- **Nối hai máy thành một cụm Ray.** Máy RTX 5070 Ti chạy Linux. Máy RTX 3060 chạy Linux trong WSL2, vì ES at Scale yêu cầu Linux. Hai máy thấy nhau qua Tailscale.
+- **Sửa hai dòng mã.** Bản gốc luôn tìm cụm Ray và nơi nhận trọng số trên chính máy đang chạy. Nhóm thay hai địa chỉ này bằng địa chỉ của máy RTX 5070 Ti.
+- **Giữ nguyên phần còn lại.** Cách tạo nhiễu, chia việc theo lượt, cập nhật và gửi trọng số đều là của bản gốc. Ở đợt đo chi tiết, nhóm chỉ thêm lệnh ghi thời gian.
+Để biết việc sửa có làm sai chương trình hay không, nhóm so điểm ở thế hệ đầu với lần chạy trên máy chủ có hai RTX 5070 Ti. Cả 15 biến thể do RTX 5070 Ti chấm đều có điểm trùng hoàn toàn. 15 biến thể do RTX 3060 chấm có điểm khác, vì hai loại GPU tạo nhiễu khác nhau từ cùng một seed, như đã nêu ở mục 1.2.
+Phép so này cho biết điều gì xảy ra khi dùng ES at Scale ngoài môi trường mà nó được thiết kế. Nó không đánh giá chương trình này trên một máy chủ.
+## Tốc độ trên hai máy khác loại qua Wi-Fi
+### Kết quả
+Đây là tình huống đề tài nhắm đến: một máy RTX 5070 Ti và một máy RTX 3060 nối qua Wi-Fi. ES at Scale mất 438 đến 567 giây mỗi thế hệ, trung bình 494 giây. HeteroES mất 65 đến 68 giây, tức nhanh hơn khoảng bảy lần.
+Nhóm chạy ES at Scale hai đợt. Đợt đầu có bốn thế hệ, lần lượt mất 442, 438, 457 và 567 giây. Đợt sau có ghi thời gian từng phần, gồm hai thế hệ mất 519 và 541 giây. [[h:two_hosts]] dùng đợt sau vì có đủ chi tiết.
+!two_hosts|Thời gian mỗi thế hệ trên RTX 5070 Ti và RTX 3060 qua Wi-Fi|15
+HeteroES cũng được chạy hai lượt. Các thế hệ sau khởi động mất 67,1 và 64,7 giây ở lượt thứ nhất, 68,2 và 67,4 giây ở lượt thứ hai.
+### ES at Scale chậm vì đâu
+[[b:parts]] tách thời gian của đợt đo chi tiết thành từng phần. Khoảng 71% thời gian dùng để gửi trọng số, và gần 20% là RTX 5070 Ti ngồi chờ RTX 3060. Phần tính toán có ích chỉ chiếm khoảng 10%.
+=parts|Các phần thời gian của ES at Scale trên hai máy (giây)|6.7,2.9,2.9,3.0
+|Phần|Thế hệ 1|Thế hệ 2|Tỉ lệ
+|Gửi trọng số qua mạng|364|389|khoảng 71%
+|RTX 5070 Ti chờ RTX 3060|98|99|khoảng 18,5%
+|Chấm điểm và việc khác|57|54|khoảng 10,5%
+|**Tổng**|**519**|**541**|100%
+HeteroES bỏ được cả hai phần tốn thời gian nhất: không gửi trọng số, và máy nhanh không phải chờ sau từng việc. Ở hai lượt đo trên, RTX 5070 Ti chấm 20 đến 24 biến thể, RTX 3060 chấm phần còn lại.
+Hai hệ thống dùng hai phiên bản vLLM, nên một phần chênh lệch đến từ thư viện. Tuy nhiên, riêng thời gian gửi trọng số của ES at Scale (364 đến 389 giây) đã gấp hơn năm lần cả một thế hệ của HeteroES.
+## Dữ liệu đồng bộ qua mạng
+### Lượng dữ liệu mỗi thế hệ
+[[b:network]] so lượng dữ liệu cần để các máy có cùng mô hình sau mỗi thế hệ. Bản ghi của HeteroES chỉ chứa seed, điểm, hệ số và mã băm nên không lớn lên theo mô hình. Với mô hình lớn hơn, khoảng cách giữa hai cách càng rộng.
+=network|Dữ liệu đồng bộ cho mỗi máy sau một thế hệ|5.7,4.9,4.9
+|Mô hình|ES at Scale (trọng số)|HeteroES (bản ghi)
+|Qwen2.5-0.5B|988 MB|1,9 KB
+|Qwen3.5-4B|khoảng 8,4 GB (tính theo kích thước mô hình)|1,9 KB
+### Lưu lượng thực tế
+Ngoài bản ghi, các máy còn gửi câu trả lời và thông điệp điều khiển. Nhóm đo toàn bộ lưu lượng trên card mạng khi chạy ba GPU. Mỗi máy nhận dưới 1,7 MB và gửi dưới 5,3 MB trong một thế hệ. Con số này gồm cả lưu lượng của chương trình khác trên máy, nên lưu lượng thật của HeteroES còn thấp hơn.
+Ở mức này, mạng gia đình hoặc kết nối qua Internet là đủ. Mô hình ban đầu vẫn phải tải về một lần trước khi chạy.
+## Thêm một GPU yếu hơn
+### Thời gian giảm bao nhiêu
+Phép đo này trả lời câu hỏi thực tế nhất: đã có RTX 5070 Ti, mượn thêm một RTX 3060 thì có đáng không? Nhóm chạy HeteroES ba thế hệ với một GPU, rồi ba thế hệ với hai GPU nối qua Tailscale. Thời gian trung bình của hai thế hệ sau khởi động giảm từ 83,5 xuống 66,1 giây, tức giảm 20,8% ([[h:add_gpu]]).
+!add_gpu|Kết quả khi thêm RTX 3060 vào RTX 5070 Ti|15.3
+RTX 3060 chấm 19 trong 90 biến thể của ba thế hệ. Không cần khai báo tỉ lệ chia, vì tỉ lệ này tự hình thành khi máy rảnh xin việc.
+### So với ES at Scale
+[[b:weakgpu]] ghi thời gian của mỗi hệ thống trước và sau khi thêm RTX 3060. ES at Scale chạy trên hai máy theo cách đã nêu ở mục 5.1.3. Thời gian trên một GPU là trung bình các thế hệ sau khởi động.
+=weakgpu|Thời gian mỗi thế hệ khi thêm một RTX 3060 (giây)|3.4,3.3,5.0,3.8
+|Hệ thống|Chỉ RTX 5070 Ti|Thêm RTX 3060|Thay đổi
+|ES at Scale|104|438 đến 567, trung bình 494|chậm đi 4,7 lần
+|HeteroES|83,5|66,1|nhanh hơn 1,26 lần
+ES at Scale chậm đi vì hai lý do độc lập với nhau.
+- **Chia việc theo lượt.** Mỗi lượt, mỗi GPU chấm một biến thể, rồi cả hai chờ nhau. RTX 5070 Ti xong trong 3 đến 4 giây, còn RTX 3060 cần 9 đến 12 giây. 15 lượt như vậy mất khoảng 150 giây, đã lâu hơn 104 giây khi RTX 5070 Ti làm một mình cả 30 biến thể. Vì thế, dù mạng có nhanh đến đâu, thêm RTX 3060 theo cách này vẫn làm chậm cả hệ thống.
+- **Gửi trọng số.** Sau mỗi thế hệ, 988 MB trọng số đi qua Wi-Fi, mất thêm 364 đến 389 giây. Khoản này phụ thuộc vào mạng. Mạng dây sẽ nhanh hơn, còn Internet có thể chậm hơn.
+HeteroES tránh được cả hai. RTX 3060 chỉ nhận việc mới khi đã xong việc cũ, nên RTX 5070 Ti không phải chờ sau từng việc. RTX 3060 chấm 19 trên 90 biến thể, tức khoảng 21%. RTX 5070 Ti bớt được đúng phần việc này, và thời gian cũng giảm 20,8%. Nói cách khác, gần như toàn bộ công sức của GPU yếu đã chuyển thành thời gian tiết kiệm được.
+Kết quả này không có nghĩa là ES at Scale viết kém. Trên máy chủ thuê có các RTX 5070 Ti giống nhau, chương trình nhanh hơn 1,8 lần khi dùng hai GPU thay vì một. Hai GPU giống nhau gần như không phải chờ nhau, và trọng số không đi qua mạng. Khác biệt trong [[b:weakgpu]] đến từ việc chuyển sang máy khác loại nối qua mạng, đúng tình huống mà đề tài nhắm đến.
+## Nhiều hệ điều hành và nhiều kiểu kết nối
+### Từ một đến bốn GPU
+Nhóm ghép dần các máy khác hệ điều hành và khác cách kết nối vào cùng một lần chạy. Phép đo này dùng bộ suy luận nghiêm ngặt, vì máy Windows không chạy được vLLM và vì nhóm muốn so mã băm với lần chạy một GPU. [[b:platforms]] ghi cấu hình từng lần chạy, [[h:cluster]] ghi thời gian.
+=platforms|Các cấu hình ghép máy|1.7,6.2,4.4,3.2
+|Số GPU|Máy thêm vào|Kết nối|Số biến thể mỗi máy ở thế hệ 1
+|1|RTX 5070 Ti, Linux|Tại chỗ|30
+|2|RTX 3060, Windows|Cloudflare Tunnel|25 / 5
+|3|RTX 3060, WSL2|Tailscale|19 / 5 / 6
+|4|RTX 4070 Ti Super, Linux, máy thuê|Cloudflare Tunnel|16 / 3 / 5 / 6
+!cluster|Thời gian mỗi thế hệ khi ghép từ một đến bốn GPU|14.3
+Với bốn GPU thuộc ba thế hệ phần cứng, thời gian giảm từ 386 giây xuống 213 và 190 giây, tức nhanh hơn 1,8 đến 2,0 lần. Mỗi GPU thêm vào đều giúp giảm thời gian, dù yếu hơn máy chính và nằm ở mạng khác.
+### Mô hình thu được
+Ở cả bốn cấu hình, mã băm của mô hình sau thế hệ 1 trùng nhau. Ba cấu hình nhiều GPU chạy thêm thế hệ 2 và cũng trùng với lần chạy tham chiếu trên một GPU. Nghĩa là dùng một máy hay bốn máy, Linux hay Windows, mạng riêng hay Internet, mô hình cuối cùng giống nhau từng bit.
+Nhóm chưa chạy ES at Scale trên Windows. Tài liệu của chương trình này ghi Linux là yêu cầu bắt buộc, và điểm khởi chạy được viết cho một máy chủ.
+## Kết quả khi số GPU thay đổi
+### Cùng cấu hình, khác số GPU
+Trong phòng lab, số GPU rảnh thay đổi từng ngày. Câu hỏi đặt ra là chạy lại cùng một thí nghiệm với số GPU khác thì kết quả có giữ nguyên không. Nhóm chạy cả hai hệ thống trên máy chủ thuê có bốn RTX 5070 Ti, lần lượt với một, hai và bốn GPU ([[b:repro]]).
+=repro|So với lần chạy một GPU, kết quả thay đổi thế nào|5.1,5.2,5.2
+|So sánh|ES at Scale: số điểm khác (trên 30 biến thể, ba thế hệ)|HeteroES, bộ nghiêm ngặt: mã băm mô hình
+|Một GPU, chạy lại|0; 0; 0|Trùng
+|Hai GPU|29; 30; 28|Trùng
+|Bốn GPU|29; 30; 30|Trùng
+ES at Scale lặp lại được kết quả khi giữ nguyên số GPU. Khi đổi số GPU, gần như mọi điểm số đều đổi, nên mô hình thu được cũng khác. Với HeteroES dùng bộ nghiêm ngặt, mô hình giống nhau từng bit. Bảng này nói về khả năng lặp lại thí nghiệm, không có nghĩa là ES at Scale học kém hơn.
+### Khi dùng vLLM
+Với vLLM, HeteroES vẫn giữ mọi máy cùng một mô hình, nhưng câu trả lời có thể đổi khi một biến thể chuyển sang loại GPU khác. Nhóm so hai lần chạy ở cùng thế hệ. Trong 26 biến thể được chấm trên cùng loại GPU, không câu nào trong 5.200 câu trả lời thay đổi. Trong bốn biến thể chuyển từ RTX 5070 Ti sang RTX 3060, 278 trên 800 câu trả lời khác đi và cả bốn điểm số thay đổi.
+Vì vậy, người dùng nên chọn vLLM khi cần nhanh, và chọn bộ nghiêm ngặt khi cần chạy lại ra đúng mô hình cũ. Với bộ nghiêm ngặt, RTX 3060 và RTX 5070 Ti cho cùng 6.000 trên 6.000 câu trả lời. Trong cả hai trường hợp, sổ cái luôn cho phép dựng lại đúng mô hình đã huấn luyện.
+## Khi một máy mất kết nối
+### Diễn biến một lần mất kết nối
+Nhóm cố ý ngắt RTX 3060 ngay sau khi nó nhận việc. [[h:fault]] vẽ lại diễn biến từ sổ cái của lần chạy đó.
+Sau 60 giây không nhận được tín hiệu, việc đang dở được giao cho RTX 5070 Ti và hoàn thành 1,1 giây sau đó. RTX 3060 quay lại, tự dựng lại mô hình hiện tại và chấm thêm sáu biến thể. Cả lần chạy có 60 biến thể, 61 lần giao việc và đúng 60 kết quả được tính. Không biến thể nào bị mất hay bị tính hai lần.
+!fault|Diễn biến khi RTX 3060 mất kết nối rồi quay lại|15.3
+Phần chậm nhất là 60 giây chờ. Đây là thời hạn giữ việc, người dùng có thể đặt ngắn hơn. Thời hạn quá ngắn lại dễ giao nhầm việc của một máy chỉ bị chậm mạng.
+### Các phép thử khác
+[[b:faults]] tóm tắt các phép thử độ ổn định khác. Ở mọi trường hợp, lần chạy hoàn tất và chuỗi mô hình đúng với sổ cái.
+=faults|Các phép thử độ ổn định|5.4,5.2,4.9
+|Phép thử|Quy mô|Kết quả
+|Một máy rời đi rồi vào lại|3 GPU, 2 thế hệ|Mô hình trùng với lần chạy một GPU
+|Cố ý gây nhiều loại lỗi|80 thế hệ|Đủ 80 thế hệ; 99/99 lần chấm lại khớp
+|Chạy dài, cập nhật một ma trận nhỏ|600 thế hệ, 14.400 biến thể, 4 giờ|Dựng lại khớp 600/600 thế hệ trên hai máy
+## Kết quả huấn luyện
+### Tổng hợp
+Phần này kiểm tra hệ thống có thật sự huấn luyện được mô hình hay không. Mỗi thí nghiệm dùng 32 biến thể, mỗi biến thể trả lời 32 câu trong một thế hệ, với bộ suy luận nghiêm ngặt. Các câu trong tập kiểm tra không được dùng khi huấn luyện. [[h:learning]] và [[b:learn]] tổng hợp năm thí nghiệm. Hai kết quả GSM8K, có dấu * trong hình, cần đọc cùng phần giải thích ở mục 5.8.3.
+!learning|Tỉ lệ câu đúng trước và sau khi huấn luyện|15.3
+=learn|Số câu đúng trên tập kiểm tra giữ riêng|3.1,2.9,2.4,2.4,2.4,2.3
+|Bài toán|Mô hình|Trước|Sau|Sai thành đúng|Đúng thành sai
+|Countdown|Qwen2.5-1.5B|4/250|**31/250**|29|2
+|Countdown|Qwen2.5-0.5B|0/249|**32/249**|32|0
+|Phép nhân|Qwen2.5-0.5B|95/300|**186/300**|96|5
+|GSM8K|Qwen2.5-0.5B|462/1.319|**528/1.319**|168|102
+|GSM8K|Qwen2.5-1.5B|703/1.319|**871/1.319**|251|83
+Cả năm chênh lệch đều có ý nghĩa thống kê theo kiểm định McNemar; giá trị p lớn nhất là 0,00007, ở GSM8K với mô hình 0,5 tỉ tham số.
+### Countdown trên các GPU khác loại
+Với Qwen2.5-1.5B, mô hình gốc chỉ giải đúng 4 trên 250 câu. Sau 210 thế hệ, mô hình giải đúng 31 câu. 110 thế hệ đầu chạy trên hai RTX 5070 Ti. 100 thế hệ sau thêm hai RTX 3060, và hai GPU này chấm khoảng 17% số biến thể. Toàn bộ 341 lần chấm lại đều khớp. [[h:curve]] cho thấy điểm trên tập kiểm định tăng từ 0,097 lên 0,201.
+!curve|Điểm kiểm định khi huấn luyện Countdown, Qwen2.5-1.5B|14.3
+Điểm kiểm định vẫn tăng ở đoạn sau, nhưng số câu đúng hoàn toàn trên tập kiểm tra đã là 31 từ thế hệ 110. Phần tăng thêm của điểm kiểm định chưa chuyển thành câu giải đúng trên tập kiểm tra.
+Với Qwen2.5-0.5B, mô hình gốc không giải được câu nào trong 249 câu. Sau 90 thế hệ đầu, mô hình giải đúng 29 câu. Nhóm huấn luyện tiếp 470 thế hệ trên ba GPU (một RTX 5070 Ti và hai RTX 3060) và đạt 32 câu. Như vậy, phần lớn tiến bộ đến ở đoạn đầu. Tỉ lệ đúng khoảng 12 đến 13% cho thấy Countdown vẫn khó với hai mô hình nhỏ này.
+### Phép nhân và GSM8K
+Ở bài nhân số nguyên, Qwen2.5-0.5B tăng từ 95 lên 186 trên 300 câu chỉ sau 40 thế hệ, trong 15,4 phút trên một GPU. Một phần tiến bộ là học cách trả lời đúng định dạng. Nếu bỏ qua định dạng và chỉ xét con số cuối, tỉ lệ đúng tăng từ 47% lên 62%. Nhóm chạy thêm 40 thế hệ và đạt 192 câu, nhưng mức tăng thêm này chưa đủ lớn để loại trừ ngẫu nhiên.
+GSM8K gồm các bài toán đố tiểu học viết bằng lời (Cobbe và cộng sự, 2021). Sau 100 thế hệ trên một RTX 5070 Ti, mô hình 0,5 tỉ tham số tăng từ 35,0% lên 40,0%, mô hình 1,5 tỉ tham số tăng từ 53,3% lên 66,0%. Kết quả này cần đọc cẩn thận. Mỗi câu trả lời bị giới hạn 320 từ, và mô hình gốc thường viết chưa xong đã hết giới hạn. Sau huấn luyện, mô hình viết gọn hơn nên trả lời xong nhiều câu hơn. Xét riêng các câu đã viết xong, mô hình 1,5 tỉ tham số đúng 77,5% trước và 76,8% sau huấn luyện. Vậy ở GSM8K, ES chủ yếu dạy mô hình trả lời gọn, chưa cho thấy mô hình suy luận tốt hơn.
+Không phải thí nghiệm nào cũng thành công. Với SmolLM2-360M ở bài phép nhân, mô hình đúng 0 trên 300 câu cả trước và sau huấn luyện. Một cách giải thích là khi mọi biến thể đều trả lời sai, điểm của chúng gần như bằng nhau, nên ES không có tín hiệu để biết nên đi hướng nào.
+## Thảo luận
+### So sánh tổng hợp với ES at Scale
+[[b:summary]] gom các kết quả so sánh của chương. Lợi thế của HeteroES rõ nhất khi các máy khác loại và nối qua mạng chậm, vì đó là lúc việc gửi trọng số và chờ máy yếu tốn nhiều thời gian nhất. Trong một máy chủ có các GPU giống nhau, hai khoản này nhỏ hơn nhiều, nên lợi thế cũng nhỏ đi.
+=summary|Tổng hợp so sánh giữa ES at Scale và HeteroES|5.1,5.1,5.3
+|Tiêu chí|ES at Scale|HeteroES
+|RTX 5070 Ti và RTX 3060 qua Wi-Fi|438 đến 567 giây mỗi thế hệ|65 đến 68 giây mỗi thế hệ
+|Dữ liệu đồng bộ mỗi thế hệ|988 MB|1,9 KB
+|Thêm một GPU yếu ở máy khác|Chậm đi 4,7 lần|Nhanh hơn 1,26 lần
+|Nền tảng|Một máy chủ Linux|Linux, WSL2 và Windows trong cùng lần chạy
+|Đổi số GPU|28 đến 30 trên 30 điểm thay đổi|Mô hình giữ nguyên (bộ nghiêm ngặt)
+|Máy mất kết nối|Vòng tính chờ đủ mọi GPU; chưa thử gây lỗi|Giao lại việc, đúng 60/60 kết quả
+### Giới hạn của kết quả
+- Nhóm chưa đo HeteroES với vLLM trên một máy chủ có bốn GPU giống nhau, nên không kết luận hệ thống nào nhanh hơn ở trường hợp đó.
+- Mỗi thí nghiệm huấn luyện chỉ chạy với một bộ seed, nên chưa biết kết quả dao động bao nhiêu khi đổi seed.
+- Các mô hình và bài toán còn nhỏ. Kết quả chưa cho biết ES sẽ học tốt đến đâu ở bài toán khó hơn.
+# KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
+## Kết luận
+Đề tài đặt mục tiêu huấn luyện mô hình ngôn ngữ bằng ES trên các máy cá nhân khác loại. Kết quả thực nghiệm trả lời ba câu hỏi ở Chương 1 như sau.
+**Về tốc độ.** Trên RTX 5070 Ti và RTX 3060 nối qua Wi-Fi, HeteroES mất 65 đến 68 giây mỗi thế hệ, trong khi ES at Scale mất 438 đến 567 giây. Ở đợt đo chi tiết, khoảng 71% thời gian của ES at Scale là gửi trọng số. HeteroES thay việc đó bằng một bản ghi 1,9 KB và để máy rảnh tự xin việc. Nhờ vậy, thêm một GPU yếu hơn giúp giảm 20,8% thời gian thay vì làm chậm cả hệ thống.
+**Về tính đúng.** Mọi máy giữ cùng một mô hình đến từng bit ở mỗi thế hệ. Với bộ suy luận nghiêm ngặt, một máy hay bốn máy, Linux hay Windows đều cho cùng một mô hình. Khi một máy mất kết nối, việc của nó được giao lại, và mỗi biến thể vẫn được tính đúng một lần.
+**Về kết quả học.** Trên Countdown, số câu đúng tăng từ 4 lên 31 trên 250 câu với Qwen2.5-1.5B và từ 0 lên 32 trên 249 câu với Qwen2.5-0.5B. Trên phép nhân, số câu đúng tăng từ 95 lên 186 trên 300 câu. Trên GSM8K, phần tăng chủ yếu đến từ việc trả lời gọn hơn.
+Sản phẩm của đề tài là một hệ thống hoàn chỉnh mà một nhóm nhỏ có thể cài trên các máy sẵn có, theo dõi qua web và điều khiển bằng notebook.
+## Khuyến nghị sử dụng
+[[b:advice]] gợi ý cách chọn cấu hình dựa trên các kết quả đã đo.
+=advice|Gợi ý chọn cấu hình|6.2,9.3
+|Tình huống|Gợi ý
+|Vài máy cá nhân khác loại, mạng Wi-Fi|Dùng HeteroES với vLLM; thêm GPU yếu vẫn có lợi
+|Cần chạy lại ra đúng mô hình cũ|Dùng bộ nghiêm ngặt, chấp nhận thời gian dài hơn
+|Có máy Windows không cài được WSL2|Dùng bộ nghiêm ngặt hoặc Hugging Face
+|Máy hay bị ngắt|Giảm thời hạn giữ việc; để dữ liệu điểm lưu trên Lab Server
+|Một máy chủ nhiều GPU giống nhau|Đo thử cả hai hệ thống trước khi chọn
+## Hướng phát triển
+- **Đo thêm trên máy chủ đồng nhất.** Chạy HeteroES và ES at Scale với cùng phiên bản vLLM trên bốn GPU giống nhau, để tách ảnh hưởng của thư viện khỏi ảnh hưởng của cách đồng bộ.
+- **Hỗ trợ tốt hơn các mô hình lớn.** Khi mô hình lớn, một GPU phổ thông không đủ chỗ cho cả coordinator lẫn worker, nên coordinator phải cập nhật mô hình trên CPU và mất nhiều thời gian. Chia bước này thành từng phần nhỏ để tính trên GPU là hướng tiếp theo.
+- **Đánh giá chất lượng học đầy đủ hơn.** Lặp lại thí nghiệm với nhiều seed, dùng tập kiểm tra mới và các bài toán khó hơn.
+- **Đo điện năng.** So lượng điện cho mỗi thế hệ khi dùng một GPU và khi ghép nhiều GPU, để biết khi nào ghép máy vừa nhanh vừa tiết kiệm.

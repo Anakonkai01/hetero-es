@@ -1,0 +1,50 @@
+@camon
+Chúng em xin chân thành cảm ơn PGS.TS. Lê Anh Cường đã hướng dẫn, góp ý và định hướng cho nhóm trong suốt quá trình thực hiện dự án. Những nhận xét của thầy giúp nhóm xác định rõ vấn đề cần giải quyết và cách trình bày kết quả.
+Chúng em cảm ơn quý thầy cô Khoa Công nghệ Thông tin, Trường Đại học Tôn Đức Thắng đã truyền đạt kiến thức nền tảng để nhóm thực hiện đề tài. Chúng em cũng cảm ơn các bạn đã cho nhóm mượn máy có GPU để chạy thực nghiệm.
+Dù đã cố gắng, báo cáo khó tránh khỏi thiếu sót. Chúng em mong nhận được góp ý của quý thầy cô để hoàn thiện đề tài.
+@tomtat
+Evolution Strategies (ES) huấn luyện mô hình ngôn ngữ bằng cách tạo nhiều biến thể có thêm nhiễu, chấm điểm từng biến thể rồi dịch mô hình về phía các biến thể tốt. Cách này không cần gradient và có thể chia cho nhiều máy. Tuy nhiên, ES at Scale, chương trình ES cho mô hình ngôn ngữ mà nhóm dùng làm mốc so sánh, được viết cho một máy chủ có nhiều GPU. Khi chạy trên các máy cá nhân khác loại nối qua mạng chậm, phần lớn thời gian bị mất vào việc gửi lại trọng số và chờ GPU yếu.
+Đề tài xây dựng HeteroES, một hệ thống ES phân tán cho các máy khác loại GPU và khác hệ điều hành. Thay vì gửi trọng số, HeteroES gửi một bản ghi nhỏ để mỗi máy tự tính ra cùng một mô hình đến từng bit, rồi đối chiếu bằng mã băm. Máy rảnh tự xin việc nên GPU yếu vẫn có ích. Việc của máy mất kết nối được giao lại mà không bị tính hai lần.
+Trên RTX 5070 Ti và RTX 3060 nối qua Wi-Fi với mô hình Qwen2.5-0.5B, HeteroES mất 65 đến 68 giây mỗi thế hệ, so với 438 đến 567 giây của ES at Scale. Dữ liệu đồng bộ giảm từ 988 MB xuống khoảng 1,9 KB. Thêm RTX 3060 giúp giảm 20,8% thời gian so với chỉ dùng RTX 5070 Ti. Hệ thống đã chạy bốn GPU trên Linux, WSL2 và Windows trong cùng một lần huấn luyện. Trên tập kiểm tra giữ riêng của bài toán Countdown, số câu đúng của Qwen2.5-1.5B tăng từ 4 lên 31 trên 250 câu.
+*Từ khóa:* Evolution Strategies, hậu huấn luyện, mô hình ngôn ngữ, huấn luyện phân tán, GPU không đồng nhất.
+@abstract
+Evolution Strategies (ES) train a language model by creating many noisy variants, scoring each one, and moving the model towards the better variants. The method needs no gradients and can be split across machines. However, ES at Scale, the ES program for language models that we use as our baseline, was written for a single server with several GPUs. On different personal computers connected by a slow network, most of its time is lost sending the weights again and waiting for the weaker GPU.
+This project builds HeteroES, a distributed ES system for machines with different GPUs and operating systems. Instead of sending weights, HeteroES sends a small record from which every machine computes the same model, bit for bit, and checks it with a hash. Idle machines ask for work, so a weaker GPU still helps. Work held by a disconnected machine is reassigned and is never counted twice.
+On an RTX 5070 Ti and an RTX 3060 connected over Wi-Fi, with Qwen2.5-0.5B, HeteroES takes 65 to 68 seconds per generation, compared with 438 to 567 seconds for ES at Scale. Synchronization data falls from 988 MB to about 1.9 KB. Adding the RTX 3060 cuts the time by 20.8% compared with the RTX 5070 Ti alone. The system has run four GPUs on Linux, WSL2 and Windows in a single training run. On the held-out Countdown test set, Qwen2.5-1.5B improves from 4 to 31 correct answers out of 250.
+*Keywords:* Evolution Strategies, post-training, language models, distributed training, heterogeneous GPUs.
+@viettat
+CPU|Central Processing Unit, bộ xử lý trung tâm
+CUDA|Compute Unified Device Architecture, nền tảng tính toán trên GPU NVIDIA
+ES|Evolution Strategies, chiến lược tiến hóa
+BF16|Brain Floating Point 16-bit, số thực 16 bit có khoảng giá trị rộng
+FP16, FP32|Số thực dấu phẩy động 16 bit và 32 bit
+GPU|Graphics Processing Unit, bộ xử lý đồ họa
+GRPO|Group Relative Policy Optimization, một phương pháp học tăng cường
+GSM8K|Grade School Math 8K, bộ bài toán đố tiểu học
+IEEE|Institute of Electrical and Electronics Engineers
+SHA-256|Secure Hash Algorithm 256-bit, thuật toán tạo mã băm
+vLLM|Thư viện suy luận mô hình ngôn ngữ trên GPU
+WSL2|Windows Subsystem for Linux 2, môi trường Linux trên Windows
+@thamkhao
+Arun, A., St. Arnaud, A., Titov, A., Wilcox, B., Kolobaric, V., Brinkmann, M., Ersoy, O., Fielding, B., & Bonneau, J. (2025). *Verde: Verification via refereed delegation for machine learning programs*. arXiv. https://arxiv.org/abs/2502.19405
+Ba, Y., Zheng, Z., Xie, Y., Li, J., Tong, X., Zhong, T., Yuan, M., Lu, Z., Wu, X., & Wang, Z. (2026). *Understanding evolution strategies for LLM reasoning: Broader reasoning coverage than GRPO*. arXiv. https://arxiv.org/abs/2608.27351
+Borzunov, A., Baranchuk, D., Dettmers, T., Ryabinin, M., Belkada, Y., Chumachenko, A., Samygin, P., & Raffel, C. (2023). Petals: Collaborative inference and fine-tuning of large models. In *Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics (Volume 3: System Demonstrations)* (pp. 558–568). https://arxiv.org/abs/2209.01188
+Cobbe, K., Kosaraju, V., Bavarian, M., Chen, M., Jun, H., Kaiser, L., Plappert, M., Tworek, J., Hilton, J., Nakano, R., Hesse, C., & Schulman, J. (2021). *Training verifiers to solve math word problems*. arXiv. https://arxiv.org/abs/2110.14168
+Dean, J., & Barroso, L. A. (2013). The tail at scale. *Communications of the ACM, 56*(2), 74–80.
+Douillard, A., Feng, Q., Rusu, A. A., Chhaparia, R., Donchev, Y., Kuncoro, A., Ranzato, M., Szlam, A., & Shen, J. (2023). *DiLoCo: Distributed low-communication training of language models*. arXiv. https://arxiv.org/abs/2311.08105
+Goldberg, D. (1991). What every computer scientist should know about floating-point arithmetic. *ACM Computing Surveys, 23*(1), 5–48.
+Gray, C., & Cheriton, D. (1989). Leases: An efficient fault-tolerant mechanism for distributed file cache consistency. In *Proceedings of the 12th ACM Symposium on Operating Systems Principles* (pp. 202–210).
+He, H., & Thinking Machines Lab. (2025). *Defeating nondeterminism in LLM inference*. Thinking Machines Lab: Connectionism.
+IEEE. (2019). *IEEE standard for floating-point arithmetic* (IEEE Std 754-2019).
+Kleppmann, M. (2017). *Designing data-intensive applications*. O'Reilly Media.
+Kwon, W., Li, Z., Zhuang, S., Sheng, Y., Zheng, L., Yu, C. H., Gonzalez, J. E., Zhang, H., & Stoica, I. (2023). Efficient memory management for large language model serving with PagedAttention. In *Proceedings of the 29th ACM Symposium on Operating Systems Principles*. https://arxiv.org/abs/2309.06180
+Malladi, S., Gao, T., Nichani, E., Damian, A., Lee, J. D., Chen, D., & Arora, S. (2023). Fine-tuning language models with just forward passes. In *Advances in Neural Information Processing Systems*. https://arxiv.org/abs/2305.17333
+Moritz, P., Nishihara, R., Wang, S., Tumanov, A., Liaw, R., Liang, E., Elibol, M., Yang, Z., Paul, W., Jordan, M. I., & Stoica, I. (2018). *Ray: A distributed framework for emerging AI applications*. arXiv. https://arxiv.org/abs/1712.05889
+O'Neill, M. E. (2014). *PCG: A family of simple fast space-efficient statistically good algorithms for random number generation* (Technical Report HMC-CS-2014-0905). Harvey Mudd College.
+Ong, J. M., Di Ferrante, M., Pazdera, A., Garner, R., Jaghouar, S., Basra, M., Ryabinin, M., & Hagemann, J. (2025). *TOPLOC: A locality sensitive hashing scheme for trustless verifiable inference*. arXiv. https://arxiv.org/abs/2501.16007
+Qiu, X., Gan, Y., Hayes, C. F., Liang, Q., Xu, Y., Dailey, R., Meyerson, E., Hodjat, B., & Miikkulainen, R. (2025). *Evolution strategies at scale: LLM fine-tuning beyond reinforcement learning*. arXiv. https://arxiv.org/abs/2509.24372
+Qwen Team. (2024). *Qwen2.5 technical report*. arXiv. https://arxiv.org/abs/2412.15115
+Salimans, T., Ho, J., Chen, X., Sidor, S., & Sutskever, I. (2017). *Evolution strategies as a scalable alternative to reinforcement learning*. arXiv. https://arxiv.org/abs/1703.03864
+Sarkar, B., Fellows, M., Duque, J. A., Letcher, A., León Villares, A., Sims, A., Wibault, C., Samsonov, D., Cope, D., Liesen, J., Li, K., Seier, L., Wolf, T., Berdica, U., Mohl, V., Goldie, A. D., Courville, A., Sevegnani, K., Whiteson, S., & Foerster, J. N. (2025). *Evolution strategies at the hyperscale*. arXiv. https://arxiv.org/abs/2511.16652
+Shao, Z., Wang, P., Zhu, Q., Xu, R., Song, J., Bi, X., Zhang, H., Zhang, M., Li, Y. K., Wu, Y., & Guo, D. (2024). *DeepSeekMath: Pushing the limits of mathematical reasoning in open language models*. arXiv. https://arxiv.org/abs/2402.03300
+Zheng, Z., Chen, R., Ba, Y., Wang, Z., Teh, Y. W., & Lee, W. S. (2026). *Agentic ESOpt: Fine-tuning long-horizon LLM agents with minimal GPU requirements*. arXiv. https://arxiv.org/abs/2608.17310

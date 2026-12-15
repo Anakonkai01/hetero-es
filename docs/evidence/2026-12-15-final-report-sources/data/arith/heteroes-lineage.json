@@ -1,0 +1,19 @@
+{
+  "base": {
+    "filesHash": "74bf6dd08049d862b3bd56ac2a84a8e1980ae93acfad71612a9ea00548e887b7",
+    "modelId": "Qwen/Qwen2.5-0.5B-Instruct",
+    "revision": "74bf6dd08049d862b3bd56ac2a84a8e1980ae93a"
+  },
+  "formatVersion": 1,
+  "parent": null,
+  "schemaHash": "0b21250e331398a266785dc473da3a8b8f5e8f98fa15e9044637d742eb7845ec",
+  "source": {
+    "generation": 39,
+    "kind": "local",
+    "runDirectory": "pilot1b"
+  },
+  "weightSpace": {
+    "kind": "full"
+  },
+  "weightsSha256": "2bc0569b59831d9b18a914c70dca053d7bbfecfb94911f62e9616d0b21c710e7"
+}

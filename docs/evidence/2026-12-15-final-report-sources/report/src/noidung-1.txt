@@ -1,0 +1,88 @@
+# MỞ ĐẦU VÀ TỔNG QUAN ĐỀ TÀI
+## Lý do chọn đề tài
+Một mô hình ngôn ngữ có thể hiểu câu hỏi nhưng vẫn trả lời chưa đúng yêu cầu. Ví dụ, cho ba số 2, 3, 4 và đích 14, mô hình phải viết một biểu thức dùng mỗi số đúng một lần, chẳng hạn 2 + 3 × 4. Mô hình gốc thường viết sai biểu thức, hoặc chỉ trả về số 14. Quá trình huấn luyện tiếp một mô hình có sẵn để nó làm tốt một việc cụ thể như vậy được gọi là hậu huấn luyện (post-training).
+Các phương pháp hậu huấn luyện phổ biến dựa trên gradient, chẳng hạn GRPO (Shao và cộng sự, 2024). Khi huấn luyện, GPU phải chứa mô hình, các giá trị trung gian, gradient và trạng thái của bộ tối ưu. Nhóm đã thử GRPO trên toàn bộ tham số của mô hình 1,5 tỉ tham số bằng một RTX 5070 Ti có 16 GB bộ nhớ. Cả hai cấu hình đã thử đều dừng vì thiếu bộ nhớ.
+Evolution Strategies (ES) đi theo hướng khác. ES thêm nhiễu ngẫu nhiên vào trọng số để tạo nhiều biến thể, cho từng biến thể trả lời câu hỏi, chấm điểm, rồi dịch mô hình về phía các biến thể có điểm cao (Salimans và cộng sự, 2017). Mỗi biến thể chỉ cần chạy suy luận, nên GPU không phải lưu gradient. Các biến thể cũng không phụ thuộc nhau, nên có thể chấm cùng lúc trên nhiều máy. Qiu và cộng sự (2025) cho thấy ES dùng được cho hậu huấn luyện mô hình ngôn ngữ lớn.
+Sinh viên và nhóm nghiên cứu nhỏ thường không có một máy chủ nhiều GPU giống nhau. Thứ họ có là vài máy cá nhân: một máy dùng RTX 5070 Ti chạy Linux, một máy dùng RTX 3060 chạy Windows, nối với nhau qua Wi-Fi hoặc Internet. Đề tài này tìm cách ghép những máy như vậy để cùng huấn luyện một mô hình bằng ES.
+## Khoảng trống và vấn đề cần giải quyết
+Nhóm lấy chương trình của Qiu và cộng sự (2025), gọi tắt là ES at Scale, làm mốc so sánh. Chương trình này được viết cho một máy chủ Linux có nhiều GPU. Khi đưa sang các máy cá nhân khác loại, nhóm gặp bốn vấn đề.
+- **Đường truyền chậm.** Sau mỗi thế hệ, ES at Scale gửi lại toàn bộ trọng số cho các GPU. Với mô hình 0,5 tỉ tham số, mỗi lần gửi là 988 MB. Trong một máy chủ, các GPU nối với nhau bằng đường truyền nhanh. Qua Wi-Fi, nó mất hơn sáu phút.
+- **GPU nhanh chậm khác nhau.** ES at Scale chia việc theo lượt và chờ đủ mọi GPU. Một GPU yếu làm GPU mạnh phải ngồi chờ.
+- **Phép tính khác nhau giữa các GPU.** Cùng một seed, hàm tạo số ngẫu nhiên của PyTorch trên RTX 5070 Ti và trên RTX 3060 cho hai dãy số khác nhau. Nếu mỗi máy tự tạo nhiễu theo cách đó, các máy sẽ huấn luyện những mô hình khác nhau.
+- **Máy có thể rời đi.** Máy cá nhân có thể bị tắt hoặc mất mạng khi đang giữ việc.
+## Mục tiêu và câu hỏi nghiên cứu
+Mục tiêu của đề tài là xây dựng HeteroES, một hệ thống ES phân tán chạy được trên nhiều máy khác loại GPU, khác hệ điều hành và nối qua mạng thông thường. Báo cáo trả lời ba câu hỏi.
+- Trên các máy khác loại nối qua mạng chậm, HeteroES có nhanh hơn ES at Scale không, và nhanh hơn nhờ đâu?
+- Khi số máy thay đổi hoặc một máy mất kết nối, kết quả huấn luyện có còn đúng không?
+- Mô hình huấn luyện bằng HeteroES có giải được nhiều câu hơn trên tập kiểm tra giữ riêng không?
+## Đối tượng và phạm vi
+Đối tượng nghiên cứu là quá trình huấn luyện ES đồng bộ trên toàn bộ trọng số của mô hình ngôn ngữ. Các thí nghiệm huấn luyện dùng mô hình từ 0,36 đến 1,5 tỉ tham số, GPU NVIDIA phổ thông (RTX 5070 Ti, RTX 4070 Ti Super, RTX 3060) và ba bài toán có đáp án kiểm tra được bằng chương trình: Countdown, phép nhân số nguyên và GSM8K.
+Đề tài giả định các máy thuộc những người tin cậy nhau, như trong một phòng thí nghiệm hay một nhóm bạn. Việc chống người tham gia cố ý gửi kết quả giả nằm ngoài phạm vi. Đề tài cũng không nhằm chứng minh ES học tốt hơn các phương pháp dùng gradient.
+## Đóng góp và ý nghĩa
+### Đóng góp của nhóm
+- **Một cách đồng bộ không gửi trọng số.** Mỗi thế hệ chỉ gửi một bản ghi khoảng 1,9 KB. Mỗi máy tự tính ra mô hình mới, và mã băm xác nhận mọi máy có cùng mô hình đến từng bit.
+- **Một cách chia việc cho GPU khác tốc độ.** Máy rảnh tự xin việc. Máy mất kết nối thì việc của nó được giao lại cho máy khác mà không bị tính hai lần.
+- **Một cách đưa vLLM vào vòng huấn luyện ES.** HeteroES đổi trọng số ngay trong vùng nhớ của vLLM nên không cần giữ thêm một bản mô hình trên GPU. vLLM là bộ suy luận mặc định. Người dùng có thể chọn bộ khác khi máy không chạy được vLLM hoặc khi cần so kết quả giữa các loại GPU.
+- **Một hệ thống dùng được.** HeteroES có máy chủ lab, giao diện web, ứng dụng cho Linux và Windows, thư viện Python và các notebook hướng dẫn.
+Hai thành viên cùng thực hiện toàn bộ các phần của dự án. [[h:tiles]] tóm tắt ba kết quả chính.
+!tiles|Ba kết quả chính của đề tài|15.3
+### Ý nghĩa khoa học và thực tiễn
+Về khoa học, đề tài chỉ ra điều kiện để ES chạy đúng trên các GPU khác loại: mọi máy phải giữ cùng một mô hình đến từng bit, và điều này đạt được mà không cần gửi mô hình. Đề tài cũng đo riêng từng phần thời gian, nhờ đó biết ES at Scale chậm vì đâu khi rời khỏi máy chủ.
+Về thực tiễn, nhóm nhỏ có thể góp các GPU sẵn có để huấn luyện thay vì thuê máy chủ. GPU yếu vẫn có ích, và một máy có thể vào hoặc ra giữa chừng mà không làm hỏng lần chạy.
+## Bố cục báo cáo
+Chương 2 trình bày thuật toán ES, vấn đề làm tròn số và các công trình liên quan. Chương 3 mô tả thiết kế của HeteroES. Chương 4 trình bày phần hiện thực và cách sử dụng. Chương 5 báo cáo thực nghiệm so sánh với ES at Scale và kết quả huấn luyện. Chương 6 kết luận và nêu hướng phát triển. Phụ lục A ghi nguồn của từng số liệu, Phụ lục B hướng dẫn chạy lại.
+# CƠ SỞ LÝ THUYẾT VÀ CÔNG TRÌNH LIÊN QUAN
+## Thuật toán Evolution Strategies
+### Một thế hệ ES
+ES huấn luyện theo từng thế hệ. Gọi θ là toàn bộ trọng số của mô hình ở đầu thế hệ, N là số biến thể và σ là độ lớn của nhiễu. Biến thể thứ i được tạo bằng cách cộng nhiễu ε~i~ vào mô hình, trong đó mỗi phần tử của ε~i~ lấy từ phân phối chuẩn:
+$perturb
+Mỗi biến thể trả lời cùng một lô câu hỏi B. Hàm chấm r cho điểm từng câu trả lời, và điểm của biến thể là trung bình trên cả lô:
+$reward
+Ở đây f(θ~i~, x) là câu trả lời của biến thể i cho câu hỏi x. Dùng chung một lô câu hỏi giúp điểm chỉ khác nhau vì nhiễu, không phải vì câu khó hay câu dễ. Tiếp theo, điểm được chuẩn hóa bằng trung bình μ và độ lệch chuẩn s của N điểm:
+$norm
+Biến thể tốt hơn trung bình có hệ số z~i~ dương, biến thể kém hơn có hệ số âm. Nếu mọi điểm bằng nhau thì mọi hệ số bằng 0. Cuối cùng, mô hình được cập nhật với tốc độ học α:
+$update
+Có thể hình dung ES như một người leo đồi trong sương mù ([[h:leodoi]]). Vị trí đang đứng là mô hình hiện tại, còn độ cao là điểm số. Người này không nhìn thấy đỉnh và cũng không biết độ dốc dưới chân, giống như ES không dùng gradient. Họ chỉ có thể bước thử vài chỗ xung quanh, ghi lại độ cao từng chỗ, rồi đi về phía các chỗ cao. Lặp lại nhiều lần, họ lên dần đến gần đỉnh.
+!leodoi|Một thế hệ ES giống như một bước leo đồi (minh họa với hai tham số)|15.3
+Các bước thử ứng với công thức [[p:perturb]], độ cao đo được ứng với công thức [[p:reward]], và bước đi thật ứng với công thức [[p:update]]. Đường đi không thẳng vì các bước thử là ngẫu nhiên. Hình chỉ vẽ hai tham số, còn mô hình trong đề tài có hàng trăm triệu tham số. Càng nhiều biến thể, hướng đi càng đáng tin, nhưng càng tốn thời gian tính.
+### Ví dụ tính tay
+Xét một mô hình chỉ có một tham số θ = 1, với σ = 0,1 và α = 0,02. Hai biến thể dùng nhiễu +1 và −1. [[b:hand]] ghi các giá trị của từng biến thể khi trả lời bốn câu hỏi.
+=hand|Ví dụ một thế hệ ES với một tham số|2.6,2.6,2.9,3.3,2.1,2.0
+|Biến thể|Nhiễu ε|Trọng số|Số câu đúng|Điểm R|Hệ số z
+|1|+1|1,1|3/4|0,75|+1
+|2|−1|0,9|1/4|0,25|−1
+Trung bình điểm là 0,5 và độ lệch chuẩn là 0,25, nên hai hệ số là +1 và −1. Theo công thức [[p:update]], mô hình mới là 1 + (0,02 / 2) × [(+1)(+1) + (−1)(−1)] = 1,02. Mô hình đã dịch về phía biến thể 1, là biến thể trả lời đúng nhiều hơn.
+Ví dụ này cũng cho thấy một điều kiện quan trọng. Phép cập nhật chỉ đúng khi mọi biến thể được tạo quanh cùng một θ. Nếu một máy tạo biến thể quanh 1 còn máy khác tạo quanh 1,02, điểm của hai máy không còn so sánh được với nhau.
+### Vì sao ES hợp với nhiều máy
+ES có ba đặc điểm thuận lợi cho việc chạy trên nhiều máy. Thứ nhất, các biến thể độc lập nên có thể chấm song song. Thứ hai, nhiễu được tạo từ một số nguyên gọi là hạt giống (seed). Hai máy có cùng seed và cùng thuật toán sẽ tạo ra cùng nhiễu, nên chỉ cần gửi seed thay vì gửi cả vector nhiễu (Salimans và cộng sự, 2017). Thứ ba, mỗi biến thể chỉ trả về một điểm số, rất nhỏ so với gradient.
+Những điều này chỉ đúng khi các máy thật sự tính ra cùng kết quả.
+## Số thực trên GPU và vấn đề làm tròn
+### Vì sao cùng phép tính lại cho kết quả khác nhau
+Máy tính lưu số thực với số bit hữu hạn nên phải làm tròn sau mỗi phép tính. Vì vậy thứ tự cộng ảnh hưởng đến kết quả (Goldberg, 1991). Lấy ví dụ một máy chỉ giữ hai chữ số có nghĩa và cần cộng 100, −100 và 0,4. Cộng theo thứ tự (100 − 100) + 0,4 được 0,4. Cộng theo thứ tự 100 + (−100 + 0,4) thì −99,6 bị làm tròn thành −100, và kết quả là 0.
+GPU chia một phép cộng dài cho nhiều lõi cùng làm. Hai loại GPU chia việc theo cách khác nhau, nên thứ tự cộng khác nhau và kết quả có thể lệch ở bit cuối. Chuẩn IEEE 754 quy định cách làm tròn của từng phép tính (IEEE, 2019), nhưng không quy định thứ tự của cả một chuỗi phép tính. Khi sinh văn bản, sai lệch rất nhỏ này có thể làm mô hình chọn một từ khác nếu hai từ có điểm gần bằng nhau. Từ đó trở đi, hai câu trả lời tách thành hai hướng. He và Thinking Machines Lab (2025) ghi nhận hiện tượng tương tự ngay trên một hệ thống suy luận, khi kích thước lô thay đổi.
+### Hai kiểu số dùng trong đề tài
+Trọng số của mô hình ngôn ngữ thường được lưu bằng số 16 bit. FP16 và BF16 cùng dài 16 bit nhưng chia bit khác nhau: BF16 biểu diễn được khoảng giá trị rộng hơn, FP16 biểu diễn mịn hơn. ES với σ nhỏ cần những thay đổi rất nhỏ trong trọng số, nên độ mịn có ảnh hưởng.
+ES at Scale dùng BF16. Sau khi chấm một biến thể, chương trình trừ lại nhiễu để quay về mô hình gốc. Vì mỗi lần cộng và trừ đều làm tròn, mô hình không trở về đúng giá trị ban đầu. Nhóm đo trên Qwen2.5-0.5B với BF16: sau một lần cộng rồi trừ, 8,44% trọng số đã khác giá trị gốc. Sau 30 lần, tỉ lệ này là 50,57%. Sai lệch từng trọng số rất nhỏ, và báo cáo không kết luận rằng nó làm ES at Scale học kém. Tuy nhiên, hai máy chấm số biến thể khác nhau sẽ có hai mô hình khác nhau, trừ khi một máy gửi lại toàn bộ trọng số cho máy kia.
+## Chấm điểm bài toán
+### Countdown
+Countdown là bài toán chính trong báo cáo. Mỗi câu cho ba hoặc bốn số và một số đích. Mô hình phải viết một biểu thức dùng mỗi số đúng một lần và cho ra đúng đích, đặt trong thẻ answer. Đáp án đúng nhận 1 điểm. Câu trả lời đúng định dạng nhưng sai biểu thức nhận 0,1 điểm. Các trường hợp còn lại nhận 0.
+Với cách chấm này, điểm trung bình có thể tăng chỉ vì mô hình học được định dạng. Vì vậy báo cáo luôn ghi số câu đúng hoàn toàn, không chỉ ghi điểm trung bình.
+### Chia dữ liệu
+Dữ liệu được chia thành ba phần. Tập huấn luyện cho tín hiệu cập nhật. Tập kiểm định dùng để theo dõi và chọn mốc dừng. Tập kiểm tra giữ riêng và chỉ dùng để chấm mô hình cuối cùng. Để so mô hình trước và sau huấn luyện, nhóm đếm số câu từ sai thành đúng và số câu từ đúng thành sai trên cùng tập kiểm tra, rồi dùng kiểm định McNemar chính xác. Giá trị p nhỏ nghĩa là chênh lệch khó có thể do ngẫu nhiên.
+## Công trình liên quan
+### ES cho mô hình ngôn ngữ
+Salimans và cộng sự (2017) dùng ES thay cho học tăng cường và chạy trên hơn một nghìn lõi CPU nhờ chia sẻ seed. Qiu và cộng sự (2025) áp dụng ES lên toàn bộ tham số của mô hình ngôn ngữ hàng tỉ tham số. Ba và cộng sự (2026) so sánh ES với GRPO trên các bài suy luận. Zheng và cộng sự (2026) dùng ES để huấn luyện các tác tử nhiều bước với ít GPU. Sarkar và cộng sự (2025) tăng số biến thể bằng nhiễu hạng thấp. Các công trình này tập trung vào thuật toán và chất lượng học.
+MeZO (Malladi và cộng sự, 2023) cũng huấn luyện mà không cần lan truyền ngược, bằng cách ước lượng gradient từ hai lần chạy xuôi. MeZO nhắm đến tiết kiệm bộ nhớ trên một GPU.
+### Huấn luyện và suy luận trên máy phân tán
+DiLoCo (Douillard và cộng sự, 2023) cho nhiều cụm máy huấn luyện bằng gradient và chỉ đồng bộ sau nhiều bước, nhờ đó giảm số lần truyền. Mỗi lần đồng bộ vẫn gửi dữ liệu cỡ mô hình. Petals (Borzunov và cộng sự, 2023) ghép các máy trên Internet, mỗi máy giữ vài lớp của một mô hình lớn. HeteroES khác ở chỗ mỗi máy giữ trọn một mô hình và chỉ trao đổi seed cùng điểm số.
+Verde (Arun và cộng sự, 2025) và TOPLOC (Ong và cộng sự, 2025) kiểm tra xem một máy có chạy đúng mô hình hay không. Verde cũng dùng phép tính có thứ tự cố định để các GPU cho cùng kết quả. Bộ suy luận nghiêm ngặt của HeteroES dùng ý tưởng gần với cách này.
+Về mặt hệ thống, HeteroES dùng hai ý tưởng đã có: quyền giữ việc có thời hạn (Gray & Cheriton, 1989) và ghi nhật ký trước khi thay đổi trạng thái (Kleppmann, 2017). Phần suy luận nhanh dựa trên vLLM (Kwon và cộng sự, 2023).
+### Vị trí của đề tài
+[[b:related]] so sánh các hướng gần nhất với đề tài. Trong các công trình nhóm đã khảo sát, chưa có công trình nào vừa huấn luyện ES trên nhiều máy khác loại GPU, vừa tránh được việc gửi lại trọng số.
+=related|So sánh với các công trình gần nhất|3.7,3.7,4.1,4.0
+|Công trình|Mục đích|Dữ liệu trao đổi|Môi trường
+|ES at Scale (Qiu và cộng sự, 2025)|Huấn luyện ES|Toàn bộ trọng số sau mỗi thế hệ|Một máy chủ Linux nhiều GPU
+|DiLoCo (Douillard và cộng sự, 2023)|Huấn luyện bằng gradient|Thay đổi của trọng số, sau nhiều bước|Nhiều cụm máy
+|Petals (Borzunov và cộng sự, 2023)|Suy luận và tinh chỉnh|Giá trị trung gian giữa các lớp|Nhiều máy qua Internet
+|Verde (Arun và cộng sự, 2025)|Kiểm chứng phép tính|Mã băm để đối chiếu|Các máy không tin nhau
+|**HeteroES**|Huấn luyện ES|Bản ghi 1,9 KB mỗi thế hệ|Máy cá nhân khác loại
