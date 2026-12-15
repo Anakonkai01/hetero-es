@@ -1,0 +1,61 @@
+﻿record,scope,metric,value,unit
+A,single G1,w5070,30,candidates
+A,single G2,w5070,30,candidates
+A,single G2,end-to-end,83.4845,s
+A,single G3,w5070,30,candidates
+A,single G3,end-to-end,83.4466,s
+A,single,w5070,10865,MiB peak
+A,dual G1,w3060,4,candidates
+A,dual G1,w5070,26,candidates
+A,dual G2,w3060,8,candidates
+A,dual G2,w5070,22,candidates
+A,dual G2,end-to-end,68.5564,s
+A,dual G3,w3060,7,candidates
+A,dual G3,w5070,23,candidates
+A,dual G3,end-to-end,63.7248,s
+A,dual,w5070,10865,MiB peak
+A,dual,w3060,7770,MiB peak
+A,w5070,candidates,26,count
+A,w5070,differentRewards,0,count
+A,w5070,answers,5200,count
+A,w5070,differentAnswerStrings,0,count
+A,w3060,candidates,4,count
+A,w3060,differentRewards,4,count
+A,w3060,answers,800,count
+A,w3060,differentAnswerStrings,278,count
+B,G1,wall_s,519.1,s
+B,G1,broadcast_s,364.027,s
+B,G1,wait_for_3060_s,97.6,s
+B,G2,wall_s,541.1,s
+B,G2,broadcast_s,388.86,s
+B,G2,wait_for_3060_s,98.6,s
+C,recovery,candidate,60,count
+C,recovery,attempt,61,count
+C,recovery,result,60,count
+C,recovery,expiry,1,count
+C,recovery,quarantine,0,count
+C,recovery,audit,0,count
+C,recovery,generation_update,3,count
+D,G-1,validation,0.0968,mean reward
+D,G24,validation,0.1036,mean reward
+D,G49,validation,0.1496,mean reward
+D,G74,validation,0.1604,mean reward
+D,G99,validation,0.1712,mean reward
+D,G110,validation,0.1712,mean reward
+D,G135,validation,0.1756,mean reward
+D,G160,validation,0.1828,mean reward
+D,G185,validation,0.1864,mean reward
+D,G210,validation,0.2008,mean reward
+D,base,correct,4,count
+D,base,count,250,count
+D,base,meanReward,0.0896,mean reward
+D,first,correct,31,count
+D,first,count,250,count
+D,first,meanReward,0.2112,mean reward
+D,selected,correct,31,count
+D,selected,count,250,count
+D,selected,meanReward,0.2116,mean reward
+D,pair,fixed,29,items
+D,pair,broke,2,items
+D,pair,bothCorrect,2,items
+D,pair,bothWrong,217,items
