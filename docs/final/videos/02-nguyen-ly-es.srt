@@ -1,0 +1,65 @@
+1
+00:00:00,000 --> 00:00:05,167
+Hãy theo dõi một câu hỏi đi qua cả hệ thống,
+từ mô hình gốc đến lần cập nhật đầu tiên.
+
+2
+00:00:05,167 --> 00:00:10,250
+Bạn gửi cấu hình từ notebook. Lab xếp việc,
+máy điều phối chia việc cho các máy chấm.
+
+3
+00:00:10,250 --> 00:00:15,500
+Mô hình đọc câu hỏi. Đáp án bốn được
+giữ riêng để bộ chấm đối chiếu.
+
+4
+00:00:15,500 --> 00:00:20,750
+Máy điều phối tạo các hạt giống số. Từ mỗi
+hạt giống, máy chấm dựng lại một hướng nhiễu.
+
+5
+00:00:20,750 --> 00:00:26,583
+Bật chế độ đối xứng để thử cả chiều cộng và chiều
+trừ trên cùng một hướng. Chọn số biến thể chẵn.
+
+6
+00:00:26,583 --> 00:00:32,333
+Mỗi biến thể trong một thế hệ gặp cùng lô câu hỏi.
+Nhờ vậy, câu dễ hay khó tác động lên cả nhóm.
+
+7
+00:00:32,333 --> 00:00:37,750
+Bộ chấm này lấy số nguyên cuối cùng. Nếu viết
+thêm bước hai ở cuối, hệ thống sẽ đọc số hai.
+
+8
+00:00:37,750 --> 00:00:43,000
+Ví dụ này trừ điểm trung bình rồi chuẩn hóa.
+Biến thể tốt hơn trung bình có hệ số dương.
+
+9
+00:00:43,000 --> 00:00:49,250
+Khi bốn biến thể bằng điểm, hàm này cho mọi hệ số bằng
+không. Hãy kiểm tra bộ chấm trước khi tăng quy mô.
+
+10
+00:00:49,250 --> 00:00:54,667
+Máy điều phối nhân từng hướng nhiễu với hệ số
+tương ứng rồi gộp chúng theo thứ tự cố định.
+
+11
+00:00:54,667 --> 00:01:00,833
+Sigma quyết định độ lớn của nhiễu. Alpha điều khiển
+bước cập nhật. Mỗi lần so sánh chỉ đổi một giá trị.
+
+12
+00:01:00,833 --> 00:01:07,083
+Tám biến thể, tám câu mỗi lô, ba thế hệ. Tổng cộng có
+một trăm chín mươi hai lượt trả lời khi huấn luyện.
+
+13
+00:01:07,083 --> 00:01:13,167
+Biểu đồ trong bài đầu là dữ liệu minh họa. Muốn kiểm
+tra cập nhật bằng mô hình thật, mở bài mười sáu.
+

@@ -1,0 +1,60 @@
+1
+00:00:00,000 --> 00:00:05,167
+Ví dụ tệp có ba cột. Ta cần giữ câu hỏi,
+chuyển đáp án thành số và bảo toàn nhãn nhóm.
+
+2
+00:00:05,167 --> 00:00:10,417
+Khi đọc tệp dạng bảng, đáp án thường là chuỗi.
+Ép kiểu trước khi so sánh với số nguyên.
+
+3
+00:00:10,417 --> 00:00:16,833
+Đặt cột câu hỏi là cau. Sau chuẩn hóa, hai bản tạo cùng
+mã băm. Nếu khác, kiểm tra nội dung và thứ tự dòng.
+
+4
+00:00:16,833 --> 00:00:22,083
+Chia hai mươi câu theo ba tập. Chỉ xem điểm
+trên tập cuối sau khi đã chọn cấu hình.
+
+5
+00:00:22,083 --> 00:00:28,333
+Thêm khoảng trắng vẫn bị nhận ra. Lỗi chỉ đúng dòng
+đầu của tập huấn luyện và dòng đầu của tập kiểm tra.
+
+6
+00:00:28,333 --> 00:00:34,917
+Bài sáu dùng dữ liệu cộng ba. Hàm chấm chỉ nhận chuỗi số
+nguyên khớp đáp án. Đặt lệnh nhập thư viện trong hàm.
+
+7
+00:00:34,917 --> 00:00:40,167
+Mỗi thế hệ lấy năm câu liên tiếp.
+Khi đến cuối danh sách, cửa sổ quay về đầu.
+
+8
+00:00:40,167 --> 00:00:46,750
+Trừ trung bình rồi chia cho độ lệch lớn nhất theo trị
+tuyệt đối. Khi điểm đồng hạng, hàm trả về toàn số không.
+
+9
+00:00:46,750 --> 00:00:52,000
+Truyền đủ ba hàm khi tạo bộ huấn luyện.
+Chọn thư mục riêng để giữ phiên bản mã đã dùng.
+
+10
+00:00:52,000 --> 00:00:57,250
+Đối chiếu tên trong cấu hình cuối. Ba hàm đã
+được nhận ra trước khi gửi bất kỳ việc nào.
+
+11
+00:00:57,250 --> 00:01:03,750
+Ví dụ này cố tình đọc biến bên ngoài. Khi máy khác chạy
+hàm, biến đó không tồn tại. Hãy đưa nó vào trong hàm.
+
+12
+00:01:03,750 --> 00:01:09,000
+So sánh hàm tự viết với bộ chấm có sẵn. Luôn
+thử câu đúng, câu sai và câu sai định dạng.
+

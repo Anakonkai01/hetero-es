@@ -1,0 +1,65 @@
+1
+00:00:00,000 --> 00:00:05,750
+Máy không hiện trực tuyến? Chạy hai lệnh này trên
+chính máy đó. Lệnh kiểm tra chỉ đọc thông tin.
+
+2
+00:00:05,750 --> 00:00:11,500
+Nếu đã cài vào thư mục cá nhân, thử đường dẫn đầy
+đủ. Lệnh cuối thêm thư mục vào phiên hiện tại.
+
+3
+00:00:11,500 --> 00:00:17,667
+Nếu bộ cài yêu cầu chạy thủ công, mở phiên làm việc
+riêng rồi chạy máy chấm. Tránh mở thêm khi đã chạy.
+
+4
+00:00:17,667 --> 00:00:23,917
+Đối chiếu tên máy và địa chỉ lab. Nếu đường mạng vừa
+thay đổi, kiểm tra kết nối từ máy đến lab của nhóm.
+
+5
+00:00:23,917 --> 00:00:29,167
+Chạy lại thiết lập. Kiểm tra đúng vai và đúng
+lab. Chờ đến lúc được hỏi mới tạo mã mới.
+
+6
+00:00:29,167 --> 00:00:35,500
+Chủ máy có thể ghép trước. Để được duyệt vào nhóm,
+hãy nhận lời mời hoặc xin vào đúng không gian làm việc.
+
+7
+00:00:35,500 --> 00:00:40,333
+Quản trị viên mở mục duyệt máy, kiểm tra
+tên và chủ máy rồi duyệt vào đúng nhóm.
+
+8
+00:00:40,333 --> 00:00:46,000
+Nút bật đang mờ vì máy ngoại tuyến. Khi máy kết
+nối lại, chủ máy bật đóng góp rồi chờ xác nhận.
+
+9
+00:00:46,000 --> 00:00:52,500
+Nếu hàng đợi đóng, quản trị viên kiểm tra cấu hình và
+xác nhận mở trong mục vận hành. Giữ lại mã lần chạy cũ.
+
+10
+00:00:52,500 --> 00:00:58,917
+Đọc tên hai tập và số dòng trong thông báo. Sửa nội
+dung trùng ở nguồn. Thêm khoảng trắng vẫn bị phát hiện.
+
+11
+00:00:58,917 --> 00:01:05,000
+Giới hạn là hai trăm năm mươi sáu biến thể. Khi dùng
+cặp nhiễu đối xứng, chọn số chẵn, chẳng hạn tám.
+
+12
+00:01:05,000 --> 00:01:11,667
+Bắt đầu lại từ cấu hình mặc định của vLLM. Bỏ hai tham
+số gom câu thủ công rồi xem lại cấu hình trước khi gửi.
+
+13
+00:01:11,667 --> 00:01:17,833
+Nếu đã lưu mã, kết nối lại rồi mở lần cũ. Nếu mất mã,
+tìm trong danh sách thí nghiệm trước khi gửi lại.
+

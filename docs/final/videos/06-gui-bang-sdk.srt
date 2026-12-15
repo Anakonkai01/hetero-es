@@ -1,0 +1,60 @@
+1
+00:00:00,000 --> 00:00:05,583
+Bạn cần dữ liệu, mô hình và cấu hình. Chỉ bước
+gửi cuối cùng mới đưa thí nghiệm vào hàng đợi.
+
+2
+00:00:05,583 --> 00:00:11,667
+Điền địa chỉ và tên không gian làm việc. Bật kết nối
+rồi nhập mật khẩu khi được hỏi, tránh lưu vào mã.
+
+3
+00:00:11,667 --> 00:00:16,917
+Lọc các máy trực tuyến, bật đóng góp và đang
+rảnh. Xác định máy nào có thể điều phối.
+
+4
+00:00:16,917 --> 00:00:22,167
+Chọn đúng kho và mã phiên bản. Khi có đủ dung
+lượng, bật tải mô hình rồi chạy lại ô này.
+
+5
+00:00:22,167 --> 00:00:27,667
+Truyền danh sách các dòng cho từng tập. Cột câu
+hỏi đi vào mô hình, cột đáp án dùng để chấm.
+
+6
+00:00:27,667 --> 00:00:32,917
+Khi đã kết nối và có mô hình, hỏi kích thước
+lô phù hợp. Ví dụ này giới hạn ở tám câu.
+
+7
+00:00:32,917 --> 00:00:38,333
+Tạo bộ huấn luyện rồi xem cấu hình sẽ gửi.
+Với bộ giải mã mặc định, để hệ thống tự gom câu.
+
+8
+00:00:38,333 --> 00:00:44,667
+Để gửi mới, nhập tên máy điều phối và danh sách máy chấm.
+Chỉ bật gửi khi được phép và để trống mã lần cũ.
+
+9
+00:00:44,667 --> 00:00:50,583
+Lệnh gửi có thể kích hoạt kiểm định máy. Khi có
+phản hồi, lưu mã thí nghiệm cùng thư mục biên nhận.
+
+10
+00:00:50,583 --> 00:00:56,417
+Chúng tôi thử gửi năm bài vào lab thử. Gửi lại với
+cùng thư mục và cấu hình đều trả về đúng mã cũ.
+
+11
+00:00:56,417 --> 00:01:03,250
+Đã có mã thì tắt gửi, điền mã và mở lại. Nếu mất mạng trước
+khi nhận mã, giữ nguyên cấu hình và thư mục biên nhận.
+
+12
+00:01:03,250 --> 00:01:09,833
+Chế độ theo dõi cập nhật màn hình. Chế độ chờ trả về khi
+kết thúc. Ngắt ô theo dõi vẫn giữ công việc trên lab.
+

@@ -1,0 +1,65 @@
+1
+00:00:00,000 --> 00:00:06,583
+Khách muốn đổi địa chỉ giao hàng. Ta cần nhắc đúng mã đơn,
+đề nghị xác nhận địa chỉ và tránh hứa chắc kết quả.
+
+2
+00:00:06,583 --> 00:00:13,167
+Bài mười lăm xen kẽ yêu cầu đổi địa chỉ và báo chưa nhận
+hàng. Từng dòng có mã giả và bước tiếp theo mong đợi.
+
+3
+00:00:13,167 --> 00:00:20,000
+Dùng hàm chấm có phiên bản. Duyệt từng câu trả lời cùng
+dòng dữ liệu tương ứng. Chuẩn hóa chữ hoa và khoảng trắng.
+
+4
+00:00:20,000 --> 00:00:26,500
+Nếu gặp một trong hai cụm cam kết đã liệt kê, cho ngay
+không điểm. Sau đó kiểm tra mã đơn bằng ranh giới từ.
+
+5
+00:00:26,500 --> 00:00:33,250
+Mã đúng và có bước tiếp theo, mỗi phần được bốn phần mười.
+Hai phần mười cuối chỉ cộng khi đủ cả hai và viết gọn.
+
+6
+00:00:33,250 --> 00:00:40,000
+Thử câu hoàn chỉnh, câu thiếu ý, câu nhầm mã, lời hứa chắc
+chắn và một câu cực ngắn. Kiểm tra từng điểm mong đợi.
+
+7
+00:00:40,000 --> 00:00:46,500
+Câu thứ ba vẫn được bốn phần mười nhờ có yêu cầu xác nhận.
+Mã đơn thừa một số không nên phần mã bị mất điểm.
+
+8
+00:00:46,500 --> 00:00:52,833
+Chỉ viết mã đơn và từ xác nhận vẫn được trọn điểm.
+Đây là dấu hiệu bộ chấm còn bỏ sót chất lượng diễn đạt.
+
+9
+00:00:52,833 --> 00:00:58,833
+Thêm trường hợp vừa tìm được vào bộ thử. Viết quy
+tắc mới, tăng phiên bản và chạy lại cả các câu cũ.
+
+10
+00:00:58,833 --> 00:01:05,333
+Kết nối nhóm và tải mô hình khi muốn chạy thật. Truyền
+hàm hỗ trợ vào bộ huấn luyện, rồi xem trước cấu hình.
+
+11
+00:01:05,333 --> 00:01:11,833
+Sau khi chọn máy, bật gửi nếu có quyền. Giữ mã thí nghiệm,
+phiên bản hàm chấm và thư mục biên nhận cùng nhau.
+
+12
+00:01:11,833 --> 00:01:19,000
+Khi có kết quả, đọc điểm kiểm định. Muốn biết chất lượng thực
+tế, hãy xem thêm các câu được điểm cao và các câu bị loại.
+
+13
+00:01:19,000 --> 00:01:26,000
+Tạo bộ tình huống giả mới, giữ riêng một tập chưa dùng để
+sửa hàm. Đối chiếu điểm tự động với nhận xét của người đọc.
+

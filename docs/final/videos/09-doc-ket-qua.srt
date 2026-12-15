@@ -1,0 +1,60 @@
+1
+00:00:00,000 --> 00:00:04,833
+Chọn đúng không gian, tìm theo tên và kiểm
+tra trạng thái trước khi mở một dòng.
+
+2
+00:00:04,833 --> 00:00:11,000
+Trong Theo dõi, xem số thế hệ và số biến thể đã hoàn
+thành. Hai chỉ số này cho biết lượng việc còn lại.
+
+3
+00:00:11,000 --> 00:00:18,083
+Với lần chạy đã xong, di chuyển trên thanh thời gian để xem
+lại tiến độ từng máy. Thao tác này không chạy lại mô hình.
+
+4
+00:00:18,083 --> 00:00:23,250
+Vào Kết quả, mở một thế hệ để đối chiếu hạt
+giống, máy chấm và điểm của từng biến thể.
+
+5
+00:00:23,250 --> 00:00:29,917
+Ở Chi tiết, kiểm tra mô hình, bộ dữ liệu và cấu hình.
+Hai lần khác dữ liệu không cho một phép so sánh công bằng.
+
+6
+00:00:29,917 --> 00:00:35,750
+Với dữ liệu thật, điền mã và mở từ đúng lab.
+Nếu chưa kết nối, bài chín sử dụng dữ liệu minh họa.
+
+7
+00:00:35,750 --> 00:00:42,250
+Chọn theo dõi để xem điểm thay đổi trong notebook.
+Nếu cần chờ kết thúc trước khi xuất tệp, dùng chế độ chờ.
+
+8
+00:00:42,250 --> 00:00:47,917
+Mẫu có bốn bản ghi, trong đó một việc thất bại.
+Ba việc thành công được tính vào bảng theo máy.
+
+9
+00:00:47,917 --> 00:00:54,167
+Điểm tốt nhất thuộc về một biến thể. Điểm trung bình
+mô tả cả nhóm. Dùng tập kiểm định riêng để chọn mốc.
+
+10
+00:00:54,167 --> 00:00:59,917
+Trong danh sách, chọn từ hai đến năm dòng rồi bấm
+So sánh. Đối chiếu cấu hình trước khi so điểm.
+
+11
+00:00:59,917 --> 00:01:05,750
+Bật ghi báo cáo để tạo thư mục mới. Tệp bảng lưu
+chỉ số thế hệ, điểm trung bình và điểm cao nhất.
+
+12
+00:01:05,750 --> 00:01:12,250
+Đóng màn hình theo dõi vẫn giữ lần chạy. Hủy là thao
+tác riêng, cần kiểm tra trạng thái và nhập lại đúng mã.
+

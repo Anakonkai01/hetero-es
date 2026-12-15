@@ -1,0 +1,55 @@
+1
+00:00:00,000 --> 00:00:06,250
+Nếu lần chạy đang tạm dừng, dùng nút tiếp tục.
+Nếu muốn thử cấu hình mới từ trọng số cũ, hãy tạo lần mới.
+
+2
+00:00:06,250 --> 00:00:12,083
+Điền mã lần nguồn, mở lại rồi liệt kê các điểm lưu.
+Đọc cả trạng thái và số thế hệ của từng điểm.
+
+3
+00:00:12,083 --> 00:00:18,083
+Ví dụ có hai điểm sẵn sàng và một điểm đang chờ.
+Điểm đầu có kết quả kiểm định tốt hơn điểm thứ hai.
+
+4
+00:00:18,083 --> 00:00:23,667
+Thử chọn điểm đang chờ sẽ gặp lỗi. Khi cần một
+mốc cụ thể, điền đúng mã của điểm đã xác minh.
+
+5
+00:00:23,667 --> 00:00:30,333
+Nếu bỏ trống mã, hệ thống chọn điểm sẵn sàng mới nhất.
+Mốc mới nhất có thể khác mốc tốt nhất trên tập kiểm định.
+
+6
+00:00:30,333 --> 00:00:36,083
+Dùng cùng mô hình gốc và vùng trọng số phù hợp.
+Gắn tham chiếu vừa lấy vào cấu hình của lần mới.
+
+7
+00:00:36,083 --> 00:00:41,667
+Khi có quyền, chọn máy rồi bật gửi tiếp.
+Máy điều phối lấy trọng số trong mạng riêng của lab.
+
+8
+00:00:41,667 --> 00:00:47,333
+Muốn xuất mô hình, cần mô hình gốc và đường mạng
+riêng tới kho. Chọn thư mục đích chưa tồn tại.
+
+9
+00:00:47,333 --> 00:00:53,333
+So sánh từng câu của tập kiểm tra cuối. Ví dụ bốn
+câu cho ba câu đúng mới và không mất câu đúng nào.
+
+10
+00:00:53,333 --> 00:00:59,417
+Ở bài mười sáu, hàm tiếp tục xuất trọng số cuối lần A.
+Đọc tệp nguồn gốc để lấy mã băm cần đối chiếu.
+
+11
+00:00:59,417 --> 00:01:05,833
+Đọc mã băm trọng số đầu lần B rồi đối chiếu với cuối
+lần A. Phép kiểm tra này đã chạy đạt trên máy cá nhân.
+

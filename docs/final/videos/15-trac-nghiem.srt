@@ -1,0 +1,65 @@
+1
+00:00:00,000 --> 00:00:06,500
+Nếu đáp án luôn ở vị trí đầu, mô hình có thể chọn đúng
+mà chẳng cần làm toán. Ta sẽ đo điểm khi luôn chọn A.
+
+2
+00:00:06,500 --> 00:00:12,583
+Bài mười bốn tạo ba lựa chọn sai. Phần dư khi chia
+chỉ số câu cho bốn quyết định chỗ chèn đáp án đúng.
+
+3
+00:00:12,583 --> 00:00:18,417
+Đưa cả bốn lựa chọn vào câu hỏi. Yêu cầu trả lời
+bằng một chữ cái và lưu đáp án đúng ở cột riêng.
+
+4
+00:00:18,417 --> 00:00:25,250
+Cả tập huấn luyện, tập kiểm định và tập kiểm tra đều có đủ
+bốn chữ cái. Số lần xuất hiện trong từng tập bằng nhau.
+
+5
+00:00:25,250 --> 00:00:32,000
+Đưa vào hai chữ cái đúng, một câu phân vân giữa hai lựa
+chọn và một chữ thường. Hãy đoán dòng nào được tính điểm.
+
+6
+00:00:32,000 --> 00:00:38,917
+Ở đây câu thứ ba cần một chữ C viết hoa. Câu cuối cần chữ
+D viết hoa. Cả hai cách trả lời trên màn hình đều bị loại.
+
+7
+00:00:38,917 --> 00:00:46,000
+Bốn câu thử đúng một nửa. Trên cả bộ dữ liệu, cứ chọn A thì
+đúng một phần tư. Hai số này đến từ hai nhóm câu khác nhau.
+
+8
+00:00:46,000 --> 00:00:52,667
+Nếu tất cả đáp án đều là A, cách đoán cố định đạt một trăm
+phần trăm. Khi chia đều, con số này còn hai mươi lăm.
+
+9
+00:00:52,667 --> 00:00:59,333
+Kết nối đúng nhóm và tải mô hình nếu muốn chạy trên lab.
+Bài chỉ cần một chữ cái nên giới hạn ở mười sáu token.
+
+10
+00:00:59,333 --> 00:01:05,417
+Điền máy điều phối và danh sách máy chấm. Để trống
+mã cũ rồi bật gửi khi đã sẵn sàng dùng tài nguyên.
+
+11
+00:01:05,417 --> 00:01:12,333
+Khi đã có kết quả, so điểm kiểm định với mốc đoán cố định
+trên cùng tập câu. Nếu chưa gửi, số liệu chỉ là minh họa.
+
+12
+00:01:12,333 --> 00:01:19,167
+Hai đường biểu diễn điểm huấn luyện. Kiểm tra thêm độ chính
+xác trên tập cuối sau khi chọn mốc bằng tập kiểm định.
+
+13
+00:01:19,167 --> 00:01:26,250
+Trong bài mới, trộn lựa chọn và cập nhật nhãn theo. Chấm lại
+cùng câu hỏi để xem mô hình có phụ thuộc vị trí hay không.
+

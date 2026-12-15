@@ -1,0 +1,65 @@
+1
+00:00:00,000 --> 00:00:05,917
+Cài thêm các gói này trong môi trường SDK. Bài mười
+sáu tự tạo mô hình nhỏ, không cần tải trọng số.
+
+2
+00:00:05,917 --> 00:00:11,917
+Chọn một luồng tính toán rồi đặt hạt giống bằng bảy.
+Các ô còn lại dùng bộ tách từ tạo ngay tại chỗ.
+
+3
+00:00:11,917 --> 00:00:17,750
+Bộ tách từ học từ văn bản nhỏ trong bài. Ô này in
+kích thước từ vựng và dãy mã của một phép cộng.
+
+4
+00:00:17,750 --> 00:00:23,417
+Hai lớp, chiều ẩn ba mươi hai và bốn đầu chú ý.
+Mô hình vừa tạo có hai mươi tám nghìn tham số.
+
+5
+00:00:23,417 --> 00:00:28,667
+Ghi hai mươi phép cộng vào tệp dữ liệu.
+Mỗi dòng chứa câu hỏi và đáp án.
+
+6
+00:00:28,667 --> 00:00:35,333
+Hàm đếm các ký tự khác nhau rồi chia cho năm mươi. Chuỗi
+đa dạng hơn nhận điểm cao hơn, kể cả khi làm toán sai.
+
+7
+00:00:35,333 --> 00:00:41,750
+Chọn bộ giải mã của bài và giới hạn câu trả lời ở tám
+token. Lần này ta chạy bốn biến thể trong hai thế hệ.
+
+8
+00:00:41,750 --> 00:00:47,583
+Chạy ô huấn luyện. Đợi đến khi hiện đủ hai thế hệ.
+Nếu thư mục đã tồn tại, tạo lượt làm việc mới.
+
+9
+00:00:47,583 --> 00:00:54,417
+Cả ba mốc đều đạt không phẩy không hai trên hai câu kiểm
+định. Với kết quả này, chưa thể kết luận mô hình tiến bộ.
+
+10
+00:00:54,417 --> 00:01:00,250
+Điểm kiểm định dùng để chọn mốc đánh giá. Riêng
+lần chạy tiếp trong bài dùng trọng số cuối lần A.
+
+11
+00:01:00,250 --> 00:01:05,583
+Đổi đường dẫn mô hình sang thư mục vừa xuất.
+Tạo lần B riêng và chỉ chạy thêm một thế hệ.
+
+12
+00:01:05,583 --> 00:01:11,250
+Ô cuối đối chiếu mã băm trọng số. Hai mã trùng
+nhau xác nhận lần B bắt đầu đúng từ cuối lần A.
+
+13
+00:01:11,250 --> 00:01:17,917
+Ta đã kiểm tra được quy trình huấn luyện, lưu và nối tiếp.
+Muốn đo năng lực toán, hãy dùng bộ chấm theo đáp án.
+

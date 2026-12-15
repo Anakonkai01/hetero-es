@@ -1,0 +1,60 @@
+1
+00:00:00,000 --> 00:00:06,000
+Thêm máy giúp chia các biến thể. Muốn biết nhanh
+hơn bao nhiêu, phải cố định bài toán và lượng việc.
+
+2
+00:00:06,000 --> 00:00:12,083
+Giữ nguyên mô hình, dữ liệu, số thế hệ và hạt giống.
+Dùng cùng không gian tạo nhiễu cho hai lần chạy.
+
+3
+00:00:12,083 --> 00:00:18,000
+Có hai mã cũ thì mở lại để đo. Nếu chạy mới,
+giữ máy đầu trong cả hai nhóm và chỉ bổ sung máy chấm.
+
+4
+00:00:18,000 --> 00:00:23,667
+Gửi từng nhóm riêng. Chờ lần đầu hoàn thành rồi
+mới đo nhóm kế tiếp để tránh tranh tài nguyên.
+
+5
+00:00:23,667 --> 00:00:29,083
+Chỉ lấy lần đã hoàn thành. Lấy mốc kết thúc trừ
+mốc bắt đầu rồi đổi từ mili giây sang giây.
+
+6
+00:00:29,083 --> 00:00:34,667
+Một máy chạy chín mươi giây, hai máy chạy sáu
+mươi giây. Chia thời gian cũ cho thời gian mới.
+
+7
+00:00:34,667 --> 00:00:40,917
+Ví dụ cho mức tăng tốc một phẩy năm lần. Chia cho hai
+máy, hiệu suất tương đối là bảy mươi lăm phần trăm.
+
+8
+00:00:40,917 --> 00:00:47,583
+Trong hồ sơ cũ, trung vị giảm từ hơn một trăm hai mươi
+hai giây xuống khoảng bảy mươi lăm giây khi dùng bốn máy.
+
+9
+00:00:47,583 --> 00:00:54,417
+Các nhóm máy tham gia số thế hệ khác nhau. Dùng hồ sơ này
+để đặt giả thuyết, rồi đo lại trên hai cấu hình đã khóa.
+
+10
+00:00:54,417 --> 00:01:00,917
+Trong ví dụ có hai việc được chọn kiểm tra chéo nhưng
+chỉ một việc hoàn thành. Việc còn lại chưa có kết luận.
+
+11
+00:01:00,917 --> 00:01:07,500
+Đọc số việc thành công và xem lịch sử có bị rút gọn không.
+Nếu thiếu, cần đối chiếu sổ ghi trên máy điều phối.
+
+12
+00:01:07,500 --> 00:01:13,083
+Báo cáo cả thời gian, số máy và mức kiểm tra chéo.
+Kèm cấu hình để người khác có thể lặp lại.
+

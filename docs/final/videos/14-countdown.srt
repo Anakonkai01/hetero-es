@@ -1,0 +1,65 @@
+1
+00:00:00,000 --> 00:00:06,917
+Bạn sẽ viết biểu thức nào để được mười bốn? Dùng mỗi số
+đúng một lần, đặt biểu thức giữa hai thẻ như trên màn hình.
+
+2
+00:00:06,917 --> 00:00:12,750
+Thay số đầu, giữ hai số tiếp theo và tính lại đích.
+Lưu cả bộ số và đích để hàm chấm tự kiểm tra.
+
+3
+00:00:12,750 --> 00:00:19,083
+Bộ nhỏ có cùng một dạng phép tính. Dùng nó để kiểm tra
+quy trình rồi đổi sang đề đa dạng hơn khi đánh giá.
+
+4
+00:00:19,083 --> 00:00:25,500
+Truyền đúng tên hai cột vào bộ chấm. Dùng cùng một đề
+để lần lượt thử biểu thức đúng và bốn lỗi thường gặp.
+
+5
+00:00:25,500 --> 00:00:32,417
+Ba dòng đều đặt trong thẻ. Chỉ viết đáp số bị thiếu các số
+đầu vào. Thêm hai rồi trừ hai lại dùng số quá nhiều lần.
+
+6
+00:00:32,417 --> 00:00:39,500
+Chỉ đặt biểu thức ở giữa hai thẻ. Viết thêm dấu bằng và kết
+quả chỉ được điểm định dạng. Thiếu thẻ thì mất cả điểm này.
+
+7
+00:00:39,500 --> 00:00:45,333
+Kết quả chạy trên máy cho thấy chỉ dòng đầu đạt
+một điểm. Hãy thử thêm một đáp án dùng dấu ngoặc.
+
+8
+00:00:45,333 --> 00:00:52,250
+Khi đã kết nối và tải mô hình, hỏi lab về kích thước lô.
+Bài này giới hạn câu trả lời ở một trăm hai mươi tám token.
+
+9
+00:00:52,250 --> 00:00:58,167
+Chọn các máy và bật gửi khi được phép. Nếu đã có
+mã thì điền mã, giữ công tắc gửi ở trạng thái tắt.
+
+10
+00:00:58,167 --> 00:01:04,583
+Xem kết quả thật khi đã có mã thí nghiệm. Tách các câu
+đúng hoàn toàn khỏi các câu chỉ được điểm định dạng.
+
+11
+00:01:04,583 --> 00:01:11,500
+Một thí nghiệm trước dùng mô hình lớn hơn. Trên cùng hai
+trăm năm mươi câu, số câu đúng tăng từ bốn lên ba mươi mốt.
+
+12
+00:01:11,500 --> 00:01:18,333
+Đối chiếu từng câu cho thấy hai mươi chín câu được sửa đúng,
+hai câu lại sai. Đây là số liệu lịch sử của bài khác.
+
+13
+00:01:18,333 --> 00:01:24,833
+Thay bộ số, thay cách tạo đích rồi kiểm tra từng đề có
+lời giải. Giữ riêng các câu dùng để báo cáo cuối cùng.
+

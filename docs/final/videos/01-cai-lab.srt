@@ -1,0 +1,122 @@
+1
+00:00:00,000 --> 00:00:04,120
+Ba máy, một mạng LAN.
+Thay IP minh họa bằng IP của nhóm bạn.
+
+2
+00:00:04,120 --> 00:00:10,240
+Vào lab.heteroes.site/install → Máy chủ lab.
+Sao chép lệnh và chạy trên máy lab.
+
+3
+00:00:10,240 --> 00:00:15,480
+Chọn IP mà cả hai máy GPU truy cập được.
+Ví dụ này dùng mạng LAN, chọn 1.
+
+4
+00:00:15,480 --> 00:00:22,120
+Đặt mật khẩu, chọn nơi lưu dữ liệu rồi nhập
+địa chỉ máy điều phối 192.168.1.20:8765.
+
+5
+00:00:22,120 --> 00:00:27,320
+Chọn 3 để chỉ dùng LAN hoặc Tailscale.
+Mở địa chỉ lab vừa tạo và đăng nhập.
+
+6
+00:00:27,320 --> 00:00:32,800
+Chọn hoặc tạo không gian làm việc.
+Mời chủ máy tham gia trước khi duyệt GPU.
+
+7
+00:00:32,800 --> 00:00:39,120
+Chạy heteroes-lab connect để lấy hai lệnh cài.
+Chỉ lệnh đầu có HETEROES_COORDINATOR_HOST.
+
+8
+00:00:39,120 --> 00:00:46,160
+Trong Tải về → Coordinator, nhập 192.168.1.20.
+Bỏ cổng 8765 rồi sao chép lệnh bên dưới.
+
+9
+00:00:46,160 --> 00:00:52,320
+Trên máy điều phối, kiểm tra vai COORDINATOR
+và địa chỉ lab ở bước 4/6 rồi đặt tên máy.
+
+10
+00:00:52,320 --> 00:00:57,800
+Khi terminal hỏi mã, vào Máy GPU → Thêm GPU.
+Bấm Tạo mã ghép máy.
+
+11
+00:00:57,800 --> 00:01:02,600
+Sao chép mã và dán vào terminal.
+Mã dùng một lần và hết hạn sau 10 phút.
+
+12
+00:01:02,600 --> 00:01:07,040
+Terminal ẩn mã khi nhập. Đến bước 6/6,
+máy đang chờ quản trị viên duyệt.
+
+13
+00:01:07,040 --> 00:01:14,520
+Vào Duyệt máy GPU, tìm may-dieu-phoi.
+Kiểm tra chủ máy và không gian rồi bấm Duyệt máy.
+
+14
+00:01:14,520 --> 00:01:21,640
+Trong Máy của tôi, chọn Bật đóng góp.
+Chờ máy xác nhận và hiện trạng thái Bật.
+
+15
+00:01:21,640 --> 00:01:26,720
+Trên máy chấm, vào Tải về → Máy GPU.
+Sao chép lệnh Linux hoặc WSL2 của cùng lab.
+
+16
+00:01:26,720 --> 00:01:32,000
+Dán lệnh trên máy chấm. Bước 4/6 phải ghi WORKER.
+Đặt tên riêng để dễ nhận ra máy.
+
+17
+00:01:32,000 --> 00:01:36,160
+Mở Thêm GPU và tạo mã mới cho worker.
+
+18
+00:01:36,160 --> 00:01:39,320
+Dán mã mới vào terminal của máy chấm.
+
+19
+00:01:39,320 --> 00:01:42,720
+Kiểm tra tên may-cham ở bước chờ duyệt.
+
+20
+00:01:42,720 --> 00:01:48,680
+Duyệt may-cham vào cùng không gian
+với máy điều phối may-dieu-phoi.
+
+21
+00:01:48,680 --> 00:01:55,600
+Trong Máy của tôi, chọn Bật đóng góp
+cho may-cham và chờ máy xác nhận.
+
+22
+00:01:55,600 --> 00:02:00,920
+Trong Cụm GPU của không gian, kiểm tra cả hai máy
+đều trực tuyến, Đã duyệt và Bật.
+
+23
+00:02:00,920 --> 00:02:09,200
+Vào Quản trị → Vận hành. Xác nhận cấu hình,
+bấm Mở hàng đợi và kiểm tra trạng thái Đang mở.
+
+24
+00:02:09,200 --> 00:02:14,200
+Vào Tải về → Notebook để lấy bài 01.
+Chỉ gửi thí nghiệm khi được phép dùng GPU.
+
+25
+00:02:14,200 --> 00:02:20,000
+Video dùng lab thử và GPU mô phỏng.
+Khi gặp lỗi, dùng các lệnh trên để kiểm tra.
+

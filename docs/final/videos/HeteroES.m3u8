@@ -1,0 +1,33 @@
+#EXTM3U
+#EXTINF:140,HeteroES 01 · Dựng lab và ghép hai máy GPU
+01-cai-lab.mp4
+#EXTINF:73,HeteroES 02 · Một thế hệ ES diễn ra thế nào?
+02-nguyen-ly-es.mp4
+#EXTINF:72,HeteroES 03 · Từ tài khoản đến workspace
+03-su-dung-lab.mp4
+#EXTINF:76,HeteroES 04 · Chạy notebook đầu tiên
+04-notebook-dau-tien.mp4
+#EXTINF:78,HeteroES 05 · Huấn luyện Qwen2 trên CPU
+05-huan-luyen-cpu.mp4
+#EXTINF:70,HeteroES 06 · Gửi thí nghiệm bằng Python SDK
+06-gui-bang-sdk.mp4
+#EXTINF:69,HeteroES 07 · Tự viết dữ liệu và hàm chấm
+07-du-lieu-va-ham-cham.mp4
+#EXTINF:73,HeteroES 08 · Đo hiệu quả của nhiều GPU
+08-so-sanh-gpu.mp4
+#EXTINF:72,HeteroES 09 · Đọc điểm và so sánh thí nghiệm
+09-doc-ket-qua.mp4
+#EXTINF:66,HeteroES 10 · Chọn điểm lưu và chạy tiếp
+10-checkpoint.mp4
+#EXTINF:83,HeteroES 11 · Từ hạt giống đến LoRA
+11-tinh-chinh-es.mp4
+#EXTINF:78,HeteroES 12 · Khi máy hoặc thí nghiệm đứng yên
+12-go-loi.mp4
+#EXTINF:80,HeteroES 13 · GSM8K • chấm đáp số cuối
+13-gsm8k.mp4
+#EXTINF:85,HeteroES 14 · Countdown • ghép số đúng luật
+14-countdown.mp4
+#EXTINF:86,HeteroES 15 · Trắc nghiệm • kiểm tra lệch đáp án
+15-trac-nghiem.mp4
+#EXTINF:86,HeteroES 16 · Tự chấm câu trả lời hỗ trợ khách
+16-tieu-chi-rieng.mp4

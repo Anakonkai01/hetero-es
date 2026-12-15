@@ -1,0 +1,65 @@
+1
+00:00:00,000 --> 00:00:06,000
+Vào Tải về, chọn Notebook. Cài Python ba chấm mười
+hai và tạo một môi trường riêng trên máy cá nhân.
+
+2
+00:00:06,000 --> 00:00:12,667
+Ví dụ trên Linux, tải tệp SDK vào thư mục làm việc rồi
+chạy ba lệnh này. Trên Windows, xem hướng dẫn PowerShell.
+
+3
+00:00:12,667 --> 00:00:18,667
+Đặt tệp mẫu trong thư mục vừa tạo. Mở trình soạn
+thảo từ chính thư mục đó và giữ terminal hoạt động.
+
+4
+00:00:18,667 --> 00:00:24,583
+Trong cột bên trái, chọn tệp researcher. Nếu tải
+cả bộ, bạn cũng có thể mở bài số không để tra cứu.
+
+5
+00:00:24,583 --> 00:00:30,500
+Chọn ô đầu và nhấn Shift cùng Enter để chạy. Muốn
+thử toàn bộ bài gốc, dùng lệnh chạy tất cả các ô.
+
+6
+00:00:30,500 --> 00:00:37,167
+Ô đầu in đường dẫn Python và tạo thư mục riêng. Nếu thiếu
+thư viện, kiểm tra đúng môi trường trước khi cài lại.
+
+7
+00:00:37,167 --> 00:00:42,667
+Bài tạo hai mươi bốn câu. Mười sáu câu để học,
+bốn để chọn cấu hình và bốn để kiểm tra cuối.
+
+8
+00:00:42,667 --> 00:00:47,917
+Chạy ô chấm thử. Một câu đúng trong ba câu
+cho điểm trung bình khoảng không phẩy ba ba.
+
+9
+00:00:47,917 --> 00:00:53,500
+Để công tắc dùng lab ở trạng thái tắt. Bài sẽ
+bỏ qua đăng nhập và vẫn cho xem trước cấu hình.
+
+10
+00:00:53,500 --> 00:00:59,167
+Công tắc tải mô hình cũng đang tắt. Phiên bản
+được ghi sẵn để lần sau có thể tải đúng trọng số.
+
+11
+00:00:59,167 --> 00:01:05,167
+Tìm dòng số lượt trả lời. Với tám biến thể, ba thế
+hệ và tám câu, kết quả là một trăm chín mươi hai.
+
+12
+00:01:05,167 --> 00:01:11,000
+Giữ công tắc gửi ở trạng thái tắt. Nếu đã có mã
+thí nghiệm, dùng mã đó sau khi kết nối để mở lại.
+
+13
+00:01:11,000 --> 00:01:16,417
+Biểu đồ này dùng số minh họa. Để chạy thật ngay
+trên máy cá nhân, chuyển sang bài mười sáu.
+

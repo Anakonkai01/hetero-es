@@ -1,0 +1,65 @@
+1
+00:00:00,000 --> 00:00:04,917
+Bạn muốn chạy thí nghiệm? Tại trang chủ
+của nhóm, chọn Chạy thí nghiệm để bắt đầu.
+
+2
+00:00:04,917 --> 00:00:10,083
+Nhìn lại địa chỉ trước khi đăng nhập.
+Mỗi lab quản lý tài khoản và máy của riêng mình.
+
+3
+00:00:10,083 --> 00:00:15,500
+Chọn Tạo tài khoản, điền thông tin và gửi đăng
+ký. Chờ quản trị viên duyệt quyền truy cập.
+
+4
+00:00:15,500 --> 00:00:20,750
+Nếu bạn phụ trách lab, vào Quản trị, mở Tài
+khoản và kiểm tra danh tính trước khi duyệt.
+
+5
+00:00:20,750 --> 00:00:26,417
+Vào Không gian làm việc. Chọn nhóm có sẵn hoặc
+tạo một không gian nếu tài khoản được cấp quyền.
+
+6
+00:00:26,417 --> 00:00:32,500
+Người quản trị không gian nhập tên đăng nhập để gửi
+lời mời. Thành viên cần mở trang nhóm và nhận lời.
+
+7
+00:00:32,500 --> 00:00:38,583
+Tại Máy GPU, xem số máy trực tuyến và số máy đang
+đóng góp. Trong lab thử, cả hai máy đều ngoại tuyến.
+
+8
+00:00:38,583 --> 00:00:44,417
+Nếu góp máy, vào Máy của tôi. Chỉ tạo mã khi bộ
+cài hỏi. Mỗi mã ghép được một máy trong mười phút.
+
+9
+00:00:44,417 --> 00:00:49,250
+Quản trị viên duyệt máy vào đúng không gian.
+Sau đó chủ máy mới tự bật đóng góp.
+
+10
+00:00:49,250 --> 00:00:55,500
+Nếu chưa nhận việc, quản trị viên xem trạng thái hàng
+đợi ở mục Vận hành. Kiểm tra cấu hình trước khi mở.
+
+11
+00:00:55,500 --> 00:01:00,083
+Trong Thí nghiệm, bấm Chạy bằng notebook.
+Bạn sẽ đến trang tải của đúng lab.
+
+12
+00:01:00,083 --> 00:01:05,750
+Cài gói SDK trên máy của bạn rồi tải bài không một.
+Giữ lại địa chỉ lab để điền vào ô kết nối.
+
+13
+00:01:05,750 --> 00:01:12,250
+Khi đã gửi, mở dòng thí nghiệm để xem tiến độ và điểm.
+Mã thí nghiệm giúp mở lại đúng lần chạy trong Python.
+

@@ -1,0 +1,65 @@
+1
+00:00:00,000 --> 00:00:05,500
+Mở bài mười hai. Thử với một đôi giày. Ta cần
+lấy số hai ở cuối lời giải làm đáp án để chấm.
+
+2
+00:00:05,500 --> 00:00:12,083
+Tìm cụm bốn dấu thăng cuối cùng. Nếu thiếu đáp án thì
+báo lỗi. Bỏ dấu phẩy phân cách hàng nghìn trước khi lưu.
+
+3
+00:00:12,083 --> 00:00:17,500
+Giữ công tắc tải ở trạng thái tắt để tạo hai
+mươi bốn câu tại chỗ. Tách riêng bốn câu cuối.
+
+4
+00:00:17,500 --> 00:00:23,750
+Khi có mạng, bật tải dữ liệu và chạy lại từ đầu.
+Bài giữ nguyên tập kiểm tra chính thức và mã phiên bản.
+
+5
+00:00:23,750 --> 00:00:29,917
+Trộn chỉ số với hạt giống đã chọn rồi tách tập kiểm
+định. Ghi mã băm để so sánh đúng phiên bản dữ liệu.
+
+6
+00:00:29,917 --> 00:00:36,667
+Thử bốn cách trả lời cùng một câu. Bộ chấm tìm một số trong
+khung. Đúng khung nhưng sai số vẫn có điểm định dạng.
+
+7
+00:00:36,667 --> 00:00:43,000
+Số đúng trong khung được trọn điểm. Viết số trần hoặc
+để nguyên phép cộng trong khung đều được không điểm.
+
+8
+00:00:43,000 --> 00:00:49,417
+Trung bình được không phẩy hai bảy năm điểm, nhưng chỉ
+một trong bốn câu đúng hoàn toàn. Hãy báo cả hai số.
+
+9
+00:00:49,417 --> 00:00:55,083
+Chọn địa chỉ và không gian làm việc. Bật kết nối
+nếu đã có tài khoản và quyền sử dụng các máy.
+
+10
+00:00:55,083 --> 00:01:00,583
+Bật tải khi máy còn đủ chỗ. Giữ nguyên mã phiên
+bản để lần sau có thể đối chiếu với lần này.
+
+11
+00:01:00,583 --> 00:01:07,667
+Bắt đầu với tám biến thể trong ba thế hệ. Bài toán cần nhiều
+bước giải nên cho phép tối đa hai trăm năm mươi sáu token.
+
+12
+00:01:07,667 --> 00:01:13,583
+Điền máy điều phối và danh sách máy chấm. Bật gửi
+khi được phép. Sau khi gửi nhớ lưu mã thí nghiệm.
+
+13
+00:01:13,583 --> 00:01:19,833
+Khi có mã thật, xem tổng việc và điểm từng thế hệ.
+Nếu chưa gửi, biểu đồ tiếp theo chỉ dùng số minh họa.
+
