@@ -13,6 +13,8 @@ trang **Tải về** của lab.
 | 01:49 | Thêm worker bằng mã riêng. |
 | 02:36 | Kiểm tra hai máy, mở hàng đợi và lấy notebook. |
 
+Muốn bản ngắn có giọng đọc, xem [video 01](../final/videos/01-cai-lab.mp4) trong [bộ 16 video](../final/videos/README.md).
+
 Video dùng bản web và API trong một lab thử. Terminal phát lại các câu hỏi của bộ cài. Địa chỉ mạng,
 GPU và dịch vụ nền của hai máy đóng góp được mô phỏng. Mật khẩu và mã ghép đã che.
 

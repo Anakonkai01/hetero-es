@@ -45,7 +45,9 @@ reproducible and measurable when machines differ, join late, crash or leave.
 | Host your own lab (your domain) | [Host your own lab](#host-your-own-lab) · [lab-setup-vi.md](docs/guides/lab-setup-vi.md) | 10 min |
 | Understand the design | [how-it-works-vi.md](docs/guides/how-it-works-vi.md) → [numerical contract](runtime/docs/numerical-contract.md) → [ADRs](runtime/docs/adr) | 1 h |
 | Review or change the code | [REVIEW-GUIDE.md](docs/REVIEW-GUIDE.md), [AGENTS.md](AGENTS.md), [current state](docs/HANDOFF.md) | |
-| See the evidence and reports | [Reports v2](https://github.com/Anakonkai01/hetero-es/blob/evidence-archive/docs/evidence/2026-12-10-final-report-v2/README.md), [evidence index](docs/EVIDENCE-INDEX.md) | |
+| Read the final report, slides or demo | [Final deliverables](docs/final/README.md) (Vietnamese report, English slides, speaker script, demo clip) | |
+| Watch how to use it | [16 Vietnamese videos](docs/final/videos/README.md) with narration and subtitles | 1–3 min each |
+| See the evidence | [Evidence index](docs/EVIDENCE-INDEX.md), [sources of the report](https://github.com/Anakonkai01/hetero-es/blob/evidence-archive/docs/evidence/2026-12-15-final-report-sources/README.md), [earlier reports](https://github.com/Anakonkai01/hetero-es/blob/evidence-archive/docs/evidence/2026-12-15-earlier-deliverables/README.md) | |
 
 All documents, by audience: [docs/README.md](docs/README.md).
 
@@ -118,6 +120,7 @@ Limits: NVIDIA only, x86_64 only; the strict engine is slower than vLLM; the thr
 | `packages/product-ui/` | Shared UI, themes and Vietnamese translations |
 | `scripts/`, `deploy/` | Development checks, packaging and local lab operations |
 | `acceptance/`, `docs/acceptance/` | `scripts/accept.py` checks, gates M0–M6 and their receipts |
+| [`docs/final/`](docs/final/README.md) | Final report, slides, speaker script, demo clip, 16 guide videos, SDK and notebook downloads |
 | branch `evidence-archive` | Dated evidence, raw runtime artifacts and superseded documentation ([index](docs/EVIDENCE-INDEX.md)) |
 
 The combined `all` role supports the local SQLite and filesystem deployment. The split `api`, `devices`, `storage`

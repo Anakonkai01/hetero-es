@@ -6,6 +6,8 @@ Mới tới? Đọc [README](../README.md) (hệ thống là gì, chọn đườ
 
 | Bạn là | Đọc theo thứ tự |
 | --- | --- |
+| Người đọc báo cáo, xem slide và demo | [Sản phẩm cuối kỳ](final/README.md) |
+| Người muốn xem video hướng dẫn | [16 video tiếng Việt](final/videos/README.md) |
 | Người muốn thử ES trên GPU của mình | [demo-vi.md](guides/demo-vi.md) |
 | Chủ máy GPU cho lab mượn | [quickstart-vi.md](guides/quickstart-vi.md) → [how-it-works-vi.md](guides/how-it-works-vi.md) §4 |
 | Nhóm muốn dựng lab riêng | [Video cài lab, coordinator, worker](https://raw.githubusercontent.com/Anakonkai01/hetero-es/evidence-archive/docs/evidence/2026-12-14-sdk-notebooks/heteroes-lab-coordinator-worker-vi.mp4) → [how-it-works-vi.md](guides/how-it-works-vi.md) → [lab-setup-vi.md](guides/lab-setup-vi.md) → [quickstart-vi.md](guides/quickstart-vi.md) (nối máy GPU) |

@@ -40,8 +40,10 @@ Checked on the project workstation on 2026-12-14. New here? Start with the [READ
   RTX 3060): cài từ trang tải, runtime trên `D:\HeteroES-Worker-data`, ghép + duyệt `3060-quang-windows`, qualification strict đạt,
   run `e6534a18` (app là worker duy nhất, 24/24) và `f76cdb6a` (cùng 5070 Ti, audit chéo 14/14), cài đè bản mới giữ nguyên
   thiết bị. [Bằng chứng](https://github.com/Anakonkai01/hetero-es/blob/evidence-archive/docs/evidence/2026-11-27-windows-worker-app-on-lab/README.md).
-- Báo cáo, slide và video demo nằm ngoài repo, ở `~/projects/bao-cao/heteroes-cuoi-ky-2026-12`. Báo cáo v2 (10/12) có
-  bản PDF/DOCX trên nhánh evidence-archive (xem mục Cập nhật 10/12/2026).
+- Báo cáo cuối, slide, lời thuyết trình, clip demo và 16 video hướng dẫn (15/12) nằm trong [docs/final](final/README.md).
+  Nguồn dựng báo cáo, dữ liệu kèm theo và các bản trước nằm trên nhánh `evidence-archive`:
+  [nguồn](https://github.com/Anakonkai01/hetero-es/blob/evidence-archive/docs/evidence/2026-12-15-final-report-sources/README.md),
+  [các bản trước](https://github.com/Anakonkai01/hetero-es/blob/evidence-archive/docs/evidence/2026-12-15-earlier-deliverables/README.md).
 
 ## Bộ notebook và hướng dẫn cài đặt ngày 14/12/2026
 
@@ -160,7 +162,7 @@ Checked on the project workstation on 2026-12-14. New here? Start with the [READ
   [2026-12-10-mixed-gpu-qwen35-decoders](https://github.com/Anakonkai01/hetero-es/blob/evidence-archive/docs/evidence/2026-12-10-mixed-gpu-qwen35-decoders/README.md).
 - Báo cáo v2 (tiếng Việt 70 trang, tiếng Anh 105 trang, PDF + DOCX):
   [2026-12-10-final-report-v2](https://github.com/Anakonkai01/hetero-es/blob/evidence-archive/docs/evidence/2026-12-10-final-report-v2/README.md).
-  Bản nộp 04/12 giữ nguyên ngoài repo.
+  Bản nộp 04/12 nằm trong [các bản trước](https://github.com/Anakonkai01/hetero-es/blob/evidence-archive/docs/evidence/2026-12-15-earlier-deliverables/README.md).
 - Coordinator Qwen3.5-4B ghi 8,4 GB trọng số mỗi thế hệ và cập nhật trên CPU (~20% thời gian một thế hệ): kiểm `df -h /`
   trước run 4B; nên thêm chế độ chỉ giữ K bản mới nhất.
 
@@ -211,7 +213,7 @@ python3 -I "$HOME/.local/share/heteroes-lab/app/scripts/local-lab.py" status
 For remote commands, see [the acceptance guide](acceptance/README.md). WSL and native Windows share a GPU and must run
 serially. Check the workstation lab before any authorized GPU work.
 
-## Việc còn mở (14/12/2026)
+## Việc còn mở (15/12/2026)
 
 - Nghiệm thu `heteroes-lab` như người mới với 3 máy (máy nhà, máy Thảo WSL2, một máy vast.ai mới): lab, coordinator và
   worker trên máy khác nhau, một run đủ. Chưa thử: tunnel theo tên miền trên tài khoản Cloudflare thật, lab trên WSL2
@@ -220,6 +222,7 @@ serially. Check the workstation lab before any authorized GPU work.
 - Cập nhật Worker máy nhà `5070ti-nhan` khi chủ máy cho phép. Bản cài hiện có ở [Tải về](https://lab.heteroes.site/install).
 - Muốn kiểm tra chấm chéo vLLM giữa hai máy, cần hai GPU cùng loại, cùng phiên bản thư viện và cấu hình engine.
 - Probe `strict-e2e` phụ thuộc thời điểm khởi động worker: nên cho thế hệ 0 chờ đủ hai worker.
-- Slide và poster vẫn là bản 04/12, chưa cập nhật theo báo cáo v2.
+- Báo cáo tiếng Anh, bộ câu hỏi phản biện và poster chưa cập nhật theo báo cáo cuối 15/12.
+- Chưa đo HeteroES với vLLM trên bốn GPU cùng loại để so với ES at Scale.
 - `strict_generic`: tăng tốc, thêm công thức cho conv/log/GroupNorm và các phép của Qwen3.5, nối vào kiểm định của lab.
 - Coordinator đã kiểm tra cập nhật GPU trên 0,5B. Còn kiểm tra 4B và giới hạn số bản trọng số đã phát hành.
